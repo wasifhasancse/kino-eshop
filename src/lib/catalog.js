@@ -55,3 +55,14 @@ export const DELIVERY_METHODS = [
     description: "Order before 2:00 PM EST for next-business-day arrival",
   },
 ];
+
+export const CATEGORIES = [
+  { name: "Electronics", slug: "electronics", image: "cat-2.jpg", count: 24, description: "Cameras, drones, and everyday tech" },
+  { name: "Fashion", slug: "fashion", image: "cat-1.jpg", count: 38, description: "Elevated knitwear, tops, and staples" },
+  { name: "Footwear", slug: "footwear", image: "cat-3.jpg", count: 19, description: "Everyday runners and active shoes" },
+  { name: "Beauty & Care", slug: "beauty", image: "cat-4.jpg", count: 16, description: "Clean skincare and daily rituals" },
+  { name: "Home & Living", slug: "home", image: "product-3.jpg", count: 21, description: "Lighting, decor, and warm accents" },
+  { name: "Furniture", slug: "furniture", image: "product-9.jpg", count: 14, description: "Ergonomic seating and studio pieces" },
+  { name: "Accessories", slug: "accessories", image: "product-6.jpg", count: 29, description: "Smart wearables and daily carry" },
+  { name: "Kids", slug: "kids", image: "product-2.jpg", count: 17, description: "Soft layers and durable playwear" },
+];
