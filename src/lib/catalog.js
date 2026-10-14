@@ -10,3 +10,21 @@ export function formatMoney(usdAmount, currency = "USD") {
   const converted = usdAmount * meta.rate;
   return `${meta.symbol}${converted.toFixed(2)}`;
 }
+
+export const COUPONS = {
+  SAVE10: { code: "SAVE10", type: "percent", value: 10, label: "10% off your order" },
+  KINO20: { code: "KINO20", type: "percent", value: 20, label: "20% off your order" },
+  FREESHIP: { code: "FREESHIP", type: "shipping", value: 0, label: "Free standard shipping" },
+};
+
+export const STORE_INFO = {
+  name: "KINO",
+  tagline: "Curated Modern Essentials",
+  address: "420 Mercer Street, New York, NY 10012",
+  email: "hello@kinostore.com",
+  phone: "+1 (212) 555-0194",
+  hours: "Mon – Sat: 9:00 AM – 8:00 PM EST",
+  freeShippingThreshold: 200,
+  flatShipping: 12,
+  taxRate: 0.0825,
+};
