@@ -28,3 +28,30 @@ export const STORE_INFO = {
   flatShipping: 12,
   taxRate: 0.0825,
 };
+
+export const DELIVERY_METHODS = [
+  {
+    id: "standard",
+    label: "Standard Ground",
+    eta: "3–5 business days",
+    cost: 12,
+    freeEligible: true,
+    description: "Carbon-neutral tracked delivery via USPS / UPS Ground",
+  },
+  {
+    id: "express",
+    label: "Express Air",
+    eta: "2 business days",
+    cost: 24,
+    freeEligible: false,
+    description: "Priority air transit with signature-optional drop-off",
+  },
+  {
+    id: "priority",
+    label: "Next-Day Priority",
+    eta: "1 business day",
+    cost: 38,
+    freeEligible: false,
+    description: "Order before 2:00 PM EST for next-business-day arrival",
+  },
+];
