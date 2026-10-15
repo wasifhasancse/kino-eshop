@@ -395,3 +395,17 @@ export const PRODUCTS = [
     ],
   },
 ];
+
+export function getProductById(id) {
+  const numericId = Number(id);
+  return PRODUCTS.find((item) => item.id === numericId) || null;
+}
+
+export function getRelatedProducts(productId, count = 4) {
+  const current = getProductById(productId);
+  const others = PRODUCTS.filter((item) => item.id !== Number(productId));
+  if (!current) return others.slice(0, count);
+  const sameCategory = others.filter((item) => item.category === current.category);
+  const rest = others.filter((item) => item.category !== current.category);
+  return [...sameCategory, ...rest].slice(0, count);
+}
