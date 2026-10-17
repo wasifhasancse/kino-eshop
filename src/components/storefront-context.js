@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { CURRENCIES, formatMoney, getProductById } from "../lib/catalog";
+import { COUPONS, CURRENCIES, STORE_INFO, formatMoney, getProductById } from "../lib/catalog";
 
 const StoreContext = createContext(null);
 
@@ -14,6 +14,7 @@ export function StoreProvider({ children }) {
   const [favorites, setFavorites] = useState([]);
   const [compared, setCompared] = useState([]);
   const [currency, setCurrency] = useState("USD");
+  const [couponCode, setCouponCode] = useState("");
   const [toasts, setToasts] = useState([]);
   const [ready, setReady] = useState(false);
   const toastIdRef = useRef(0);
@@ -191,7 +192,42 @@ export function StoreProvider({ children }) {
     pushToast("Cleared comparison list");
   }, [pushToast]);
 
+  const applyCoupon = useCallback(
+    (rawCode) => {
+      const normalized = String(rawCode || "").trim().toUpperCase();
+      if (!normalized) {
+        return { ok: false, message: "Enter a promo code to apply." };
+      }
+      const match = COUPONS[normalized];
+      if (!match) {
+        return { ok: false, message: `"${normalized}" is not a valid promo code.` };
+      }
+      setCouponCode(match.code);
+      pushToast(`Applied ${match.code}: ${match.label}`, "success");
+      return { ok: true, message: `${match.code} applied — ${match.label}.` };
+    },
+    [pushToast]
+  );
+
+  const removeCoupon = useCallback(() => {
+    setCouponCode("");
+    pushToast("Promo code removed");
+  }, [pushToast]);
+
   const money = useCallback((usd) => formatMoney(usd, currency), [currency]);
+
+  const totals = useMemo(() => {
+    const subtotal = cart.reduce((sum, item) => {
+      const product = getProductById(item.id);
+      return sum + (product ? product.price * item.quantity : 0);
+    }, 0);
+    const coupon = couponCode ? COUPONS[couponCode] || null : null;
+    const discount = coupon && coupon.type === "percent" ? (subtotal * coupon.value) / 100 : 0;
+    const freeEligible = subtotal >= STORE_INFO.freeShippingThreshold || (coupon && coupon.type === "shipping");
+    const shipping = subtotal === 0 || freeEligible ? 0 : STORE_INFO.flatShipping;
+    const total = Math.max(0, subtotal - discount + shipping);
+    return { subtotal, discount, shipping, total, coupon, remainingForFreeShipping: Math.max(0, STORE_INFO.freeShippingThreshold - subtotal) };
+  }, [cart, couponCode]);
 
   const value = useMemo(
     () => ({ cart, favorites, compared, currency, setCurrency, toasts, ready, itemCount: cart.reduce((s, i) => s + i.quantity, 0), money, favoriteCount: favorites.length, compareCount: compared.length, addToCart, setQuantity, removeFromCart, clearCart, toggleFavorite, toggleCompare, clearCompare, pushToast }),
