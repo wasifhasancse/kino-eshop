@@ -74,11 +74,84 @@ export function StoreProvider({ children }) {
   useEffect(() => { if (ready) window.localStorage.setItem("kino-compared", JSON.stringify(compared)); }, [compared, ready]);
   useEffect(() => { if (ready) window.localStorage.setItem("kino-currency", currency); }, [currency, ready]);
 
+  const addToCart = useCallback(
+    (id, quantity = 1, options = {}) => {
+      const product = getProductById(id);
+      if (!product) return;
+      const size = options.size || product.sizes[0] || "";
+      const color = options.color || product.colors[0] || "";
+      const key = makeItemKey(product.id, size, color);
+      const qty = Math.max(1, Number(quantity) || 1);
+      let capped = false;
+
+      setCart((current) => {
+        const existing = current.find((item) => item.key === key);
+        if (existing) {
+          const nextQty = Math.min(product.stock, existing.quantity + qty);
+          if (nextQty === existing.quantity && existing.quantity >= product.stock) {
+            capped = true;
+          }
+          return current.map((item) =>
+            item.key === key ? { ...item, quantity: nextQty } : item
+          );
+        }
+        return [
+          ...current,
+          { key, id: product.id, size, color, quantity: Math.min(product.stock, qty) },
+        ];
+      });
+
+      if (!options.silent) {
+        if (capped) {
+          pushToast(`Only ${product.stock} in stock for ${product.name}`, "error");
+        } else {
+          pushToast(`Added ${product.name} to cart`, "success");
+        }
+      }
+    },
+    [pushToast]
+  );
+
+  const setQuantity = useCallback(
+    (key, quantity) => {
+      setCart((current) =>
+        current.map((item) => {
+          if (item.key !== key) return item;
+          const product = getProductById(item.id);
+          const maxStock = product ? product.stock : 99;
+          const clamped = Math.min(maxStock, Math.max(1, Number(quantity) || 1));
+          if (quantity > maxStock) {
+            pushToast(`Maximum stock reached (${maxStock} available)`, "error");
+          }
+          return { ...item, quantity: clamped };
+        })
+      );
+    },
+    [pushToast]
+  );
+
+  const removeFromCart = useCallback(
+    (key) => {
+      setCart((current) => current.filter((item) => item.key !== key));
+      pushToast("Removed item from cart");
+    },
+    [pushToast]
+  );
+
+  const clearCart = useCallback(
+    (silent = false) => {
+      setCart([]);
+      setCouponCode("");
+      if (!silent) pushToast("Shopping cart cleared");
+    },
+    [pushToast]
+  );
+
   const money = useCallback((usd) => formatMoney(usd, currency), [currency]);
 
   const value = useMemo(
-    () => ({ cart, favorites, compared, currency, setCurrency, toasts, ready, money, pushToast }),
-    [cart, favorites, compared, currency, toasts, ready, money, pushToast]
+    () => ({ cart, favorites, compared, currency, setCurrency, toasts, ready, itemCount: cart.reduce((s, i) => s + i.quantity, 0), money, addToCart, setQuantity, removeFromCart, clearCart, pushToast }),
+    [cart, favorites, compared, currency, toasts, ready, money, addToCart, setQuantity, removeFromCart, clearCart, pushToast]
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
