@@ -147,10 +147,54 @@ export function StoreProvider({ children }) {
     [pushToast]
   );
 
+  const toggleFavorite = useCallback(
+    (id) => {
+      const numericId = Number(id);
+      const product = getProductById(numericId);
+      setFavorites((current) => {
+        const exists = current.includes(numericId);
+        pushToast(
+          exists
+            ? `Removed ${product?.name || "item"} from wishlist`
+            : `Saved ${product?.name || "item"} to wishlist`,
+          exists ? "default" : "success"
+        );
+        return exists ? current.filter((entry) => entry !== numericId) : [...current, numericId];
+      });
+    },
+    [pushToast]
+  );
+
+  const toggleCompare = useCallback(
+    (id) => {
+      const numericId = Number(id);
+      const product = getProductById(numericId);
+      setCompared((current) => {
+        const exists = current.includes(numericId);
+        if (exists) {
+          pushToast(`Removed ${product?.name || "item"} from compare`);
+          return current.filter((entry) => entry !== numericId);
+        }
+        if (current.length >= 4) {
+          pushToast("You can compare up to 4 items at once", "error");
+          return current;
+        }
+        pushToast(`Added ${product?.name || "item"} to compare`, "success");
+        return [...current, numericId];
+      });
+    },
+    [pushToast]
+  );
+
+  const clearCompare = useCallback(() => {
+    setCompared([]);
+    pushToast("Cleared comparison list");
+  }, [pushToast]);
+
   const money = useCallback((usd) => formatMoney(usd, currency), [currency]);
 
   const value = useMemo(
-    () => ({ cart, favorites, compared, currency, setCurrency, toasts, ready, itemCount: cart.reduce((s, i) => s + i.quantity, 0), money, addToCart, setQuantity, removeFromCart, clearCart, pushToast }),
+    () => ({ cart, favorites, compared, currency, setCurrency, toasts, ready, itemCount: cart.reduce((s, i) => s + i.quantity, 0), money, favoriteCount: favorites.length, compareCount: compared.length, addToCart, setQuantity, removeFromCart, clearCart, toggleFavorite, toggleCompare, clearCompare, pushToast }),
     [cart, favorites, compared, currency, toasts, ready, money, addToCart, setQuantity, removeFromCart, clearCart, pushToast]
   );
 
