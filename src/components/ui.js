@@ -52,3 +52,43 @@ export function Breadcrumb({ items }) {
     </div>
   );
 }
+
+export function BackToTop() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > 320);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <button
+      type="button"
+      className={`back-to-top ${visible ? "is-visible" : ""}`}
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      aria-label="Back to top"
+    >
+      <IconArrowUp size={18} />
+    </button>
+  );
+}
+
+export function ToastStack() {
+  const { toasts } = useStore();
+  if (toasts.length === 0) return null;
+  return (
+    <div className="toast-stack" role="status" aria-live="polite">
+      {toasts.map((toast) => (
+        <div
+          key={toast.id}
+          className={`toast ${toast.tone === "success" ? "is-success" : toast.tone === "error" ? "is-error" : ""}`}
+        >
+          <span className="toast-dot" />
+          <span>{toast.message}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
