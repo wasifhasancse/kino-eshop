@@ -92,3 +92,22 @@ export function ToastStack() {
     </div>
   );
 }
+
+export function EmptyState({ icon, title, description, actionLabel, actionHref, onAction }) {
+  return (
+    <div className="empty-state">
+      {icon && <div className="empty-state-icon">{icon}</div>}
+      <h3>{title}</h3>
+      <p>{description}</p>
+      {actionHref ? (
+        <Link href={actionHref} className="btn btn-primary">
+          {actionLabel}
+        </Link>
+      ) : onAction ? (
+        <button type="button" className="btn btn-primary" onClick={onAction}>
+          {actionLabel}
+        </button>
+      ) : null}
+    </div>
+  );
+}
