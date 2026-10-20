@@ -396,6 +396,53 @@ export const PRODUCTS = [
   },
 ];
 
+export const HERO_SLIDES = [
+  {
+    id: 1,
+    image: "carousel-1.jpg",
+    eyebrow: "Autumn / Winter Collection",
+    title: "Sharp Tailoring & Everyday Style",
+    subtitle: "Refined menswear silhouettes, bold outerwear, and modern essentials engineered to move effortlessly with you.",
+    cta: "Explore Fashion",
+    href: "/shop?category=fashion",
+  },
+  {
+    id: 2,
+    image: "carousel-2.jpg",
+    eyebrow: "New Season Arrivals",
+    title: "Curated Pieces for Every Room & Wardrobe",
+    subtitle: "Discover limited-run silhouettes, clean skincare rituals, and elevated objects crafted to last beyond trends.",
+    cta: "Shop New Arrivals",
+    href: "/shop",
+  },
+  {
+    id: 3,
+    image: "carousel-3.jpg",
+    eyebrow: "Kids & Weekend Edit",
+    title: "Playful Layers Built for Real Life",
+    subtitle: "Heavyweight organic cotton staples and breathable sneakers made to handle every adventure.",
+    cta: "Shop Kids & Footwear",
+    href: "/shop?category=kids",
+  },
+];
+
+export const PROMO_OFFERS = [
+  {
+    image: "offer-1.jpg",
+    tag: "Save 20% Today",
+    title: "Seasonal Edit",
+    subtitle: "Use code KINO20 at checkout",
+    href: "/shop?category=fashion",
+  },
+  {
+    image: "offer-2.jpg",
+    tag: "Limited Release",
+    title: "Signature Drops",
+    subtitle: "Complimentary shipping over $200",
+    href: "/shop",
+  },
+];
+
 export function getProductById(id) {
   const numericId = Number(id);
   return PRODUCTS.find((item) => item.id === numericId) || null;
