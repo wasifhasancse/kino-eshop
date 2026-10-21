@@ -29,6 +29,14 @@ import { ProductCard } from "./product-card";
 import { useStore } from "./storefront-context";
 import { RatingStars } from "./ui";
 
+
+const TRUST_ITEMS = [
+  { icon: IconShield, title: "Curated Quality", desc: "Inspected before every dispatch" },
+  { icon: IconTruck, title: "Free Shipping $200+", desc: "Fast tracked US delivery" },
+  { icon: IconRotate, title: "30-Day Returns", desc: "Easy exchanges & full refunds" },
+  { icon: IconHeadphones, title: "Dedicated Support", desc: "Mon–Sat, 9 AM–8 PM EST" },
+];
+
 export function HomeView() {
   const { money } = useStore();
   const [slide, setSlide] = useState(0);
@@ -128,6 +136,57 @@ export function HomeView() {
                 </Link>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+      {/* Trust Bar */}
+      <section className="section" style={{ paddingTop: 4 }}>
+        <div className="container">
+          <div className="trust-grid">
+            {TRUST_ITEMS.map(({ icon: Icon, title, desc }) => (
+              <div key={title} className="trust-card">
+                <span className="trust-icon">
+                  <Icon size={21} />
+                </span>
+                <div>
+                  <h4>{title}</h4>
+                  <p>{desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Categories */}
+      <section className="section">
+        <div className="container">
+          <div className="section-header">
+            <div>
+              <span className="section-eyebrow">Browse Department</span>
+              <h2 className="section-title">Shop by Category</h2>
+            </div>
+            <Link href="/shop" className="section-link">
+              View All <IconArrowRight size={15} />
+            </Link>
+          </div>
+          <div className="category-grid">
+            {CATEGORIES.map((category) => (
+              <Link
+                key={category.slug}
+                href={`/shop?category=${category.slug}`}
+                className="category-card"
+              >
+                <div className="category-thumb">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/img/${category.image}`} alt={category.name} loading="lazy" />
+                </div>
+                <div className="category-meta">
+                  <h4>{category.name}</h4>
+                  <p>{category.description}</p>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
