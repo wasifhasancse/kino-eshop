@@ -190,6 +190,25 @@ export function HomeView() {
           </div>
         </div>
       </section>
+      {/* Featured Products */}
+      <section className="section">
+        <div className="container">
+          <div className="section-header">
+            <div>
+              <span className="section-eyebrow">Editor&apos;s Edit</span>
+              <h2 className="section-title">Featured Products</h2>
+            </div>
+            <Link href="/shop" className="section-link">
+              Shop Catalog <IconArrowRight size={15} />
+            </Link>
+          </div>
+          <div className="product-grid">
+            {PRODUCTS.slice(0, 8).map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </div>
+      </section>
     </>
   );
 }
