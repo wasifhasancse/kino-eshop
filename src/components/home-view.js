@@ -38,14 +38,18 @@ const TRUST_ITEMS = [
 ];
 
 export function HomeView() {
-  const { money } = useStore();
+  const { pushToast } = useStore();
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
   const [slide, setSlide] = useState(0);
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     if (paused) return undefined;
     const timer = window.setInterval(() => setSlide((c) => (c + 1) % HERO_SLIDES.length), 5500);
-    return () => window.clearInterval(timer);
+    function handleSubscribe(event) { event.preventDefault(); if (!newsletterEmail.trim()) return; setSubscribed(true); setNewsletterEmail(""); pushToast("Welcome! Use KINO20 for 20% off your first order.", "success"); }
+
+  return () => window.clearInterval(timer);
   }, [paused]);
 
   return (
@@ -206,6 +210,89 @@ export function HomeView() {
             {PRODUCTS.slice(0, 8).map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
+          </div>
+        </div>
+      </section>
+      {/* Promo Split Banner */}
+      <section className="section">
+        <div className="container">
+          <div className="promo-split">
+            <Link href="/detail/1" className="promo-card">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/img/carousel-1.jpg" alt="Seasonal Essentials" />
+              <div className="promo-card-scrim" />
+              <div className="promo-card-body">
+                <span className="promo-tag">Featured Story</span>
+                <h3>Precision Meets Portability</h3>
+                <p>Explore the Apex M4 Mirrorless Camera and creator tech.</p>
+                <span className="promo-inline-link">
+                  View Spotlight <IconArrowRight size={14} />
+                </span>
+              </div>
+            </Link>
+            <Link href="/detail/9" className="promo-card">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/img/carousel-2.jpg" alt="Home & Studio Upgrade" />
+              <div className="promo-card-scrim" />
+              <div className="promo-card-body">
+                <span className="promo-tag">Studio Edit</span>
+                <h3>Elevate Your Everyday Space</h3>
+                <p>Sculptural seating, ceramic lighting, and calm daily rituals.</p>
+                <span className="promo-inline-link">
+                  Explore Studio <IconArrowRight size={14} />
+                </span>
+              </div>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Vendor Marquee */}
+      <section className="vendor-section" aria-label="Featured partner brands">
+        <div className="container">
+          <div className="vendor-marquee">
+            <div className="vendor-track">
+              {[...Array(2)].flatMap((_, group) =>
+                [1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
+                  <div key={`${group}-${num}`} className="vendor-logo">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/img/vendor-${num}.jpg`} alt={`Partner brand ${num}`} loading="lazy" />
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Newsletter */}
+      <section className="section" style={{ paddingBottom: 16 }}>
+        <div className="container">
+          <div className="newsletter-band">
+            <div>
+              <h3>Get 20% off your first order</h3>
+              <p>Join the Kino list for early access to limited drops, restock alerts, and seasonal edits.</p>
+            </div>
+            {subscribed ? (
+              <div className="alert alert-success" style={{ marginBottom: 0 }}>
+                <IconCheck size={18} />
+                <span>You&apos;re in! Apply code <strong>KINO20</strong> at checkout.</span>
+              </div>
+            ) : (
+              <form className="newsletter-form" onSubmit={handleSubscribe}>
+                <input
+                  type="email"
+                  required
+                  value={newsletterEmail}
+                  onChange={(event) => setNewsletterEmail(event.target.value)}
+                  placeholder="Enter your email address"
+                  aria-label="Email address"
+                />
+                <button type="submit" className="btn btn-primary btn-lg">
+                  Subscribe
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </section>
