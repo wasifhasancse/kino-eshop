@@ -111,10 +111,134 @@ export function ShopView({ initialQuery = "", initialCategory = "", initialView 
     color !== "all" ||
     sizes.length > 0;
 
-  const resetAllFilters = () => { setPrice("all"); setColor("all"); setSizes([]); setPage(1); router.push("/shop"); };
-  const updateCategory = (slug) => { setPage(1); router.push(slug ? `/shop?category=${slug}` : "/shop"); };
-  const toggleSize = (size) => { setPage(1); setSizes((c) => (c.includes(size) ? c.filter((e) => e !== size) : [...c, size])); };
-  return (<><Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Shop" }]} /><div className="container"><div className="shop-layout">            <aside className={`filter-panel ${filtersOpen ? "is-open" : ""}`} aria-label="Product filters">
+  function goToPage(nextPage) {
+    setPage(nextPage);
+    triggerShimmer();
+    if (catalogTopRef.current) {
+      catalogTopRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function resetAllFilters() {
+    setPrice("all");
+    setColor("all");
+    setSizes([]);
+    setPage(1);
+    triggerShimmer();
+    router.push(normalizedView === "all" ? "/shop" : `/shop?view=${normalizedView}`);
+  }
+
+  function updateCategory(slug) {
+    setPage(1);
+    triggerShimmer();
+    const params = new URLSearchParams();
+    if (normalizedView !== "all") params.set("view", normalizedView);
+    if (initialQuery) params.set("q", initialQuery);
+    if (slug) params.set("category", slug);
+    const qs = params.toString();
+    router.push(qs ? `/shop?${qs}` : "/shop");
+  }
+
+  function toggleSize(size) {
+    setPage(1);
+    triggerShimmer();
+    setSizes((current) =>
+      current.includes(size) ? current.filter((entry) => entry !== size) : [...current, size]
+    );
+  }
+
+  const pageTitle =
+    normalizedView === "favorites"
+      ? "Saved Wishlist"
+      : normalizedView === "compare"
+      ? "Compare Products"
+      : activeCategoryObj
+      ? activeCategoryObj.name
+      : initialQuery
+      ? `Search: "${initialQuery}"`
+      : "All Products";
+
+  const pageSubtitle =
+    normalizedView === "favorites"
+      ? "Save favorites, compare prices, or move everything straight to your cart."
+      : normalizedView === "compare"
+      ? "Compare specs, ratings, and pricing side by side."
+      : activeCategoryObj
+      ? activeCategoryObj.description
+      : "Refined essentials across tech, apparel, home, and skincare.";
+
+  return (
+    <>
+      <Breadcrumb
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Shop", href: "/shop" },
+          ...(pageTitle !== "All Products" ? [{ label: pageTitle }] : []),
+        ]}
+      />
+
+      <div className="container" ref={catalogTopRef}>
+        <div className="shop-header">
+          <div>
+            <h1>{pageTitle}</h1>
+            <p>{pageSubtitle}</p>
+          </div>
+          <div className="view-tabs" role="tablist" aria-label="Catalog views">
+            <Link
+              href="/shop"
+              className={`view-tab ${normalizedView === "all" ? "is-active" : ""}`}
+            >
+              All ({PRODUCTS.length})
+            </Link>
+            <Link
+              href="/shop?view=favorites"
+              className={`view-tab ${normalizedView === "favorites" ? "is-active" : ""}`}
+            >
+              <IconHeart size={14} filled={normalizedView === "favorites"} />
+              Wishlist ({favorites.length})
+            </Link>
+            <Link
+              href="/shop?view=compare"
+              className={`view-tab ${normalizedView === "compare" ? "is-active" : ""}`}
+            >
+              <IconCompare size={14} />
+              Compare ({compared.length})
+            </Link>
+          </div>
+        </div>
+
+        {normalizedView === "favorites" && favorites.length > 0 && (
+          <div
+            className="shop-toolbar"
+            style={{ background: "var(--accent-soft)", borderColor: "#eed67a" }}
+          >
+            <p className="results-label" style={{ color: "var(--ink)" }}>
+              <strong>{favorites.length}</strong> saved {favorites.length === 1 ? "item" : "items"} in your wishlist
+            </p>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className="btn btn-dark btn-sm"
+                onClick={addAllFavoritesToCart}
+              >
+                <IconCart size={14} />
+                <span>Add All to Cart</span>
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={clearFavorites}
+              >
+                <IconTrash size={14} />
+                <span>Clear Wishlist</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        ) : (
+          <div className="shop-layout">
+            <aside className={`filter-panel ${filtersOpen ? "is-open" : ""}`} aria-label="Product filters">
               <div className="filter-panel-head">
                 <h3>Filters</h3>
                 {hasActiveFilters && (
@@ -233,5 +357,183 @@ export function ShopView({ initialQuery = "", initialCategory = "", initialView 
                   ))}
                 </div>
               </div>
-            </aside><main><div className="product-grid is-shop">{paginatedProducts.map((p) => <ProductCard key={p.id} product={p} />)}</div></main></div></div></>);
+            </aside>
+
+            <main>
+              <div className="shop-toolbar">
+                <div className="shop-toolbar-left">
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm mobile-filter-toggle"
+                    onClick={() => setFiltersOpen((open) => !open)}
+                  >
+                    <IconSliders size={15} />
+                    <span>{filtersOpen ? "Hide Filters" : "Filters"}</span>
+                  </button>
+                  <p className="results-label">
+                    {filteredProducts.length === 0 ? (
+                      "0 products"
+                    ) : (
+                      <>
+                        Showing <strong>{startIdx + 1}–{endIdx}</strong> of{" "}
+                        <strong>{filteredProducts.length}</strong>{" "}
+                        {filteredProducts.length === 1 ? "product" : "products"}
+                      </>
+                    )}
+                  </p>
+                </div>
+
+                <div className="shop-toolbar-right">
+                  <div className="view-toggle" role="group" aria-label="Layout toggle">
+                    <button
+                      type="button"
+                      className={layout === "grid" ? "is-active" : ""}
+                      onClick={() => setLayout("grid")}
+                      aria-label="Grid view"
+                    >
+                      <IconGrid size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      className={layout === "list" ? "is-active" : ""}
+                      onClick={() => setLayout("list")}
+                      aria-label="List view"
+                    >
+                      <IconList size={16} />
+                    </button>
+                  </div>
+
+                  <select
+                    className="select-control"
+                    aria-label="Sort products"
+                    value={sort}
+                    onChange={(event) => {
+                      setSort(event.target.value);
+                      setPage(1);
+                      triggerShimmer();
+                    }}
+                  >
+                    <option value="featured">Sort: Featured</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="rating">Top Rated</option>
+                    <option value="name">Name: A–Z</option>
+                  </select>
+                </div>
+              </div>
+
+              {hasActiveFilters && (
+                <div className="active-chips">
+                  {initialQuery && (
+                    <span className="active-chip">
+                      Search: {initialQuery}
+                      <button
+                        type="button"
+                        aria-label="Clear search"
+                        onClick={() => {
+                          const params = new URLSearchParams();
+                          if (normalizedView !== "all") params.set("view", normalizedView);
+                          if (initialCategory) params.set("category", initialCategory);
+                          const qs = params.toString();
+                          router.push(qs ? `/shop?${qs}` : "/shop");
+                        }}
+                      >
+                        <IconX size={13} />
+                      </button>
+                    </span>
+                  )}
+                  {activeCategoryObj && (
+                    <span className="active-chip">
+                      {activeCategoryObj.name}
+                      <button
+                        type="button"
+                        aria-label="Remove category filter"
+                        onClick={() => updateCategory("")}
+                      >
+                        <IconX size={13} />
+                      </button>
+                    </span>
+                  )}
+                  {price !== "all" && (
+                    <span className="active-chip">
+                      {PRICE_RANGES.find((r) => r.id === price)?.label}
+                      <button
+                        type="button"
+                        aria-label="Remove price filter"
+                        onClick={() => {
+                          setPrice("all");
+                          triggerShimmer();
+                        }}
+                      >
+                        <IconX size={13} />
+                      </button>
+                    </span>
+                  )}
+                  {color !== "all" && (
+                    <span className="active-chip" style={{ textTransform: "capitalize" }}>
+                      {color}
+                      <button
+                        type="button"
+                        aria-label="Remove color filter"
+                        onClick={() => {
+                          setColor("all");
+                          triggerShimmer();
+                        }}
+                      >
+                        <IconX size={13} />
+                      </button>
+                    </span>
+                  )}
+                  {sizes.map((sz) => (
+                    <span className="active-chip" key={sz}>
+                      Size: {sz}
+                      <button
+                        type="button"
+                        aria-label={`Remove size ${sz}`}
+                        onClick={() => toggleSize(sz)}
+                      >
+                        <IconX size={13} />
+                      </button>
+                    </span>
+                  ))}
+                  <button type="button" className="filter-clear-btn" onClick={resetAllFilters}>
+                    Reset all
+                  </button>
+                </div>
+              )}
+
+              {paginatedProducts.length === 0 ? (
+                <EmptyState
+                  icon={
+                    normalizedView === "favorites" ? <IconHeart size={24} /> : <IconSliders size={24} />
+                  }
+                  title={
+                    normalizedView === "favorites"
+                      ? "Your wishlist is empty"
+                      : "No matching products found"
+                  }
+                  description={
+                    normalizedView === "favorites"
+                      ? "Save products you love by clicking the heart icon while browsing."
+                      : "Try loosening one of your filters or exploring a different category."
+                  }
+                  actionLabel={hasActiveFilters ? "Clear Filters" : "Browse All Products"}
+                  onAction={hasActiveFilters ? resetAllFilters : undefined}
+                  actionHref={hasActiveFilters ? undefined : "/shop"}
+                />
+              ) : (
+                <>
+                  <div className={`product-grid ${layout === "list" ? "is-list" : "is-shop"}`}>
+                    {paginatedProducts.map((product) => (
+                      <ProductCard key={product.id} product={product} view={layout} />
+                    ))}
+                  </div>
+
+                </>
+              )}
+            </main>
+          </div>
+      </div>
+    </>
+  );
 }
