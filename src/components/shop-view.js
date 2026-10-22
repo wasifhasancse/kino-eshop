@@ -1,0 +1,237 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { CATEGORIES, PRODUCTS } from "../lib/catalog";
+import {
+  IconCart,
+  IconCompare,
+  IconGrid,
+  IconHeart,
+  IconList,
+  IconSliders,
+  IconTrash,
+  IconX,
+} from "./icons";
+import { ProductCard } from "./product-card";
+import { useStore } from "./storefront-context";
+import { Breadcrumb, EmptyState, RatingStars } from "./ui";
+
+const PAGE_SIZE = 6;
+const PRICE_RANGES = [
+  { id: "all", label: "All Prices", test: () => true },
+  { id: "under-100", label: "Under $100", test: (p) => p < 100 },
+  { id: "100-300", label: "$100 – $300", test: (p) => p >= 100 && p <= 300 },
+  { id: "over-300", label: "Over $300", test: (p) => p > 300 },
+];
+const COLOR_OPTIONS = ["all", "black", "white", "blue"];
+const SIZE_OPTIONS = ["XS", "S", "M", "L", "XL"];
+
+export function ShopView({ initialQuery = "", initialCategory = "", initialView = "all" }) {
+  const router = useRouter();
+  const catalogTopRef = useRef(null);
+  const {
+    favorites,
+    compared,
+    addToCart,
+    addAllFavoritesToCart,
+    clearFavorites,
+    toggleCompare,
+    clearCompare,
+    money,
+  } = useStore();
+
+  const [price, setPrice] = useState("all");
+  const [color, setColor] = useState("all");
+  const [sizes, setSizes] = useState([]);
+  const [sort, setSort] = useState("featured");
+  const [layout, setLayout] = useState("grid");
+  const [page, setPage] = useState(1);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  function triggerShimmer() {
+    setIsTransitioning(true);
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => {
+      setIsTransitioning(false);
+    }, 220);
+  }
+
+  const normalizedView =
+    initialView === "favorites" || initialView === "compare" ? initialView : "all";
+
+  const activeCategoryObj = CATEGORIES.find((cat) => cat.slug === initialCategory) || null;
+
+  const filteredProducts = useMemo(() => {
+    const query = initialQuery.trim().toLowerCase();
+    const priceRule = PRICE_RANGES.find((rule) => rule.id === price) || PRICE_RANGES[0];
+
+    return PRODUCTS.filter((item) => {
+      if (normalizedView === "favorites" && !favorites.includes(item.id)) return false;
+      if (normalizedView === "compare" && !compared.includes(item.id)) return false;
+      if (initialCategory && item.category !== initialCategory) return false;
+      if (!priceRule.test(item.price)) return false;
+      if (color !== "all" && item.color !== color) return false;
+      if (sizes.length > 0 && !sizes.some((sz) => item.sizes.includes(sz))) return false;
+      if (query) {
+        const haystack = `${item.name} ${item.categoryLabel} ${item.shortDescription} ${item.color}`.toLowerCase();
+        if (!haystack.includes(query)) return false;
+      }
+      return true;
+    }).sort((a, b) => {
+      if (sort === "price-low") return a.price - b.price;
+      if (sort === "price-high") return b.price - a.price;
+      if (sort === "rating") return b.rating - a.rating;
+      if (sort === "name") return a.name.localeCompare(b.name);
+      return a.id - b.id;
+    });
+  }, [normalizedView, favorites, compared, initialCategory, price, color, sizes, initialQuery, sort]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * PAGE_SIZE;
+  const paginatedProducts = filteredProducts.slice(startIdx, startIdx + PAGE_SIZE);
+  const endIdx = Math.min(startIdx + PAGE_SIZE, filteredProducts.length);
+
+  const comparedItems = PRODUCTS.filter((item) => compared.includes(item.id));
+
+  const hasActiveFilters =
+    Boolean(initialQuery) ||
+    Boolean(initialCategory) ||
+    price !== "all" ||
+    color !== "all" ||
+    sizes.length > 0;
+
+  const resetAllFilters = () => { setPrice("all"); setColor("all"); setSizes([]); setPage(1); router.push("/shop"); };
+  const updateCategory = (slug) => { setPage(1); router.push(slug ? `/shop?category=${slug}` : "/shop"); };
+  const toggleSize = (size) => { setPage(1); setSizes((c) => (c.includes(size) ? c.filter((e) => e !== size) : [...c, size])); };
+  return (<><Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Shop" }]} /><div className="container"><div className="shop-layout">            <aside className={`filter-panel ${filtersOpen ? "is-open" : ""}`} aria-label="Product filters">
+              <div className="filter-panel-head">
+                <h3>Filters</h3>
+                {hasActiveFilters && (
+                  <button type="button" className="filter-clear-btn" onClick={resetAllFilters}>
+                    Clear all
+                  </button>
+                )}
+              </div>
+
+              <div className="filter-group">
+                <h4>Category</h4>
+                <div className="filter-options">
+                  <label className="filter-option">
+                    <span className="filter-option-left">
+                      <input
+                        type="radio"
+                        name="category"
+                        checked={!initialCategory}
+                        onChange={() => updateCategory("")}
+                      />
+                      <span>All Categories</span>
+                    </span>
+                    <span className="filter-count">{PRODUCTS.length}</span>
+                  </label>
+                  {CATEGORIES.map((cat) => {
+                    const count = PRODUCTS.filter((p) => p.category === cat.slug).length;
+                    return (
+                      <label className="filter-option" key={cat.slug}>
+                        <span className="filter-option-left">
+                          <input
+                            type="radio"
+                            name="category"
+                            checked={initialCategory === cat.slug}
+                            onChange={() => updateCategory(cat.slug)}
+                          />
+                          <span>{cat.name}</span>
+                        </span>
+                        <span className="filter-count">{count}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="filter-group">
+                <h4>Price Range</h4>
+                <div className="filter-options">
+                  {PRICE_RANGES.map((range) => {
+                    const count = PRODUCTS.filter((p) => range.test(p.price)).length;
+                    return (
+                      <label className="filter-option" key={range.id}>
+                        <span className="filter-option-left">
+                          <input
+                            type="radio"
+                            name="price"
+                            checked={price === range.id}
+                            onChange={() => {
+                              setPrice(range.id);
+                              setPage(1);
+                              triggerShimmer();
+                            }}
+                          />
+                          <span>{range.label}</span>
+                        </span>
+                        <span className="filter-count">{count}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="filter-group">
+                <h4>Color</h4>
+                <div className="filter-options">
+                  {COLOR_OPTIONS.map((option) => {
+                    const count =
+                      option === "all"
+                        ? PRODUCTS.length
+                        : PRODUCTS.filter((p) => p.color === option).length;
+                    return (
+                      <label className="filter-option" key={option}>
+                        <span className="filter-option-left">
+                          <input
+                            type="radio"
+                            name="color"
+                            checked={color === option}
+                            onChange={() => {
+                              setColor(option);
+                              setPage(1);
+                              triggerShimmer();
+                            }}
+                          />
+                          <span style={{ textTransform: "capitalize" }}>
+                            {option === "all" ? "All Colors" : option}
+                          </span>
+                        </span>
+                        <span className="filter-count">{count}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="filter-group">
+                <h4>Apparel &amp; Shoe Size</h4>
+                <div className="size-chip-grid">
+                  {SIZE_OPTIONS.map((size) => (
+                    <button
+                      key={size}
+                      type="button"
+                      className={`size-chip ${sizes.includes(size) ? "is-active" : ""}`}
+                      onClick={() => toggleSize(size)}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </aside><main><div className="product-grid is-shop">{paginatedProducts.map((p) => <ProductCard key={p.id} product={p} />)}</div></main></div></div></>);
+}
