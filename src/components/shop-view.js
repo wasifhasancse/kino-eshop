@@ -236,6 +236,124 @@ export function ShopView({ initialQuery = "", initialCategory = "", initialView 
           </div>
         )}
 
+        {normalizedView === "compare" ? (
+          <div style={{ paddingBottom: 64 }}>
+            {comparedItems.length === 0 ? (
+              <EmptyState
+                icon={<IconCompare size={24} />}
+                title="No products to compare yet"
+                description="Tap the compare icon on up to 4 products to inspect pricing, ratings, and specs side by side."
+                actionLabel="Explore Catalog"
+                actionHref="/shop"
+              />
+            ) : (
+              <>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginBottom: 16,
+                    flexWrap: "wrap",
+                    gap: 10,
+                  }}
+                >
+                  <p className="results-label">
+                    Comparing <strong>{comparedItems.length}</strong> of 4 items
+                  </p>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={clearCompare}>
+                    <IconTrash size={14} />
+                    <span>Clear Compare</span>
+                  </button>
+                </div>
+                <div className="compare-table-wrap">
+                  <table className="compare-table">
+                    <tbody>
+                      <tr>
+                        <th>Product</th>
+                        {comparedItems.map((item) => (
+                          <td key={item.id}>
+                            <div className="compare-product-head">
+                              <Link href={`/detail/${item.id}`}>
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={`/img/${item.image}`} alt={item.name} />
+                              </Link>
+                              <Link href={`/detail/${item.id}`} className="product-title">
+                                {item.name}
+                              </Link>
+                              <button
+                                type="button"
+                                className="btn btn-danger-ghost btn-sm"
+                                style={{ padding: "4px 8px", fontSize: 12 }}
+                                onClick={() => toggleCompare(item.id)}
+                              >
+                                <IconX size={13} /> Remove
+                              </button>
+                            </div>
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <th>Price</th>
+                        {comparedItems.map((item) => (
+                          <td key={item.id}>
+                            <strong style={{ fontSize: 17 }}>{money(item.price)}</strong>
+                            {item.compareAt > item.price && (
+                              <span className="price-old" style={{ marginLeft: 8 }}>
+                                {money(item.compareAt)}
+                              </span>
+                            )}
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <th>Category</th>
+                        {comparedItems.map((item) => (
+                          <td key={item.id}>{item.categoryLabel}</td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <th>Rating</th>
+                        {comparedItems.map((item) => (
+                          <td key={item.id}>
+                            <RatingStars rating={item.rating} count={item.reviewCount} showValue />
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <th>Availability</th>
+                        {comparedItems.map((item) => (
+                          <td key={item.id}>
+                            <span className="badge badge-success">{item.stock} in stock</span>
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <th>Options</th>
+                        {comparedItems.map((item) => (
+                          <td key={item.id}>{item.colors.join(", ")}</td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <th>Action</th>
+                        {comparedItems.map((item) => (
+                          <td key={item.id}>
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              onClick={() => addToCart(item.id, 1)}
+                            >
+                              <IconCart size={14} /> Add to Cart
+                            </button>
+                          </td>
+                        ))}
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+          </div>
         ) : (
           <div className="shop-layout">
             <aside className={`filter-panel ${filtersOpen ? "is-open" : ""}`} aria-label="Product filters">
@@ -529,10 +647,12 @@ export function ShopView({ initialQuery = "", initialCategory = "", initialView 
                     ))}
                   </div>
 
+                  
                 </>
               )}
             </main>
           </div>
+        )}
       </div>
     </>
   );
