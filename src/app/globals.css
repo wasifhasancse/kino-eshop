@@ -2285,3 +2285,209 @@ p {
   background: transparent;
   text-align: center;
   font-weight: 700;
+  font-size: 14px;
+}
+
+.qty-control.is-sm input {
+  width: 34px;
+  font-size: 13.5px;
+}
+
+.detail-add-btn {
+  flex: 1;
+  min-width: 180px;
+  height: 46px;
+}
+
+.detail-secondary-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-perks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.detail-perk {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.detail-perk strong {
+  display: block;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+/* Detail Tabs */
+.tabs-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 28px 32px;
+  box-shadow: var(--shadow-xs);
+  margin-bottom: 44px;
+}
+
+.tabs-nav {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 14px;
+  margin-bottom: 24px;
+  overflow-x: auto;
+}
+
+.tab-btn {
+  padding: 9px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.tab-btn:hover {
+  color: var(--ink);
+  background: var(--surface-muted);
+}
+
+.tab-btn.is-active {
+  background: var(--surface-dark);
+  color: #ffffff;
+}
+
+.tab-prose p {
+  color: var(--ink-secondary);
+  line-height: 1.75;
+  max-width: 72ch;
+}
+
+.tab-prose p + p {
+  margin-top: 14px;
+}
+
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.spec-table tr {
+  border-bottom: 1px solid var(--border);
+}
+
+.spec-table tr:last-child {
+  border-bottom: 0;
+}
+
+.spec-table th {
+  width: 240px;
+  padding: 13px 16px 13px 0;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.spec-table td {
+  padding: 13px 0;
+  font-size: 14px;
+  color: var(--ink-secondary);
+}
+
+.reviews-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.review-list {
+  display: grid;
+  gap: 14px;
+}
+
+.review-card {
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+}
+
+.review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.review-author {
+  font-weight: 700;
+  font-size: 14.5px;
+}
+
+.review-date {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.review-card p {
+  color: var(--ink-secondary);
+  font-size: 14px;
+  margin-top: 8px;
+  line-height: 1.6;
+}
+
+.review-form-card {
+  padding: 22px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.review-form-card h4 {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.review-form-card > p {
+  font-size: 13.5px;
+  color: var(--ink-muted);
+  margin-bottom: 18px;
+}
+
+.star-picker {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.star-picker button {
+  border: 0;
+  background: transparent;
+  padding: 4px;
+  color: #d6d5cd;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.star-picker button.is-active,
+.star-picker button:hover {
+  color: #e6a900;
+  transform: scale(1.1);
+}
