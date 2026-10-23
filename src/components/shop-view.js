@@ -647,7 +647,37 @@ export function ShopView({ initialQuery = "", initialCategory = "", initialView 
                     ))}
                   </div>
 
-                  
+                  {totalPages > 1 && (
+                    <nav className="pagination" aria-label="Catalog pagination">
+                      <button
+                        type="button"
+                        className="page-btn"
+                        disabled={safePage === 1}
+                        onClick={() => goToPage(Math.max(1, safePage - 1))}
+                      >
+                        Prev
+                      </button>
+                      {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((num) => (
+                        <button
+                          key={num}
+                          type="button"
+                          className={`page-btn ${safePage === num ? "is-active" : ""}`}
+                          aria-current={safePage === num ? "page" : undefined}
+                          onClick={() => goToPage(num)}
+                        >
+                          {num}
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        className="page-btn"
+                        disabled={safePage === totalPages}
+                        onClick={() => goToPage(Math.min(totalPages, safePage + 1))}
+                      >
+                        Next
+                      </button>
+                    </nav>
+                  )}
                 </>
               )}
             </main>
