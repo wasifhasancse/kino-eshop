@@ -443,6 +443,29 @@ export const PROMO_OFFERS = [
   },
 ];
 
+export const SIZE_GUIDE_ROWS = [
+  { size: "XS", chest: '34–36"', waist: '26–28"', shoeUS: "5–6" },
+  { size: "S", chest: '36–38"', waist: '29–31"', shoeUS: "6.5–7.5" },
+  { size: "M", chest: '39–41"', waist: '32–34"', shoeUS: "8–9" },
+  { size: "L", chest: '42–44"', waist: '35–37"', shoeUS: "9.5–10.5" },
+  { size: "XL", chest: '45–47"', waist: '38–40"', shoeUS: "11–12" },
+];
+
+const EXTRA_SAMPLE_REVIEWS = [
+  { author: "Liam O.", date: "Nov 01, 2026", rating: 5, text: "Packaging was thoughtful and delivery arrived a full day ahead of schedule." },
+  { author: "Elena R.", date: "Oct 19, 2026", rating: 4, text: "Build quality exceeds expectations at this price point. Would gladly recommend." },
+  { author: "Victor H.", date: "Oct 07, 2026", rating: 5, text: "Clean finish, intuitive right out of the box, and zero cheap plastics." },
+  { author: "Nadia K.", date: "Sep 26, 2026", rating: 5, text: "Picked this up as a gift and immediately ordered a second one for myself." },
+  { author: "Caleb W.", date: "Sep 14, 2026", rating: 4, text: "Solid everyday piece that pairs effortlessly with the rest of my setup." },
+];
+
+export function getProductReviews(product) {
+  if (!product) return [];
+  const base = Array.isArray(product.reviews) ? product.reviews : [];
+  if (base.length >= 6) return base;
+  return [...base, ...EXTRA_SAMPLE_REVIEWS.slice(0, 6 - base.length)];
+}
+
 export function getProductById(id) {
   const numericId = Number(id);
   return PRODUCTS.find((item) => item.id === numericId) || null;
