@@ -81,7 +81,9 @@ export function DetailView({ product }) {
       if (event.key === "Escape") setSizeGuideOpen(false);
     }
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    function handleReviewSubmit(event) { event.preventDefault(); if (!reviewName.trim() || !reviewText.trim()) return; setCustomReviews((c) => [{ author: reviewName.trim(), date: "Just now", rating: reviewRating, text: reviewText.trim() }, ...c]); setReviewName(""); setReviewRating(5); setReviewText(""); setReviewSubmitted(true); pushToast("Thanks for your review!", "success"); }
+
+  return () => window.removeEventListener("keydown", onKey);
   }, [sizeGuideOpen]);
 
   const isFavorite = favorites.includes(product.id);
@@ -432,6 +434,70 @@ export function DetailView({ product }) {
             </table>
           )}
 
+          {tab === "reviews" && (<div className="reviews-layout"><div className="review-list">{allReviews.map((review, idx) => (<article className="review-card" key={`${review.author}-${idx}`}><div className="review-head"><span className="review-author">{review.author}</span><span className="review-date">{review.date}</span></div><RatingStars rating={review.rating} /><p>{review.text}</p></article>))}</div>                    </button>
+                  </nav>
+                )}
+              </div>
+
+              <div className="review-form-card">
+                <h4>Write a Review</h4>
+                <p>Share your thoughts on {product.name}.</p>
+                {reviewSubmitted && (
+                  <div className="alert alert-success">
+                    <IconCheck size={16} />
+                    <span>Your review has been added to page 1.</span>
+                  </div>
+                )}
+                <form onSubmit={handleReviewSubmit} className="form-grid">
+                  <div className="form-field is-full">
+                    <label>Your Rating</label>
+                    <div className="star-picker" role="group" aria-label="Select star rating">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          className={star <= reviewRating ? "is-active" : ""}
+                          aria-label={`Rate ${star} stars`}
+                          onClick={() => setReviewRating(star)}
+                        >
+                          <IconStar size={20} filled={star <= reviewRating} />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="form-field is-full">
+                    <label htmlFor="review-name">Your Name</label>
+                    <input
+                      id="review-name"
+                      className="input"
+                      type="text"
+                      required
+                      placeholder="Alex M."
+                      value={reviewName}
+                      onChange={(event) => setReviewName(event.target.value)}
+                    />
+                  </div>
+                  <div className="form-field is-full">
+                    <label htmlFor="review-text">Review</label>
+                    <textarea
+                      id="review-text"
+                      className="textarea"
+                      required
+                      placeholder="What stood out about fit, quality, or finish?"
+                      value={reviewText}
+                      onChange={(event) => setReviewText(event.target.value)}
+                    />
+                  </div>
+                  <div className="form-field is-full">
+                    <button type="submit" className="btn btn-dark btn-block">
+                      Submit Review
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+        </div></div>)}
         </div>
       </section>
     </>
