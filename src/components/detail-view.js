@@ -500,6 +500,25 @@ export function DetailView({ product }) {
         </div></div>)}
         </div>
       </section>
+
+          <div className="section-header">
+            <div>
+              <span className="section-eyebrow">Complete the Look</span>
+              <h2 className="section-title">You May Also Like</h2>
+            </div>
+            <Link href="/shop" className="section-link">
+              View All <IconArrowRight size={15} />
+            </Link>
+          </div>
+          <div className="product-grid">
+            {related.map((item) => (
+              <ProductCard key={item.id} product={item} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {recentProducts.length > 0 && (
     </>
   );
 }
