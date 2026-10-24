@@ -377,7 +377,63 @@ export function DetailView({ product }) {
               </div>
             </div>
           </div>
-        </div></div></section>
+        </div></div>
+        {/* Tabs */}
+        <div className="tabs-card">
+          <div className="tabs-nav" role="tablist" aria-label="Product details">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "description"}
+              className={`tab-btn ${tab === "description" ? "is-active" : ""}`}
+              onClick={() => setTab("description")}
+            >
+              Description
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "specs"}
+              className={`tab-btn ${tab === "specs" ? "is-active" : ""}`}
+              onClick={() => setTab("specs")}
+            >
+              Specifications ({product.specs.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "reviews"}
+              className={`tab-btn ${tab === "reviews" ? "is-active" : ""}`}
+              onClick={() => setTab("reviews")}
+            >
+              Reviews ({allReviews.length})
+            </button>
+          </div>
+
+          {tab === "description" && (
+            <div className="tab-prose">
+              <h3 style={{ marginBottom: 14 }}>Designed for Daily Durability</h3>
+              {product.description.map((paragraph, idx) => (
+                <p key={idx}>{paragraph}</p>
+              ))}
+            </div>
+          )}
+
+          {tab === "specs" && (
+            <table className="spec-table">
+              <tbody>
+                {product.specs.map(([label, value]) => (
+                  <tr key={label}>
+                    <th>{label}</th>
+                    <td>{value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+
+        </div>
+      </section>
     </>
   );
 }
