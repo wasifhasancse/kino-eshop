@@ -2847,3 +2847,130 @@ p {
   border: 1px solid var(--border-strong);
   cursor: pointer;
   transition: all 0.15s ease;
+}
+
+.payment-card.is-active {
+  border-color: var(--ink);
+  background: var(--accent-soft);
+}
+
+.payment-card input {
+  margin-top: 3px;
+  accent-color: var(--ink);
+}
+
+.payment-card strong {
+  display: block;
+  font-size: 14.5px;
+}
+
+.payment-card span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.mini-cart-items {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.mini-cart-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mini-cart-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: #ffffff;
+  padding: 5px;
+  flex-shrink: 0;
+}
+
+.mini-cart-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.mini-cart-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.mini-cart-info strong {
+  display: block;
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-cart-info span {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.confirmation-card {
+  max-width: 680px;
+  margin: 24px auto 72px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 44px 36px;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+}
+
+.confirmation-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-pill);
+  background: var(--success-soft);
+  color: var(--success);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.confirmation-card h1 {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.confirmation-card > p {
+  color: var(--ink-secondary);
+  margin-bottom: 24px;
+}
+
+.confirmation-meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  text-align: left;
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-muted);
+  margin-bottom: 26px;
+}
+
+.confirmation-meta small {
+  display: block;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.confirmation-meta strong {
+  font-size: 14px;
+}
