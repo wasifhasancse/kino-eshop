@@ -30,6 +30,17 @@ const PAYMENT_METHODS = [
 
 function AddressFields({ prefix }) {
   const required = prefix === "billing";
+  function formatCardInput(value) {
+    const digits = value.replace(/\D/g, "").slice(0, 16);
+    return digits.replace(/(.{4})/g, "$1 ").trim();
+  }
+
+  function formatExpiryInput(value) {
+    const digits = value.replace(/\D/g, "").slice(0, 4);
+    if (digits.length >= 3) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+    return digits;
+  }
+
   return (
     <div className="form-grid">
       <div className="form-field">
@@ -177,7 +188,103 @@ export function CheckoutView() {
                       placeholder="Leave at front desk, gate code, or include a short gift note..."
                     />
                   </div>
-                </div></div></form></div>
+                </div>
+                <div className="panel-card">
+                  <h2 style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <IconCreditCard size={20} /> 3. Payment Method
+                  </h2>
+                  <div className="payment-options">
+                    {PAYMENT_METHODS.map((method) => (
+                      <label
+                        key={method.id}
+                        className={`payment-card ${paymentMethod === method.id ? "is-active" : ""}`}
+                      >
+                        <input
+                          type="radio"
+                          name="payment"
+                          value={method.id}
+                          checked={paymentMethod === method.id}
+                          onChange={() => setPaymentMethod(method.id)}
+                        />
+                        <div>
+                          <strong>{method.label}</strong>
+                          <span>{method.desc}</span>
+                        </div>
+                      </label>
+                    ))}
+                  </div>
+
+                  {paymentMethod === "card" && (
+                    <div className="card-form-panel">
+                      <div className="form-grid">
+                        <div className="form-field is-full">
+                          <label htmlFor="card-name">Cardholder Name</label>
+                          <input
+                            id="card-name"
+                            className="input"
+                            type="text"
+                            placeholder="Jordan Ellis"
+                            required
+                          />
+                        </div>
+                        <div className="form-field is-full">
+                          <label htmlFor="card-number">Card Number (Demo)</label>
+                          <input
+                            id="card-number"
+                            className="input"
+                            type="text"
+                            inputMode="numeric"
+                            placeholder="4242 4242 4242 4242"
+                            value={cardNumber}
+                            onChange={(event) => setCardNumber(formatCardInput(event.target.value))}
+                            required
+                          />
+                        </div>
+                        <div className="form-field">
+                          <label htmlFor="card-expiry">Expiration (MM/YY)</label>
+                          <input
+                            id="card-expiry"
+                            className="input"
+                            type="text"
+                            inputMode="numeric"
+                            placeholder="08/29"
+                            value={cardExpiry}
+                            onChange={(event) => setCardExpiry(formatExpiryInput(event.target.value))}
+                            required
+                          />
+                        </div>
+                        <div className="form-field">
+                          <label htmlFor="card-cvv">Security Code (CVV)</label>
+                          <input
+                            id="card-cvv"
+                            className="input"
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={4}
+                            placeholder="123"
+                            required
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {paymentMethod === "paypal" && (
+                    <div className="alert alert-success" style={{ marginBottom: 0 }}>
+                      <span>After clicking Place Order, your demo PayPal confirmation receipt will be issued immediately.</span>
+                    </div>
+                  )}
+
+                  {paymentMethod === "bank" && (
+                    <div className="card-form-panel" style={{ fontSize: 13.5, color: "var(--ink-secondary)" }}>
+                      <strong style={{ display: "block", color: "var(--ink)", marginBottom: 4 }}>
+                        Bank Transfer Instructions
+                      </strong>
+                      Reference your generated order number on transfer. Orders dispatch as soon as funds clear (typically 1–2 business days).
+                    </div>
+                  )}
+                </div>
+</div></form></div>
     </>
   );
 }
