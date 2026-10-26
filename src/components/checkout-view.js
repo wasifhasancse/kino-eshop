@@ -30,17 +30,6 @@ const PAYMENT_METHODS = [
 
 function AddressFields({ prefix }) {
   const required = prefix === "billing";
-  function formatCardInput(value) {
-    const digits = value.replace(/\D/g, "").slice(0, 16);
-    return digits.replace(/(.{4})/g, "$1 ").trim();
-  }
-
-  function formatExpiryInput(value) {
-    const digits = value.replace(/\D/g, "").slice(0, 4);
-    if (digits.length >= 3) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
-    return digits;
-  }
-
   return (
     <div className="form-grid">
       <div className="form-field">
@@ -111,10 +100,214 @@ export function CheckoutView() {
   const items = cart
     .map((entry) => ({ ...entry, product: getProductById(entry.id) }))
     .filter((entry) => entry.product);
+
+  function formatCardInput(value) {
+    const digits = value.replace(/\D/g, "").slice(0, 16);
+    return digits.replace(/(.{4})/g, "$1 ").trim();
+  }
+
+  function formatExpiryInput(value) {
+    const digits = value.replace(/\D/g, "").slice(0, 4);
+    if (digits.length >= 3) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+    return digits;
+  }
+
+  function handlePlaceOrder(event) {
+    event.preventDefault();
+    if (items.length === 0) return;
+    const formData = new FormData(event.currentTarget);
+    const fullName = `${String(formData.get("billing-first-name") || "").trim()} ${String(formData.get("billing-last-name") || "").trim()}`.trim();
+    const email = String(formData.get("billing-email") || "your inbox");
+    const addressLine = [
+      String(formData.get("billing-address") || "").trim(),
+      String(formData.get("billing-city") || "").trim(),
+      String(formData.get("billing-state") || "").trim(),
+      String(formData.get("billing-zip") || "").trim(),
+    ]
+      .filter(Boolean)
+      .join(", ");
+    const orderNote = String(formData.get("order-note") || "").trim();
+    const orderNumber = generateOrderNumber();
+
+    const snapshot = {
+      orderNumber,
+      placedAt: new Date().toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+      customerName: fullName || "Valued Customer",
+      email,
+      addressLine,
+      country: String(formData.get("billing-country") || "United States"),
+      orderNote,
+      deliveryLabel: totals.delivery.label,
+      deliveryEta: totals.delivery.eta,
+      payment: PAYMENT_METHODS.find((m) => m.id === paymentMethod)?.label || "Card",
+      couponCode: couponCode || "",
+      subtotal: totals.subtotal,
+      discount: totals.discount,
+      shipping: totals.shipping,
+      tax: totals.tax,
+      total: totals.total,
+      itemCount: items.reduce((sum, item) => sum + item.quantity, 0),
+      lineItems: items.map((entry) => ({
+        name: entry.product.name,
+        quantity: entry.quantity,
+        size: entry.size,
+        color: entry.color,
+        unitPrice: entry.product.price,
+      })),
+    };
+
+    recordOrder(snapshot);
+    setOrderSummary(snapshot);
+    clearCart(true);
+    pushToast(`Order ${orderNumber} confirmed!`, "success");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   return (
     <>
-      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Cart", href: "/cart" }, { label: "Checkout" }]} />
-      <div className="container"><div className="page-title-block"><h1>Checkout</h1></div><form className="checkout-layout"><div>                <div className="panel-card">
+      <Breadcrumb
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Cart", href: "/cart" },
+          { label: "Checkout" },
+        ]}
+      />
+
+      <div className="container">
+        {orderSummary ? (
+          <div className="confirmation-card">
+            <div className="confirmation-icon">
+              <IconCheck size={32} />
+            </div>
+            <h1>Order Confirmed</h1>
+            <p>
+              Thank you, <strong>{orderSummary.customerName}</strong>! Your receipt and tracking
+              updates have been sent to <strong>{orderSummary.email}</strong>.
+            </p>
+
+            <div className="confirmation-meta">
+              <div>
+                <small>Order Number</small>
+                <strong>{orderSummary.orderNumber}</strong>
+              </div>
+              <div>
+                <small>Estimated Arrival</small>
+                <strong>{orderSummary.deliveryEta}</strong>
+              </div>
+              <div>
+                <small>Order Date</small>
+                <strong>{orderSummary.placedAt}</strong>
+              </div>
+              <div>
+                <small>Shipping Method</small>
+                <strong>{orderSummary.deliveryLabel}</strong>
+              </div>
+              <div>
+                <small>Payment Method</small>
+                <strong>{orderSummary.payment}</strong>
+              </div>
+              <div>
+                <small>Ship To</small>
+                <strong>{orderSummary.addressLine || orderSummary.country}</strong>
+              </div>
+            </div>
+
+            <div className="receipt-list">
+              {orderSummary.lineItems.map((line, idx) => (
+                <div key={`${line.name}-${idx}`} className="receipt-item">
+                  <span>
+                    {line.name} × {line.quantity}
+                    {line.size ? ` (${line.size})` : ""}
+                    {line.color ? ` · ${line.color}` : ""}
+                  </span>
+                  <strong>{money(line.unitPrice * line.quantity)}</strong>
+                </div>
+              ))}
+              <div className="receipt-item" style={{ paddingTop: 10, borderTop: "1px solid var(--border)" }}>
+                <span>Subtotal</span>
+                <strong>{money(orderSummary.subtotal)}</strong>
+              </div>
+              {orderSummary.discount > 0 && (
+                <div className="receipt-item" style={{ color: "var(--success)" }}>
+                  <span>Discount ({orderSummary.couponCode})</span>
+                  <strong>−{money(orderSummary.discount)}</strong>
+                </div>
+              )}
+              <div className="receipt-item">
+                <span>Shipping</span>
+                <strong>{orderSummary.shipping === 0 ? "Free" : money(orderSummary.shipping)}</strong>
+              </div>
+              <div className="receipt-item">
+                <span>Estimated Tax</span>
+                <strong>{money(orderSummary.tax)}</strong>
+              </div>
+              <div className="receipt-item" style={{ fontSize: 16, color: "var(--ink)", paddingTop: 8 }}>
+                <strong>Total Paid</strong>
+                <strong>{money(orderSummary.total)}</strong>
+              </div>
+            </div>
+
+            {orderSummary.orderNote && (
+              <p style={{ fontSize: 13, color: "var(--ink-muted)", marginBottom: 20 }}>
+                Order note: &ldquo;{orderSummary.orderNote}&rdquo;
+              </p>
+            )}
+
+            <div className="no-print" style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className="btn btn-dark btn-lg"
+                onClick={() => window.print()}
+              >
+                Print Receipt
+              </button>
+              <Link href="/shop" className="btn btn-primary btn-lg">
+                Continue Shopping
+              </Link>
+              <Link href="/" className="btn btn-outline btn-lg">
+                Back to Home
+              </Link>
+            </div>
+          </div>
+        ) : items.length === 0 ? (
+          <div style={{ padding: "12px 0 64px" }}>
+            <div className="page-title-block">
+              <h1>Checkout</h1>
+            </div>
+            <EmptyState
+              icon={<IconCart size={26} />}
+              title="Add items before checking out"
+              description="Your cart is currently empty. Add your favorite products to complete an order."
+              actionLabel="Browse Products"
+              actionHref="/shop"
+            />
+          </div>
+        ) : (
+          <>
+            <div className="page-title-block">
+              <h1>Checkout</h1>
+              <p>Securely complete your delivery details, shipping speed, and payment method.</p>
+            </div>
+
+            <div className="checkout-steps" aria-label="Checkout progress">
+              <span className="step-pill is-done">
+                <span className="step-num">✓</span> Cart Reviewed
+              </span>
+              <span className="step-pill is-active">
+                <span className="step-num">2</span> Shipping &amp; Payment
+              </span>
+              <span className="step-pill">
+                <span className="step-num">3</span> Confirmation
+              </span>
+            </div>
+
+            <form onSubmit={handlePlaceOrder} className="checkout-layout">
+              <div>
+                <div className="panel-card">
                   <h2>1. Billing &amp; Contact Information</h2>
                   <AddressFields prefix="billing" />
                   <div style={{ marginTop: 18, display: "grid", gap: 10 }}>
@@ -189,6 +382,7 @@ export function CheckoutView() {
                     />
                   </div>
                 </div>
+
                 <div className="panel-card">
                   <h2 style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <IconCreditCard size={20} /> 3. Payment Method
@@ -284,7 +478,80 @@ export function CheckoutView() {
                     </div>
                   )}
                 </div>
-</div></form></div>
+              </div>
+
+              <aside className="summary-sticky">
+                <div className="panel-card">
+                  <h3>Order Summary</h3>
+                  <div className="mini-cart-items">
+                    {items.map((item) => (
+                      <div className="mini-cart-item" key={item.key}>
+                        <div className="mini-cart-thumb">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={`/img/${item.product.image}`} alt={item.product.name} />
+                        </div>
+                        <div className="mini-cart-info">
+                          <strong>{item.product.name}</strong>
+                          <span>
+                            Qty {item.quantity}
+                            {item.size ? ` · ${item.size}` : ""}
+                            {item.color ? ` · ${item.color}` : ""}
+                          </span>
+                        </div>
+                        <strong style={{ fontSize: 14 }}>
+                          {money(item.product.price * item.quantity)}
+                        </strong>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="summary-rows">
+                    <div className="summary-row">
+                      <span>Subtotal</span>
+                      <strong>{money(totals.subtotal)}</strong>
+                    </div>
+                    {totals.discount > 0 && (
+                      <div className="summary-row is-discount">
+                        <span>Discount ({couponCode})</span>
+                        <span>−{money(totals.discount)}</span>
+                      </div>
+                    )}
+                    <div className="summary-row">
+                      <span>{totals.delivery.label}</span>
+                      <strong>{totals.shipping === 0 ? "Free" : money(totals.shipping)}</strong>
+                    </div>
+                    <div className="summary-row">
+                      <span>Estimated Tax (8.25%)</span>
+                      <strong>{money(totals.tax)}</strong>
+                    </div>
+                  </div>
+
+                  <div className="summary-total">
+                    <span>Total Due</span>
+                    <span>{money(totals.total)}</span>
+                  </div>
+
+                  <button type="submit" className="btn btn-primary btn-lg btn-block">
+                    <IconLock size={16} />
+                    <span>Place Order — {money(totals.total)}</span>
+                  </button>
+
+                  <p
+                    style={{
+                      textAlign: "center",
+                      fontSize: 12.5,
+                      color: "var(--ink-muted)",
+                      marginTop: 12,
+                    }}
+                  >
+                    Demo checkout — no real card will be charged.
+                  </p>
+                </div>
+              </aside>
+            </form>
+          </>
+        )}
+      </div>
     </>
   );
 }
