@@ -443,6 +443,25 @@ export const PROMO_OFFERS = [
   },
 ];
 
+export const FAQS = [
+  {
+    q: "How long does standard shipping take?",
+    a: "Orders placed before 2:00 PM EST ship the same business day. Standard delivery takes 3–5 business days across the US, and orders over $200 ship free.",
+  },
+  {
+    q: "What is your return & exchange policy?",
+    a: "We offer hassle-free 30-day returns and complimentary size exchanges on all unworn, unused items in their original packaging.",
+  },
+  {
+    q: "Do promo codes stack?",
+    a: "One promo code may be applied per order. Try SAVE10 for 10% off, KINO20 for 20% off, or FREESHIP for complimentary standard shipping.",
+  },
+  {
+    q: "How do I track my order?",
+    a: "Once your order leaves our Mercer Street fulfillment studio, we email you a live tracking link with estimated delivery updates.",
+  },
+];
+
 export const SIZE_GUIDE_ROWS = [
   { size: "XS", chest: '34–36"', waist: '26–28"', shoeUS: "5–6" },
   { size: "S", chest: '36–38"', waist: '29–31"', shoeUS: "6.5–7.5" },
