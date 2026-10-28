@@ -542,6 +542,57 @@ export const TESTIMONIALS = [
   },
 ];
 
+export const JOURNAL_ARTICLES = [
+  {
+    id: "packing-light-mirrorless",
+    category: "Tech & Travel",
+    date: "Dec 04, 2026",
+    readTime: "4 min read",
+    image: "product-1.jpg",
+    title: "Packing Light: Building a One-Camera Travel Kit",
+    excerpt:
+      "Why a single compact mirrorless body and a versatile zoom lens outperform heavy multi-lens bags on the road.",
+    body: [
+      "The best camera for any trip is the one you actually keep over your shoulder after walking ten miles. Heavy DSLR kits tend to stay tucked inside hotel safes, while compact rangefinder-style mirrorless systems invite spontaneous framing.",
+      "Pair a 24.2 MP APS-C body with a stabilized 14–50mm lens and you cover architectural wide angles, candid street moments, and warm evening portraits without ever swapping glass in windy plazas.",
+      "Pack one spare battery, a braided USB-C cable, and a fast SD card — everything else is optional weight.",
+    ],
+    relatedProductId: 1,
+  },
+  {
+    id: "warm-lighting-home-office",
+    category: "Home & Living",
+    date: "Nov 28, 2026",
+    readTime: "3 min read",
+    image: "product-3.jpg",
+    title: "How Layered Lighting Transforms a Working Studio",
+    excerpt:
+      "Swap harsh overhead glare for warm ceramic task lamps and sculptural seating that invite focus well into evening.",
+    body: [
+      "Overhead ceiling fixtures flatten rooms and strain eyes during long screen sessions. Introducing a pleated linen lamp at eye level immediately softens contrast across desks and bookshelves.",
+      "Aim for 2700K–3000K dimmable LED bulbs in ceramic or brass fixtures. Warm light pairs naturally with rich leather finishes and natural wood grain.",
+      "Anchor the corner with ergonomic support that doesn't look overly clinical — thoughtful studio pieces bridge work hours and calm evening living.",
+    ],
+    relatedProductId: 3,
+  },
+  {
+    id: "minimal-three-step-skincare",
+    category: "Beauty & Care",
+    date: "Nov 16, 2026",
+    readTime: "5 min read",
+    image: "product-8.jpg",
+    title: "Why a Three-Step Barrier Routine Beats Ten Products",
+    excerpt:
+      "Dermatologists explain why gentle cleansing, targeted treatment, and ceramide hydration deliver calmer, stronger skin.",
+    body: [
+      "Layering half a dozen conflicting actives often weakens the lipid barrier, causing dryness and redness instead of clarity. Simplifying restores balance quickly.",
+      "Start with a low-foaming pH-balanced cleanser, follow with one focused serum tailored to your goals, and seal everything in with a fragrance-free ceramide moisturizer.",
+      "Consistency beats complexity every single morning and night — stick with three proven steps for six weeks before evaluating changes.",
+    ],
+    relatedProductId: 8,
+  },
+];
+
 export const SIZE_GUIDE_ROWS = [
   { size: "XS", chest: '34–36"', waist: '26–28"', shoeUS: "5–6" },
   { size: "S", chest: '36–38"', waist: '29–31"', shoeUS: "6.5–7.5" },
