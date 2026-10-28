@@ -462,6 +462,86 @@ export const FAQS = [
   },
 ];
 
+export const BRAND_METRICS = [
+  { value: "12,400+", label: "Orders delivered worldwide" },
+  { value: "4.9 / 5", label: "Average verified rating" },
+  { value: "30 Days", label: "Effortless free returns" },
+  { value: "100%", label: "Carbon-neutral packaging" },
+];
+
+export const CURATED_BUNDLES = [
+  {
+    id: "creator-kit",
+    title: "The Weekend Creator Kit",
+    subtitle: "Capture sharp street stills and cinematic aerial footage anywhere.",
+    image: "carousel-1.jpg",
+    badge: "Bundle & Save $120",
+    productIds: [1, 5],
+    discount: 120,
+  },
+  {
+    id: "studio-upgrade",
+    title: "Warm Studio Workspace",
+    subtitle: "Sculptural leather seating paired with soft pleated ambient lighting.",
+    image: "carousel-2.jpg",
+    badge: "Bundle & Save $75",
+    productIds: [9, 3],
+    discount: 75,
+  },
+  {
+    id: "daily-essentials",
+    title: "Off-Duty Daily Edit",
+    subtitle: "Relaxed layers, breathable sneakers, and a clean skincare ritual.",
+    image: "carousel-3.jpg",
+    badge: "Bundle & Save $35",
+    productIds: [2, 4, 8],
+    discount: 35,
+  },
+];
+
+export const TESTIMONIALS = [
+  {
+    id: "t1",
+    name: "Maya Robinson",
+    location: "Brooklyn, NY",
+    rating: 5,
+    productId: 1,
+    productName: "Apex M4 Mirrorless Camera",
+    quote:
+      "Shipping was unbelievably fast and the camera arrived packed like a boutique piece. The manual dials make every walk around the city feel intentional.",
+  },
+  {
+    id: "t2",
+    name: "Julian Ellis",
+    location: "Austin, TX",
+    rating: 5,
+    productId: 9,
+    productName: "Atelier Ribbed Executive Chair",
+    quote:
+      "The teal leather looks even richer in natural light. Ten-minute assembly and my back feels noticeably better after eight hours at the desk.",
+  },
+  {
+    id: "t3",
+    name: "Grace Nguyen",
+    location: "Seattle, WA",
+    rating: 5,
+    productId: 8,
+    productName: "Daily Barrier Skincare Trio",
+    quote:
+      "Zero stinging, zero heavy fragrance — just calm, hydrated skin. Easily my favorite everyday set sitting on the shelf.",
+  },
+  {
+    id: "t4",
+    name: "Ethan Miller",
+    location: "Chicago, IL",
+    rating: 5,
+    productId: 6,
+    productName: "Tempo Steel Smartwatch",
+    quote:
+      "Finally found a wearable that blends in with tailored coats and gym kits equally well. Battery comfortably goes five full days.",
+  },
+];
+
 export const SIZE_GUIDE_ROWS = [
   { size: "XS", chest: '34–36"', waist: '26–28"', shoeUS: "5–6" },
   { size: "S", chest: '36–38"', waist: '29–31"', shoeUS: "6.5–7.5" },
