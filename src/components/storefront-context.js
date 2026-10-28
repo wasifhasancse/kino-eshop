@@ -113,6 +113,23 @@ export function StoreProvider({ children }) {
     [pushToast]
   );
 
+  const addBundleToCart = useCallback(
+    (productIds, label = "bundle") => {
+      let added = 0;
+      productIds.forEach((id) => {
+        const product = getProductById(id);
+        if (product) {
+          addToCart(product.id, 1, { silent: true });
+          added += 1;
+        }
+      });
+      if (added > 0) {
+        pushToast(`Added ${label} (${added} items) to cart`, "success");
+      }
+    },
+    [addToCart, pushToast]
+  );
+
   const setQuantity = useCallback(
     (key, quantity) => {
       setCart((current) =>
@@ -137,6 +154,20 @@ export function StoreProvider({ children }) {
       pushToast("Removed item from cart");
     },
     [pushToast]
+  );
+
+  const saveForLater = useCallback(
+    (key) => {
+      const target = cart.find((item) => item.key === key);
+      if (!target) return;
+      const product = getProductById(target.id);
+      setCart((current) => current.filter((item) => item.key !== key));
+      setFavorites((current) =>
+        current.includes(target.id) ? current : [...current, target.id]
+      );
+      pushToast(`Saved ${product?.name || "item"} to wishlist`, "success");
+    },
+    [cart, pushToast]
   );
 
   const clearCart = useCallback(
@@ -165,6 +196,30 @@ export function StoreProvider({ children }) {
     },
     [pushToast]
   );
+
+  const moveFavoriteToCart = useCallback(
+    (id) => {
+      const numericId = Number(id);
+      const product = getProductById(numericId);
+      if (!product) return;
+      addToCart(numericId, 1, { silent: true });
+      setFavorites((current) => current.filter((entry) => entry !== numericId));
+      pushToast(`Moved ${product.name} to cart`, "success");
+    },
+    [addToCart, pushToast]
+  );
+
+  const addAllFavoritesToCart = useCallback(() => {
+    if (favorites.length === 0) return;
+    const count = favorites.length;
+    favorites.forEach((id) => addToCart(id, 1, { silent: true }));
+    pushToast(`Added ${count} wishlist ${count === 1 ? "item" : "items"} to cart`, "success");
+  }, [favorites, addToCart, pushToast]);
+
+  const clearFavorites = useCallback(() => {
+    setFavorites([]);
+    pushToast("Wishlist cleared");
+  }, [pushToast]);
 
   const toggleCompare = useCallback(
     (id) => {
