@@ -13,6 +13,8 @@ export function StoreProvider({ children }) {
   const [cart, setCart] = useState([]);
   const [favorites, setFavorites] = useState([]);
   const [compared, setCompared] = useState([]);
+  const [recentlyViewed, setRecentlyViewed] = useState([]);
+  const [orders, setOrders] = useState([]);
   const [currency, setCurrency] = useState("USD");
   const [couponCode, setCouponCode] = useState("");
   const [toasts, setToasts] = useState([]);
@@ -268,6 +270,19 @@ export function StoreProvider({ children }) {
     setCouponCode("");
     pushToast("Promo code removed");
   }, [pushToast]);
+
+  const trackViewed = useCallback((id) => {
+    const numericId = Number(id);
+    if (!getProductById(numericId)) return;
+    setRecentlyViewed((current) => {
+      if (current[0] === numericId) return current;
+      return [numericId, ...current.filter((entry) => entry !== numericId)].slice(0, 6);
+    });
+  }, []);
+
+  const recordOrder = useCallback((order) => {
+    setOrders((current) => [order, ...current].slice(0, 10));
+  }, []);
 
   const money = useCallback((usd) => formatMoney(usd, currency), [currency]);
 
