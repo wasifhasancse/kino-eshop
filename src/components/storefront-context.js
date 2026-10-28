@@ -1,7 +1,14 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { COUPONS, CURRENCIES, STORE_INFO, formatMoney, getProductById } from "../lib/catalog";
+import {
+  COUPONS,
+  CURRENCIES,
+  DELIVERY_METHODS,
+  STORE_INFO,
+  formatMoney,
+  getProductById,
+} from "../lib/catalog";
 
 const StoreContext = createContext(null);
 
@@ -17,6 +24,7 @@ export function StoreProvider({ children }) {
   const [orders, setOrders] = useState([]);
   const [currency, setCurrency] = useState("USD");
   const [couponCode, setCouponCode] = useState("");
+  const [deliveryMethod, setDeliveryMethod] = useState("standard");
   const [toasts, setToasts] = useState([]);
   const [ready, setReady] = useState(false);
   const toastIdRef = useRef(0);
@@ -35,47 +43,106 @@ export function StoreProvider({ children }) {
         const savedCart = window.localStorage.getItem("kino-cart");
         const savedFavorites = window.localStorage.getItem("kino-favorites");
         const savedCompared = window.localStorage.getItem("kino-compared");
+        const savedRecent = window.localStorage.getItem("kino-recent");
+        const savedOrders = window.localStorage.getItem("kino-orders");
         const savedCurrency = window.localStorage.getItem("kino-currency");
+        const savedCoupon = window.localStorage.getItem("kino-coupon");
+
         if (savedCart) {
           const parsed = JSON.parse(savedCart);
           if (Array.isArray(parsed)) {
             setCart(
-              parsed.filter((entry) => entry && getProductById(entry.id)).map((entry) => {
-                const product = getProductById(entry.id);
-                const size = entry.size || product.sizes[0] || "";
-                const color = entry.color || product.colors[0] || "";
-                return {
-                  key: entry.key || makeItemKey(entry.id, size, color),
-                  id: Number(entry.id),
-                  size,
-                  color,
-                  quantity: Math.min(product.stock, Math.max(1, Number(entry.quantity) || 1)),
-                };
-              })
+              parsed
+                .filter((entry) => entry && getProductById(entry.id))
+                .map((entry) => {
+                  const product = getProductById(entry.id);
+                  const size = entry.size || product.sizes[0] || "";
+                  const color = entry.color || product.colors[0] || "";
+                  return {
+                    key: entry.key || makeItemKey(entry.id, size, color),
+                    id: Number(entry.id),
+                    size,
+                    color,
+                    quantity: Math.min(product.stock, Math.max(1, Number(entry.quantity) || 1)),
+                  };
+                })
             );
           }
         }
         if (savedFavorites) {
           const parsed = JSON.parse(savedFavorites);
-          if (Array.isArray(parsed)) setFavorites(parsed.map(Number).filter((id) => Boolean(getProductById(id))));
+          if (Array.isArray(parsed)) {
+            setFavorites(parsed.map(Number).filter((id) => Boolean(getProductById(id))));
+          }
         }
         if (savedCompared) {
           const parsed = JSON.parse(savedCompared);
-          if (Array.isArray(parsed)) setCompared(parsed.map(Number).filter((id) => Boolean(getProductById(id))));
+          if (Array.isArray(parsed)) {
+            setCompared(parsed.map(Number).filter((id) => Boolean(getProductById(id))));
+          }
         }
-        if (savedCurrency && CURRENCIES[savedCurrency]) setCurrency(savedCurrency);
+        if (savedRecent) {
+          const parsed = JSON.parse(savedRecent);
+          if (Array.isArray(parsed)) {
+            setRecentlyViewed(parsed.map(Number).filter((id) => Boolean(getProductById(id))));
+          }
+        }
+        if (savedOrders) {
+          const parsed = JSON.parse(savedOrders);
+          if (Array.isArray(parsed)) setOrders(parsed.slice(0, 10));
+        }
+        if (savedCurrency && CURRENCIES[savedCurrency]) {
+          setCurrency(savedCurrency);
+        }
+        if (savedCoupon && COUPONS[savedCoupon]) {
+          setCouponCode(savedCoupon);
+        }
       } catch {
-        // Ignore corrupted storage
+        // Ignore corrupted localStorage values gracefully
       }
       setReady(true);
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
-  useEffect(() => { if (ready) window.localStorage.setItem("kino-cart", JSON.stringify(cart)); }, [cart, ready]);
-  useEffect(() => { if (ready) window.localStorage.setItem("kino-favorites", JSON.stringify(favorites)); }, [favorites, ready]);
-  useEffect(() => { if (ready) window.localStorage.setItem("kino-compared", JSON.stringify(compared)); }, [compared, ready]);
-  useEffect(() => { if (ready) window.localStorage.setItem("kino-currency", currency); }, [currency, ready]);
+  useEffect(() => {
+    if (!ready) return;
+    window.localStorage.setItem("kino-cart", JSON.stringify(cart));
+  }, [cart, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    window.localStorage.setItem("kino-favorites", JSON.stringify(favorites));
+  }, [favorites, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    window.localStorage.setItem("kino-compared", JSON.stringify(compared));
+  }, [compared, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    window.localStorage.setItem("kino-recent", JSON.stringify(recentlyViewed));
+  }, [recentlyViewed, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    window.localStorage.setItem("kino-orders", JSON.stringify(orders));
+  }, [orders, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    window.localStorage.setItem("kino-currency", currency);
+  }, [currency, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    if (couponCode) {
+      window.localStorage.setItem("kino-coupon", couponCode);
+    } else {
+      window.localStorage.removeItem("kino-coupon");
+    }
+  }, [couponCode, ready]);
 
   const addToCart = useCallback(
     (id, quantity = 1, options = {}) => {
@@ -249,6 +316,19 @@ export function StoreProvider({ children }) {
     pushToast("Cleared comparison list");
   }, [pushToast]);
 
+  const trackViewed = useCallback((id) => {
+    const numericId = Number(id);
+    if (!getProductById(numericId)) return;
+    setRecentlyViewed((current) => {
+      if (current[0] === numericId) return current;
+      return [numericId, ...current.filter((entry) => entry !== numericId)].slice(0, 6);
+    });
+  }, []);
+
+  const recordOrder = useCallback((order) => {
+    setOrders((current) => [order, ...current].slice(0, 10));
+  }, []);
+
   const applyCoupon = useCallback(
     (rawCode) => {
       const normalized = String(rawCode || "").trim().toUpperCase();
@@ -271,19 +351,6 @@ export function StoreProvider({ children }) {
     pushToast("Promo code removed");
   }, [pushToast]);
 
-  const trackViewed = useCallback((id) => {
-    const numericId = Number(id);
-    if (!getProductById(numericId)) return;
-    setRecentlyViewed((current) => {
-      if (current[0] === numericId) return current;
-      return [numericId, ...current.filter((entry) => entry !== numericId)].slice(0, 6);
-    });
-  }, []);
-
-  const recordOrder = useCallback((order) => {
-    setOrders((current) => [order, ...current].slice(0, 10));
-  }, []);
-
   const money = useCallback((usd) => formatMoney(usd, currency), [currency]);
 
   const totals = useMemo(() => {
@@ -292,16 +359,108 @@ export function StoreProvider({ children }) {
       return sum + (product ? product.price * item.quantity : 0);
     }, 0);
     const coupon = couponCode ? COUPONS[couponCode] || null : null;
-    const discount = coupon && coupon.type === "percent" ? (subtotal * coupon.value) / 100 : 0;
-    const freeEligible = subtotal >= STORE_INFO.freeShippingThreshold || (coupon && coupon.type === "shipping");
-    const shipping = subtotal === 0 || freeEligible ? 0 : STORE_INFO.flatShipping;
-    const total = Math.max(0, subtotal - discount + shipping);
-    return { subtotal, discount, shipping, total, coupon, remainingForFreeShipping: Math.max(0, STORE_INFO.freeShippingThreshold - subtotal) };
-  }, [cart, couponCode]);
+    const discount =
+      coupon && coupon.type === "percent" ? (subtotal * coupon.value) / 100 : 0;
+
+    const method =
+      DELIVERY_METHODS.find((entry) => entry.id === deliveryMethod) || DELIVERY_METHODS[0];
+    const freeStandardEligible =
+      subtotal >= STORE_INFO.freeShippingThreshold ||
+      (coupon && coupon.type === "shipping");
+    const shipping =
+      subtotal === 0
+        ? 0
+        : method.freeEligible && freeStandardEligible
+        ? 0
+        : method.cost;
+
+    const taxable = Math.max(0, subtotal - discount);
+    const tax = subtotal === 0 ? 0 : taxable * STORE_INFO.taxRate;
+    const total = Math.max(0, taxable + shipping + tax);
+    const remainingForFreeShipping = Math.max(
+      0,
+      STORE_INFO.freeShippingThreshold - subtotal
+    );
+    return {
+      subtotal,
+      discount,
+      shipping,
+      tax,
+      total,
+      coupon,
+      delivery: method,
+      remainingForFreeShipping,
+    };
+  }, [cart, couponCode, deliveryMethod]);
 
   const value = useMemo(
-    () => ({ cart, favorites, compared, currency, setCurrency, toasts, ready, itemCount: cart.reduce((s, i) => s + i.quantity, 0), money, favoriteCount: favorites.length, compareCount: compared.length, addToCart, setQuantity, removeFromCart, clearCart, toggleFavorite, toggleCompare, clearCompare, pushToast }),
-    [cart, favorites, compared, currency, toasts, ready, money, addToCart, setQuantity, removeFromCart, clearCart, pushToast]
+    () => ({
+      cart,
+      favorites,
+      compared,
+      recentlyViewed,
+      orders,
+      currency,
+      setCurrency,
+      couponCode,
+      deliveryMethod,
+      setDeliveryMethod,
+      toasts,
+      totals,
+      ready,
+      itemCount: cart.reduce((sum, item) => sum + item.quantity, 0),
+      favoriteCount: favorites.length,
+      compareCount: compared.length,
+      money,
+      addToCart,
+      addBundleToCart,
+      setQuantity,
+      removeFromCart,
+      saveForLater,
+      clearCart,
+      toggleFavorite,
+      moveFavoriteToCart,
+      addAllFavoritesToCart,
+      clearFavorites,
+      toggleCompare,
+      clearCompare,
+      trackViewed,
+      recordOrder,
+      applyCoupon,
+      removeCoupon,
+      pushToast,
+    }),
+    [
+      cart,
+      favorites,
+      compared,
+      recentlyViewed,
+      orders,
+      currency,
+      couponCode,
+      deliveryMethod,
+      toasts,
+      totals,
+      ready,
+      money,
+      addToCart,
+      addBundleToCart,
+      setQuantity,
+      removeFromCart,
+      saveForLater,
+      clearCart,
+      toggleFavorite,
+      moveFavoriteToCart,
+      addAllFavoritesToCart,
+      clearFavorites,
+      toggleCompare,
+      clearCompare,
+      trackViewed,
+      recordOrder,
+      applyCoupon,
+      removeCoupon,
+      pushToast,
+    ]
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
@@ -309,6 +468,8 @@ export function StoreProvider({ children }) {
 
 export function useStore() {
   const value = useContext(StoreContext);
-  if (!value) throw new Error("Storefront components must be used inside StoreProvider.");
+  if (!value) {
+    throw new Error("Storefront components must be used inside StoreProvider.");
+  }
   return value;
 }
