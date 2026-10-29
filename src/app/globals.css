@@ -3534,3 +3534,30 @@ p {
   justify-content: space-between;
   gap: 12px;
 }
+
+/* ---------- Section 3: Trending Ranked ---------- */
+.filter-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.ranked-wrap {
+  position: relative;
+}
+
+.rank-pill {
+  position: absolute;
+  top: -10px;
+  left: 14px;
+  z-index: 5;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: var(--shadow-sm);
+  border: 2px solid var(--surface);
+}
