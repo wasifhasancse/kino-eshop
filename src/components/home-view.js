@@ -49,6 +49,14 @@ function formatCountdown(secondsLeft) {
   };
 }
 
+const TRENDING_TABS = [
+  { slug: "all", label: "All Departments" },
+  { slug: "electronics", label: "Electronics" },
+  { slug: "fashion", label: "Fashion" },
+  { slug: "home", label: "Home & Living" },
+  { slug: "beauty", label: "Beauty & Care" },
+];
+
 export function HomeView() {
   const { addToCart, addBundleToCart, money, pushToast } = useStore();
   const [secondsLeft, setSecondsLeft] = useState(14 * 3600 + 38 * 60 + 42);
@@ -59,6 +67,8 @@ export function HomeView() {
   const [subscribed, setSubscribed] = useState(false);
   const [slide, setSlide] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [trendingTab, setTrendingTab] = useState("all");
+  const rankedProducts = [...PRODUCTS].filter((item) => trendingTab === "all" || item.category === trendingTab).sort((a, b) => b.reviewCount - a.reviewCount).slice(0, 4);
 
   useEffect(() => {
     if (paused) return undefined;
@@ -359,6 +369,9 @@ export function HomeView() {
           </div>
         </div>
       </section>
+
+      {/* NEW SECTION 3: Trending Now / Best Sellers Ranked */}
+      <section className="section"><div className="container"><div className="section-header"><div><span className="section-eyebrow">Community Favorites</span><h2 className="section-title">Trending Best Sellers</h2></div><Link href="/shop" className="section-link">View Rankings <IconArrowRight size={15} /></Link></div><div className="filter-pills-row">{TRENDING_TABS.map((t) => <button key={t.slug} type="button" className={`view-tab ${trendingTab === t.slug ? "is-active" : ""}`} onClick={() => setTrendingTab(t.slug)}>{t.label}</button>)}</div><div className="product-grid">{rankedProducts.map((product, index) => (<div key={product.id} className="ranked-wrap"><span className="rank-pill">#{String(index + 1).padStart(2, "0")}</span><ProductCard product={product} /></div>))}</div></div></section>
 
       {/* Promo Split Banner */}
       <section className="section">
