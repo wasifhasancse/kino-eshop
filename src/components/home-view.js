@@ -293,6 +293,73 @@ export function HomeView() {
         </div>
       </section>
 
+            {/* NEW SECTION 2: Shop the Look / Curated Bundles */}
+      <section className="section" id="bundles">
+        <div className="container">
+          <div className="section-header">
+            <div>
+              <span className="section-eyebrow">Save Together</span>
+              <h2 className="section-title">Curated Bundles &amp; Sets</h2>
+            </div>
+            <Link href="/shop" className="section-link">
+              Build Your Own <IconArrowRight size={15} />
+            </Link>
+          </div>
+          <div className="bundle-grid">
+            {CURATED_BUNDLES.map((bundle) => {
+              const items = bundle.productIds.map((id) => getProductById(id)).filter(Boolean);
+              const originalSum = items.reduce((sum, item) => sum + item.price, 0);
+              const bundlePrice = Math.max(0, originalSum - bundle.discount);
+
+              return (
+                <article key={bundle.id} className="bundle-card">
+                  <div className="bundle-cover">
+                    <span className="badge badge-accent bundle-badge-pos">{bundle.badge}</span>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/img/${bundle.image}`} alt={bundle.title} loading="lazy" />
+                    <div className="bundle-cover-scrim" />
+                  </div>
+                  <div className="bundle-body">
+                    <h3>{bundle.title}</h3>
+                    <p>{bundle.subtitle}</p>
+                    <div className="bundle-items-strip">
+                      {items.map((item) => (
+                        <Link
+                          key={item.id}
+                          href={`/detail/${item.id}`}
+                          className="bundle-item-chip"
+                          title={item.name}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={`/img/${item.image}`} alt={item.name} />
+                        </Link>
+                      ))}
+                      <span style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>
+                        {items.length} curated pieces
+                      </span>
+                    </div>
+                    <div className="bundle-price-row">
+                      <div className="price-group">
+                        <span className="price-current">{money(bundlePrice)}</span>
+                        <span className="price-old">{money(originalSum)}</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-dark btn-sm"
+                        onClick={() => addBundleToCart(bundle.productIds, bundle.title)}
+                      >
+                        <IconCart size={14} />
+                        <span>Add Set</span>
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* Promo Split Banner */}
       <section className="section">
         <div className="container">
