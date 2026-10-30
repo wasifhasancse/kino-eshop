@@ -37,8 +37,24 @@ const TRUST_ITEMS = [
   { icon: IconHeadphones, title: "Dedicated Support", desc: "Mon–Sat, 9 AM–8 PM EST" },
 ];
 
+function formatCountdown(secondsLeft) {
+  const safe = Math.max(0, secondsLeft);
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const seconds = safe % 60;
+  return {
+    hours: String(hours).padStart(2, "0"),
+    minutes: String(minutes).padStart(2, "0"),
+    seconds: String(seconds).padStart(2, "0"),
+  };
+}
+
 export function HomeView() {
-  const { pushToast } = useStore();
+  const { addToCart, addBundleToCart, money, pushToast } = useStore();
+  const [secondsLeft, setSecondsLeft] = useState(14 * 3600 + 38 * 60 + 42);
+  const dealProduct = getProductById(5) || PRODUCTS[0];
+  const dealSavings = dealProduct.compareAt - dealProduct.price;
+  const countdown = formatCountdown(secondsLeft);
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const [slide, setSlide] = useState(0);
@@ -213,6 +229,70 @@ export function HomeView() {
           </div>
         </div>
       </section>
+            {/* NEW SECTION 1: Deal of the Day / Flash Deal */}
+      <section className="section" id="deals">
+        <div className="container">
+          <div className="deal-card">
+            <div className="deal-media">
+              <div className="product-badges">
+                <span className="badge badge-discount">Save {money(dealSavings)}</span>
+                <span className="badge badge-accent">Flash Deal</span>
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/img/${dealProduct.image}`} alt={dealProduct.name} />
+            </div>
+            <div className="deal-content">
+              <span className="section-eyebrow" style={{ color: "var(--accent)", marginBottom: 0 }}>
+                Deal of the Day
+              </span>
+              <h2>{dealProduct.name}</h2>
+              <p>{dealProduct.shortDescription}</p>
+              <div className="deal-price-row">
+                <span className="deal-price-now">{money(dealProduct.price)}</span>
+                <span className="deal-price-was">{money(dealProduct.compareAt)}</span>
+                <span className="badge badge-success">Free Shipping Included</span>
+              </div>
+              <div className="countdown-row" aria-label="Deal countdown timer">
+                <div className="countdown-box">
+                  <strong>{countdown.hours}</strong>
+                  <span>Hours</span>
+                </div>
+                <div className="countdown-box">
+                  <strong>{countdown.minutes}</strong>
+                  <span>Mins</span>
+                </div>
+                <div className="countdown-box">
+                  <strong>{countdown.seconds}</strong>
+                  <span>Secs</span>
+                </div>
+              </div>
+              <div className="stock-progress-wrap">
+                <div className="stock-progress-labels">
+                  <span>19 claimed today</span>
+                  <span style={{ color: "var(--accent)" }}>Only {dealProduct.stock} left</span>
+                </div>
+                <div className="stock-bar is-low">
+                  <div style={{ width: "79%" }} />
+                </div>
+              </div>
+              <div className="hero-cta-row">
+                <button
+                  type="button"
+                  className="btn btn-primary btn-lg"
+                  onClick={() => addToCart(dealProduct.id, 1)}
+                >
+                  <IconCart size={17} />
+                  <span>Claim This Deal</span>
+                </button>
+                <Link href={`/detail/${dealProduct.id}`} className="btn btn-light btn-lg">
+                  Full Specs
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Promo Split Banner */}
       <section className="section">
         <div className="container">
