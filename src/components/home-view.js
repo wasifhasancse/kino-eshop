@@ -440,6 +440,34 @@ export function HomeView() {
         </div>
       </section>
 
+            {/* NEW SECTION 5: Customer Reviews & Testimonials */}
+      <section className="section">
+        <div className="container">
+          <div className="section-header">
+            <div>
+              <span className="section-eyebrow">Verified Buyers</span>
+              <h2 className="section-title">What Customers Say</h2>
+            </div>
+            <RatingStars rating={4.9} count={954} showValue />
+          </div>
+          <div className="testimonial-grid">
+            {TESTIMONIALS.map((item) => (
+              <article key={item.id} className="testimonial-card">
+                <RatingStars rating={item.rating} />
+                <blockquote>&ldquo;{item.quote}&rdquo;</blockquote>
+                <div className="testimonial-author">
+                  <strong>{item.name}</strong>
+                  <span>{item.location} · Verified Purchase</span>
+                </div>
+                <Link href={`/detail/${item.productId}`} className="testimonial-product-link">
+                  {item.productName}
+                </Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Vendor Marquee */}
       <section className="vendor-section" aria-label="Featured partner brands">
         <div className="container">
