@@ -407,6 +407,39 @@ export function HomeView() {
         </div>
       </section>
 
+            {/* NEW SECTION 4: Brand Story & Metrics */}
+      <section className="section">
+        <div className="container">
+          <div className="story-band">
+            <div className="story-copy">
+              <span className="section-eyebrow">Why Shop KINO</span>
+              <h2>Fewer Things, Thoughtfully Chosen</h2>
+              <p>
+                Every item in our catalog is tested in-house for material longevity, repairability,
+                and everyday delight. From independent studio lighting to travel-ready cameras, we
+                skip seasonal clutter so you can invest in pieces that earn their place.
+              </p>
+              <div className="hero-cta-row">
+                <Link href="/about" className="btn btn-dark">
+                  Read Our Story
+                </Link>
+                <Link href="/collections" className="btn btn-outline">
+                  Explore Collections
+                </Link>
+              </div>
+            </div>
+            <div className="metrics-grid">
+              {BRAND_METRICS.map((metric) => (
+                <div key={metric.label} className="metric-card">
+                  <strong>{metric.value}</strong>
+                  <span>{metric.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Vendor Marquee */}
       <section className="vendor-section" aria-label="Featured partner brands">
         <div className="container">
