@@ -29,12 +29,19 @@ import { ProductCard } from "./product-card";
 import { useStore } from "./storefront-context";
 import { RatingStars } from "./ui";
 
-
 const TRUST_ITEMS = [
   { icon: IconShield, title: "Curated Quality", desc: "Inspected before every dispatch" },
   { icon: IconTruck, title: "Free Shipping $200+", desc: "Fast tracked US delivery" },
   { icon: IconRotate, title: "30-Day Returns", desc: "Easy exchanges & full refunds" },
   { icon: IconHeadphones, title: "Dedicated Support", desc: "Mon–Sat, 9 AM–8 PM EST" },
+];
+
+const TRENDING_TABS = [
+  { slug: "all", label: "All Departments" },
+  { slug: "electronics", label: "Electronics" },
+  { slug: "fashion", label: "Fashion" },
+  { slug: "home", label: "Home & Living" },
+  { slug: "beauty", label: "Beauty & Care" },
 ];
 
 function formatCountdown(secondsLeft) {
@@ -49,34 +56,56 @@ function formatCountdown(secondsLeft) {
   };
 }
 
-const TRENDING_TABS = [
-  { slug: "all", label: "All Departments" },
-  { slug: "electronics", label: "Electronics" },
-  { slug: "fashion", label: "Fashion" },
-  { slug: "home", label: "Home & Living" },
-  { slug: "beauty", label: "Beauty & Care" },
-];
-
 export function HomeView() {
   const { addToCart, addBundleToCart, money, pushToast } = useStore();
-  const [secondsLeft, setSecondsLeft] = useState(14 * 3600 + 38 * 60 + 42);
-  const dealProduct = getProductById(5) || PRODUCTS[0];
-  const dealSavings = dealProduct.compareAt - dealProduct.price;
-  const countdown = formatCountdown(secondsLeft);
-  const [newsletterEmail, setNewsletterEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
   const [slide, setSlide] = useState(0);
   const [paused, setPaused] = useState(false);
   const [trendingTab, setTrendingTab] = useState("all");
-  const rankedProducts = [...PRODUCTS].filter((item) => trendingTab === "all" || item.category === trendingTab).sort((a, b) => b.reviewCount - a.reviewCount).slice(0, 4);
+  const [secondsLeft, setSecondsLeft] = useState(14 * 3600 + 38 * 60 + 42);
+  const [activeArticle, setActiveArticle] = useState(null);
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+
+  const dealProduct = getProductById(5) || PRODUCTS[0];
+  const dealSavings = dealProduct.compareAt - dealProduct.price;
+  const countdown = formatCountdown(secondsLeft);
 
   useEffect(() => {
     if (paused) return undefined;
-    const timer = window.setInterval(() => setSlide((c) => (c + 1) % HERO_SLIDES.length), 5500);
-    function handleSubscribe(event) { event.preventDefault(); if (!newsletterEmail.trim()) return; setSubscribed(true); setNewsletterEmail(""); pushToast("Welcome! Use KINO20 for 20% off your first order.", "success"); }
-
-  return () => window.clearInterval(timer);
+    const timer = window.setInterval(() => {
+      setSlide((current) => (current + 1) % HERO_SLIDES.length);
+    }, 5500);
+    return () => window.clearInterval(timer);
   }, [paused]);
+
+  useEffect(() => {
+    const tick = window.setInterval(() => {
+      setSecondsLeft((current) => (current > 0 ? current - 1 : 12 * 3600));
+    }, 1000);
+    return () => window.clearInterval(tick);
+  }, []);
+
+  useEffect(() => {
+    if (!activeArticle) return undefined;
+    function onKey(event) {
+      if (event.key === "Escape") setActiveArticle(null);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeArticle]);
+
+  const rankedProducts = [...PRODUCTS]
+    .filter((item) => trendingTab === "all" || item.category === trendingTab)
+    .sort((a, b) => b.reviewCount - a.reviewCount)
+    .slice(0, 4);
+
+  function handleSubscribe(event) {
+    event.preventDefault();
+    if (!newsletterEmail.trim()) return;
+    setSubscribed(true);
+    setNewsletterEmail("");
+    pushToast("Welcome! Use KINO20 for 20% off your first order.", "success");
+  }
 
   return (
     <>
@@ -169,6 +198,7 @@ export function HomeView() {
           </div>
         </div>
       </section>
+
       {/* Trust Bar */}
       <section className="section" style={{ paddingTop: 4 }}>
         <div className="container">
@@ -220,6 +250,7 @@ export function HomeView() {
           </div>
         </div>
       </section>
+
       {/* Featured Products */}
       <section className="section">
         <div className="container">
@@ -239,7 +270,8 @@ export function HomeView() {
           </div>
         </div>
       </section>
-            {/* NEW SECTION 1: Deal of the Day / Flash Deal */}
+
+      {/* NEW SECTION 1: Deal of the Day / Flash Deal */}
       <section className="section" id="deals">
         <div className="container">
           <div className="deal-card">
@@ -303,7 +335,7 @@ export function HomeView() {
         </div>
       </section>
 
-            {/* NEW SECTION 2: Shop the Look / Curated Bundles */}
+      {/* NEW SECTION 2: Shop the Look / Curated Bundles */}
       <section className="section" id="bundles">
         <div className="container">
           <div className="section-header">
@@ -371,7 +403,38 @@ export function HomeView() {
       </section>
 
       {/* NEW SECTION 3: Trending Now / Best Sellers Ranked */}
-      <section className="section"><div className="container"><div className="section-header"><div><span className="section-eyebrow">Community Favorites</span><h2 className="section-title">Trending Best Sellers</h2></div><Link href="/shop" className="section-link">View Rankings <IconArrowRight size={15} /></Link></div><div className="filter-pills-row">{TRENDING_TABS.map((t) => <button key={t.slug} type="button" className={`view-tab ${trendingTab === t.slug ? "is-active" : ""}`} onClick={() => setTrendingTab(t.slug)}>{t.label}</button>)}</div><div className="product-grid">{rankedProducts.map((product, index) => (<div key={product.id} className="ranked-wrap"><span className="rank-pill">#{String(index + 1).padStart(2, "0")}</span><ProductCard product={product} /></div>))}</div></div></section>
+      <section className="section">
+        <div className="container">
+          <div className="section-header" style={{ flexWrap: "wrap" }}>
+            <div>
+              <span className="section-eyebrow">Community Favorites</span>
+              <h2 className="section-title">Trending Best Sellers</h2>
+            </div>
+            <Link href="/shop" className="section-link">
+              View Rankings <IconArrowRight size={15} />
+            </Link>
+          </div>
+          <div className="filter-pills-row" role="tablist" aria-label="Filter best sellers">
+            {TRENDING_TABS.map((tab) => (
+              <button
+                key={tab.slug}
+                type="button"
+                role="tab"
+                aria-selected={trendingTab === tab.slug}
+                className={`view-tab ${trendingTab === tab.slug ? "is-active" : ""}`}
+                onClick={() => setTrendingTab(tab.slug)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          <div className="product-grid">
+            {rankedProducts.map((product, index) => (
+              <div key={product.id} className="ranked-wrap"><span className="rank-pill">#{String(index + 1).padStart(2, "0")}</span><ProductCard product={product} /></div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* Promo Split Banner */}
       <section className="section">
@@ -407,7 +470,7 @@ export function HomeView() {
         </div>
       </section>
 
-            {/* NEW SECTION 4: Brand Story & Metrics */}
+      {/* NEW SECTION 4: Brand Story & Metrics */}
       <section className="section">
         <div className="container">
           <div className="story-band">
@@ -420,11 +483,11 @@ export function HomeView() {
                 skip seasonal clutter so you can invest in pieces that earn their place.
               </p>
               <div className="hero-cta-row">
-                <Link href="/about" className="btn btn-dark">
-                  Read Our Story
+                <Link href="/shop" className="btn btn-dark">
+                  Explore Collection
                 </Link>
-                <Link href="/collections" className="btn btn-outline">
-                  Explore Collections
+                <Link href="/contact" className="btn btn-outline">
+                  Talk to Our Team
                 </Link>
               </div>
             </div>
@@ -440,7 +503,7 @@ export function HomeView() {
         </div>
       </section>
 
-            {/* NEW SECTION 5: Customer Reviews & Testimonials */}
+      {/* NEW SECTION 5: Customer Reviews & Testimonials */}
       <section className="section">
         <div className="container">
           <div className="section-header">
@@ -462,6 +525,45 @@ export function HomeView() {
                 <Link href={`/detail/${item.productId}`} className="testimonial-product-link">
                   {item.productName}
                 </Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* NEW SECTION 6: Journal / Style & Tech Guides */}
+      <section className="section" id="journal">
+        <div className="container">
+          <div className="section-header">
+            <div>
+              <span className="section-eyebrow">Kino Journal</span>
+              <h2 className="section-title">Guides &amp; Field Notes</h2>
+            </div>
+          </div>
+          <div className="journal-grid">
+            {JOURNAL_ARTICLES.map((article) => (
+              <article key={article.id} className="journal-card">
+                <div className="journal-media">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/img/${article.image}`} alt={article.title} loading="lazy" />
+                </div>
+                <div className="journal-body">
+                  <div className="journal-meta">
+                    <span className="badge badge-muted">{article.category}</span>
+                    <span>{article.date}</span>
+                    <span>· {article.readTime}</span>
+                  </div>
+                  <h3>{article.title}</h3>
+                  <p>{article.excerpt}</p>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    style={{ alignSelf: "flex-start" }}
+                    onClick={() => setActiveArticle(article)}
+                  >
+                    Read Story <IconArrowRight size={14} />
+                  </button>
+                </div>
               </article>
             ))}
           </div>
@@ -517,6 +619,59 @@ export function HomeView() {
           </div>
         </div>
       </section>
+
+      {/* Journal Reader Modal */}
+      {activeArticle && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="journal-modal-title"
+          onClick={() => setActiveArticle(null)}
+        >
+          <div className="modal-card" onClick={(event) => event.stopPropagation()}>
+            <div className="modal-head">
+              <div>
+                <div className="journal-meta" style={{ marginBottom: 8 }}>
+                  <span className="badge badge-accent">{activeArticle.category}</span>
+                  <span>{activeArticle.date}</span>
+                  <span>· {activeArticle.readTime}</span>
+                </div>
+                <h2 id="journal-modal-title">{activeArticle.title}</h2>
+              </div>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Close article"
+                onClick={() => setActiveArticle(null)}
+              >
+                <IconX size={18} />
+              </button>
+            </div>
+            <div className="tab-prose" style={{ marginBottom: 22 }}>
+              {activeArticle.body.map((paragraph, idx) => (
+                <p key={idx}>{paragraph}</p>
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <Link
+                href={`/detail/${activeArticle.relatedProductId}`}
+                className="btn btn-primary"
+                onClick={() => setActiveArticle(null)}
+              >
+                Shop Featured Piece
+              </Link>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => setActiveArticle(null)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
