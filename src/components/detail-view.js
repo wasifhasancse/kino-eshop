@@ -81,9 +81,7 @@ export function DetailView({ product }) {
       if (event.key === "Escape") setSizeGuideOpen(false);
     }
     window.addEventListener("keydown", onKey);
-    function handleReviewSubmit(event) { event.preventDefault(); if (!reviewName.trim() || !reviewText.trim()) return; setCustomReviews((c) => [{ author: reviewName.trim(), date: "Just now", rating: reviewRating, text: reviewText.trim() }, ...c]); setReviewName(""); setReviewRating(5); setReviewText(""); setReviewSubmitted(true); pushToast("Thanks for your review!", "success"); }
-
-  return () => window.removeEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [sizeGuideOpen]);
 
   const isFavorite = favorites.includes(product.id);
@@ -126,10 +124,71 @@ export function DetailView({ product }) {
     }
   }
 
+  function handleBuyNow() {
+    addToCart(product.id, quantity, {
+      size: selectedSize,
+      color: selectedColor,
+      silent: true,
+    });
+    router.push("/checkout");
+  }
+
+  function handleEstimate(event) {
+    event.preventDefault();
+    const cleaned = zipInput.trim();
+    if (!cleaned) return;
+    setDeliveryEstimate({
+      zip: cleaned,
+      standard: "3–5 business days (Free over $200)",
+      express: "2 business days ($24.00)",
+    });
+  }
+
+  function toggleBundleItem(id) {
+    setSelectedBundleIds((current) =>
+      current.includes(id) ? current.filter((entry) => entry !== id) : [...current, id]
+    );
+  }
+
+  function handleReviewSubmit(event) {
+    event.preventDefault();
+    if (!reviewName.trim() || !reviewText.trim()) return;
+    setCustomReviews((current) => [
+      {
+        author: reviewName.trim(),
+        date: "Just now",
+        rating: reviewRating,
+        text: reviewText.trim(),
+      },
+      ...current,
+    ]);
+    setReviewPage(1);
+    setStarFilter(0);
+    setReviewName("");
+    setReviewRating(5);
+    setReviewText("");
+    setReviewSubmitted(true);
+    pushToast("Thanks for your review!", "success");
+  }
+
+  const showSizeGuide =
+    product.category === "fashion" ||
+    product.category === "footwear" ||
+    product.category === "kids";
+
   return (
     <>
-      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Shop", href: "/shop" }, { label: product.categoryLabel, href: `/shop?category=${product.category}` }, { label: product.name }]} />
-      <section className="container"><div className="detail-grid">        <div className="detail-grid">
+      <Breadcrumb
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Shop", href: "/shop" },
+          { label: product.categoryLabel, href: `/shop?category=${product.category}` },
+          { label: product.name },
+        ]}
+      />
+
+      <section className="container">
+        <div className="detail-grid">
           <div className="gallery-card">
             <div className="gallery-main">
               {product.badge && (
@@ -350,7 +409,59 @@ export function DetailView({ product }) {
             </button>
 
             <div className="detail-secondary-actions">
-              <button                <IconTruck size={18} />
+              <button
+                type="button"
+                className={`btn btn-sm ${isFavorite ? "btn-dark" : "btn-outline"}`}
+                onClick={() => toggleFavorite(product.id)}
+              >
+                <IconHeart size={15} filled={isFavorite} />
+                <span>{isFavorite ? "Saved" : "Save to Wishlist"}</span>
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm ${isCompared ? "btn-dark" : "btn-outline"}`}
+                onClick={() => toggleCompare(product.id)}
+              >
+                <IconCompare size={15} />
+                <span>{isCompared ? "In Compare" : "Compare"}</span>
+              </button>
+              <button type="button" className="btn btn-outline btn-sm" onClick={handleShare}>
+                <IconShare size={15} />
+                <span>Share</span>
+              </button>
+            </div>
+
+            <div className="delivery-estimator">
+              <strong style={{ fontSize: 13.5, display: "flex", alignItems: "center", gap: 6 }}>
+                <IconTruck size={16} /> Check Estimated Delivery
+              </strong>
+              <form className="delivery-estimator-row" onSubmit={handleEstimate}>
+                <input
+                  className="input"
+                  style={{ padding: "8px 12px" }}
+                  type="text"
+                  placeholder="Enter ZIP / postal code"
+                  value={zipInput}
+                  onChange={(event) => setZipInput(event.target.value)}
+                  aria-label="ZIP or postal code"
+                />
+                <button type="submit" className="btn btn-outline btn-sm">
+                  Check
+                </button>
+              </form>
+              {deliveryEstimate && (
+                <div style={{ marginTop: 10, fontSize: 13, color: "var(--ink-secondary)", display: "grid", gap: 4 }}>
+                  <span>
+                    To <strong>{deliveryEstimate.zip}</strong>: Standard {deliveryEstimate.standard}
+                  </span>
+                  <span>Express Air: {deliveryEstimate.express}</span>
+                </div>
+              )}
+            </div>
+
+            <div className="detail-perks">
+              <div className="detail-perk">
+                <IconTruck size={18} />
                 <div>
                   <strong>Free US Shipping</strong>
                   <span>On orders over {money(200)}</span>
@@ -379,7 +490,8 @@ export function DetailView({ product }) {
               </div>
             </div>
           </div>
-        </div></div>
+        </div>
+
         {/* Tabs */}
         <div className="tabs-card">
           <div className="tabs-nav" role="tablist" aria-label="Product details">
@@ -434,7 +546,104 @@ export function DetailView({ product }) {
             </table>
           )}
 
-          {tab === "reviews" && (<div className="reviews-layout"><div className="review-list">{allReviews.map((review, idx) => (<article className="review-card" key={`${review.author}-${idx}`}><div className="review-head"><span className="review-author">{review.author}</span><span className="review-date">{review.date}</span></div><RatingStars rating={review.rating} /><p>{review.text}</p></article>))}</div>                    </button>
+          {tab === "reviews" && (
+            <div className="reviews-layout">
+              <div>
+                <div className="rating-breakdown">
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+                    <RatingStars
+                      rating={product.rating}
+                      count={allReviews.length}
+                      showValue
+                    />
+                    {starFilter > 0 && (
+                      <button
+                        type="button"
+                        className="filter-clear-btn"
+                        onClick={() => {
+                          setStarFilter(0);
+                          setReviewPage(1);
+                        }}
+                      >
+                        Show all ratings
+                      </button>
+                    )}
+                  </div>
+                  {[5, 4, 3, 2, 1].map((star) => {
+                    const count = allReviews.filter((r) => r.rating === star).length;
+                    const pct = allReviews.length ? Math.round((count / allReviews.length) * 100) : 0;
+                    return (
+                      <button
+                        key={star}
+                        type="button"
+                        className="rating-bar-row"
+                        style={{
+                          width: "100%",
+                          border: 0,
+                          background: starFilter === star ? "var(--accent-soft)" : "transparent",
+                          borderRadius: 6,
+                          padding: "3px 4px",
+                        }}
+                        onClick={() => {
+                          setStarFilter((curr) => (curr === star ? 0 : star));
+                          setReviewPage(1);
+                        }}
+                      >
+                        <span style={{ textAlign: "left", fontWeight: 600 }}>{star} ★</span>
+                        <div className="rating-bar-track"><div style={{ width: `${pct}%` }} /></div>
+                        <span style={{ color: "var(--ink-muted)" }}>{count}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="review-list">
+                  {pagedReviews.length === 0 ? (
+                    <div className="review-card">
+                      <p style={{ marginTop: 0 }}>No {starFilter}-star reviews yet.</p>
+                    </div>
+                  ) : (
+                    pagedReviews.map((review, idx) => (
+                      <article className="review-card" key={`${review.author}-${idx}`}>
+                        <div className="review-head">
+                          <span className="review-author">{review.author}</span>
+                          <span className="review-date">{review.date}</span>
+                        </div>
+                        <RatingStars rating={review.rating} />
+                        <p>{review.text}</p>
+                      </article>
+                    ))
+                  )}
+                </div>
+
+                {reviewTotalPages > 1 && (
+                  <nav className="pagination" aria-label="Reviews pagination" style={{ marginTop: 20 }}>
+                    <button
+                      type="button"
+                      className="page-btn"
+                      disabled={safeReviewPage === 1}
+                      onClick={() => setReviewPage((p) => Math.max(1, p - 1))}
+                    >
+                      Prev
+                    </button>
+                    {Array.from({ length: reviewTotalPages }, (_, idx) => idx + 1).map((num) => (
+                      <button
+                        key={num}
+                        type="button"
+                        className={`page-btn ${safeReviewPage === num ? "is-active" : ""}`}
+                        onClick={() => setReviewPage(num)}
+                      >
+                        {num}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      className="page-btn"
+                      disabled={safeReviewPage === reviewTotalPages}
+                      onClick={() => setReviewPage((p) => Math.min(reviewTotalPages, p + 1))}
+                    >
+                      Next
+                    </button>
                   </nav>
                 )}
               </div>
@@ -497,10 +706,11 @@ export function DetailView({ product }) {
               </div>
             </div>
           )}
-        </div></div>)}
         </div>
       </section>
 
+      <section className="section">
+        <div className="container">
           <div className="section-header">
             <div>
               <span className="section-eyebrow">Complete the Look</span>
@@ -518,7 +728,9 @@ export function DetailView({ product }) {
         </div>
       </section>
 
-      {recentProducts.length > 0 && (
+      
+
+      
     </>
   );
 }
