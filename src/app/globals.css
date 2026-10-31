@@ -3763,3 +3763,247 @@ p {
   gap: 16px;
   margin-bottom: 18px;
 }
+
+/* ---------- Detail Extras ---------- */
+.gallery-counter {
+  position: absolute;
+  bottom: 14px;
+  right: 16px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(21, 24, 28, 0.72);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.delivery-estimator {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+
+.delivery-estimator-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.bundle-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 26px 30px;
+  box-shadow: var(--shadow-xs);
+  margin-bottom: 36px;
+}
+
+.bundle-box-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 24px;
+  align-items: center;
+  margin-top: 18px;
+}
+
+.fbt-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+
+.fbt-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  cursor: pointer;
+}
+
+.fbt-item.is-selected {
+  border-color: var(--ink);
+  background: var(--accent-soft);
+}
+
+.fbt-item img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: var(--radius-sm);
+  padding: 4px;
+}
+
+.rating-breakdown {
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  margin-bottom: 18px;
+}
+
+.rating-bar-row {
+  display: grid;
+  grid-template-columns: 44px 1fr 34px;
+  gap: 10px;
+  align-items: center;
+  font-size: 12.5px;
+  margin-top: 8px;
+}
+
+.rating-bar-track {
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  overflow: hidden;
+}
+
+.rating-bar-track > div {
+  height: 100%;
+  background: var(--accent-hover);
+  border-radius: var(--radius-pill);
+}
+
+/* ---------- Checkout Steps ---------- */
+.checkout-steps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.step-pill .step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-pill.is-active {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.step-pill.is-active .step-num {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.step-pill.is-done {
+  background: var(--success-soft);
+  border-color: #b7dfc9;
+  color: var(--success);
+}
+
+.step-pill.is-done .step-num {
+  background: var(--success);
+  color: #ffffff;
+}
+
+.card-form-panel {
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  margin-top: 12px;
+}
+
+.receipt-list {
+  text-align: left;
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+  margin-bottom: 22px;
+  display: grid;
+  gap: 10px;
+}
+
+.receipt-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+}
+
+.receipt-item strong {
+  color: var(--ink);
+}
+
+/* ---------- Responsive additions ---------- */
+@media (max-width: 1120px) {
+  .testimonial-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 960px) {
+  .deal-card,
+  .story-band,
+  .bundle-grid,
+  .journal-grid,
+  .bundle-box-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .deal-content {
+    padding: 28px 24px;
+  }
+
+  .story-band {
+    padding: 28px 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  .testimonial-grid,
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .nav-popover {
+    position: fixed;
+    top: 112px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+  }
+
+  .toast-stack {
+    right: 16px;
+    left: 16px;
+    bottom: 76px;
+    max-width: none;
+  }
+
+  .back-to-top {
+    right: 16px;
+    bottom: 18px;
+  }
+}
