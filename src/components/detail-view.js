@@ -492,6 +492,62 @@ export function DetailView({ product }) {
           </div>
         </div>
 
+        {/* Frequently Bought Together */}
+        <div className="bundle-box">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+            <div>
+              <span className="section-eyebrow" style={{ marginBottom: 4 }}>Complete Your Setup</span>
+              <h3 style={{ fontSize: 22 }}>Frequently Bought Together</h3>
+            </div>
+            <span className="badge badge-accent">Quick Add Set</span>
+          </div>
+          <div className="bundle-box-grid">
+            <div className="fbt-list">
+              {bundleOptions.map((item) => {
+                const selected = selectedBundleIds.includes(item.id);
+                return (
+                  <label
+                    key={item.id}
+                    className={`fbt-item ${selected ? "is-selected" : ""}`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selected}
+                      onChange={() => toggleBundleItem(item.id)}
+                      style={{ accentColor: "var(--ink)", width: 16, height: 16 }}
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/img/${item.image}`} alt={item.name} />
+                    <div>
+                      <strong style={{ display: "block", fontSize: 13.5 }}>{item.name}</strong>
+                      <span style={{ fontSize: 13, color: "var(--ink-secondary)" }}>
+                        {money(item.price)}
+                      </span>
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
+            <div style={{ minWidth: 210, textAlign: "right" }}>
+              <span style={{ display: "block", fontSize: 12.5, color: "var(--ink-muted)" }}>
+                Selected ({selectedBundleIds.length} items)
+              </span>
+              <strong style={{ display: "block", fontSize: 24, margin: "4px 0 12px" }}>
+                {money(bundleTotal)}
+              </strong>
+              <button
+                type="button"
+                className="btn btn-primary btn-block"
+                disabled={selectedBundleIds.length === 0}
+                onClick={() => addBundleToCart(selectedBundleIds, "selected set")}
+              >
+                <IconCart size={16} />
+                <span>Add Selected to Cart</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
         {/* Tabs */}
         <div className="tabs-card">
           <div className="tabs-nav" role="tablist" aria-label="Product details">
