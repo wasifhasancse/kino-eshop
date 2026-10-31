@@ -787,6 +787,56 @@ export function DetailView({ product }) {
       
 
       
+
+      {sizeGuideOpen && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="size-guide-title"
+          onClick={() => setSizeGuideOpen(false)}
+        >
+          <div className="modal-card" onClick={(event) => event.stopPropagation()}>
+            <div className="modal-head">
+              <div>
+                <h2 id="size-guide-title">Size &amp; Fit Guide</h2>
+                <p style={{ fontSize: 13.5, color: "var(--ink-muted)", marginTop: 4 }}>
+                  Measurements are in inches. Between sizes? We recommend sizing up for a relaxed fit.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Close size guide"
+                onClick={() => setSizeGuideOpen(false)}
+              >
+                <IconX size={18} />
+              </button>
+            </div>
+            <table className="spec-table">
+              <thead>
+                <tr style={{ borderBottom: "2px solid var(--border)" }}>
+                  <th style={{ width: "auto" }}>Size</th>
+                  <th style={{ width: "auto" }}>Chest</th>
+                  <th style={{ width: "auto" }}>Waist</th>
+                  <th style={{ width: "auto" }}>US Shoe</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SIZE_GUIDE_ROWS.map((row) => (
+                  <tr key={row.size}>
+                    <td><strong>{row.size}</strong></td>
+                    <td>{row.chest}</td>
+                    <td>{row.waist}</td>
+                    <td>{row.shoeUS}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </>
     </>
   );
 }
