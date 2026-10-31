@@ -4007,3 +4007,25 @@ p {
     bottom: 18px;
   }
 }
+
+@media print {
+  .site-header,
+  .site-footer,
+  .back-to-top,
+  .toast-stack,
+  .breadcrumb-bar,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+  }
+
+  .confirmation-card {
+    box-shadow: none;
+    border: 1px solid #cccccc;
+    max-width: 100%;
+    margin: 0;
+  }
+}
