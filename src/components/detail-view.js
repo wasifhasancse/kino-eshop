@@ -673,7 +673,7 @@ export function DetailView({ product }) {
                 </div>
 
                 {reviewTotalPages > 1 && (
-                  <nav className="pagination" aria-label="Reviews pagination" style={{ marginTop: 20 }}>
+                  <nav className="pagination" aria-label="Customer reviews pagination" style={{ marginTop: 20 }}>
                     <button
                       type="button"
                       className="page-btn"
