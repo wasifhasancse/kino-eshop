@@ -673,7 +673,7 @@ export function DetailView({ product }) {
                 </div>
 
                 {reviewTotalPages > 1 && (
-                  <nav className="pagination" aria-label="Customer reviews pagination" style={{ marginTop: 20 }}>
+                  <nav className="pagination" aria-label="Reviews pagination" style={{ marginTop: 20 }}>
                     <button
                       type="button"
                       className="page-btn"
@@ -784,9 +784,23 @@ export function DetailView({ product }) {
         </div>
       </section>
 
-      
-
-      
+      {recentProducts.length > 0 && (
+        <section className="section" style={{ paddingTop: 12 }}>
+          <div className="container">
+            <div className="section-header">
+              <div>
+                <span className="section-eyebrow">Pick Up Where You Left Off</span>
+                <h2 className="section-title">Recently Viewed</h2>
+              </div>
+            </div>
+            <div className="product-grid">
+              {recentProducts.map((item) => (
+                <ProductCard key={item.id} product={item} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {sizeGuideOpen && (
         <div
@@ -836,7 +850,6 @@ export function DetailView({ product }) {
           </div>
         </div>
       )}
-    </>
     </>
   );
 }
