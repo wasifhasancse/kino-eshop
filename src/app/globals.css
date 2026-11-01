@@ -4029,3 +4029,43 @@ p {
     margin: 0;
   }
 }
+
+/* ---------- Skeleton Shimmer ---------- */
+.skeleton {
+  background: linear-gradient(90deg, #eae9e2 25%, #f5f4ef 50%, #eae9e2 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.35s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.skeleton-media {
+  aspect-ratio: 1 / 1;
+  border-radius: 0;
+}
+
+.skeleton-body {
+  padding: 16px 18px 20px;
+  display: grid;
+  gap: 10px;
+}
+
+.skeleton-line {
+  height: 14px;
+}
+
+.skeleton-line.is-xs { width: 34%; height: 11px; }
+.skeleton-line.is-sm { width: 52%; }
+.skeleton-line.is-md { width: 72%; }
+.skeleton-line.is-lg { width: 92%; }
