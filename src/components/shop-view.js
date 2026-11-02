@@ -15,6 +15,7 @@ import {
   IconX,
 } from "./icons";
 import { ProductCard } from "./product-card";
+import { ProductCardSkeleton } from "./skeletons";
 import { useStore } from "./storefront-context";
 import { Breadcrumb, EmptyState, RatingStars } from "./ui";
 
@@ -620,7 +621,13 @@ export function ShopView({ initialQuery = "", initialCategory = "", initialView 
                 </div>
               )}
 
-              {paginatedProducts.length === 0 ? (
+              {isTransitioning ? (
+                <div className={`product-grid ${layout === "list" ? "is-list" : "is-shop"}`}>
+                  {Array.from({ length: Math.min(PAGE_SIZE, paginatedProducts.length || 3) }).map((_, idx) => (
+                    <ProductCardSkeleton key={idx} />
+                  ))}
+                </div>
+              ) : paginatedProducts.length === 0 ? (
                 <EmptyState
                   icon={
                     normalizedView === "favorites" ? <IconHeart size={24} /> : <IconSliders size={24} />
