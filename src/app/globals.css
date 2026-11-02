@@ -363,7 +363,7 @@ p {
 .toast-stack {
   position: fixed;
   right: 24px;
-  bottom: 22px;
+  bottom: 78px;
   z-index: 90;
   display: grid;
   gap: 10px;
@@ -417,7 +417,7 @@ p {
 /* ---------- Back To Top (Right Side) ---------- */
 .back-to-top {
   position: fixed;
-  left: 24px;
+  right: 24px;
   bottom: 24px;
   z-index: 45;
   width: 44px;
