@@ -3,9 +3,26 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CATEGORIES, CURRENCIES, STORE_INFO } from "../lib/catalog";
-import { IconCart, IconCheck, IconChevronDown, IconCompare, IconHeart, IconMenu, IconPhone, IconSearch, IconSparkles, IconX } from "./icons";
+import { CATEGORIES, CURRENCIES, STORE_INFO, getProductById } from "../lib/catalog";
+import {
+  IconArrowRight,
+  IconCart,
+  IconCheck,
+  IconChevronDown,
+  IconCompare,
+  IconHeart,
+  IconLock,
+  IconMenu,
+  IconMinus,
+  IconPhone,
+  IconPlus,
+  IconSearch,
+  IconSparkles,
+  IconTrash,
+  IconX,
+} from "./icons";
 import { useStore } from "./storefront-context";
+import { RatingStars } from "./ui";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -18,99 +35,534 @@ const NAV_LINKS = [
 export function Header() {
   const pathname = usePathname();
   const router = useRouter();
-  const { itemCount, favoriteCount, compareCount, currency, setCurrency, money } = useStore();
+  const isHome = pathname === "/";
+
+  const {
+    cart,
+    favorites,
+    totals,
+    itemCount,
+    favoriteCount,
+    compareCount,
+    currency,
+    setCurrency,
+    money,
+    setQuantity,
+    removeFromCart,
+    saveForLater,
+    moveFavoriteToCart,
+    addAllFavoritesToCart,
+    toggleFavorite,
+    clearFavorites,
+  } = useStore();
+
   const [searchText, setSearchText] = useState("");
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [currencyOpen, setCurrencyOpen] = useState(false);
+  const [activePopover, setActivePopover] = useState(""); // "" | "wishlist" | "cart"
   const [mobileOpen, setMobileOpen] = useState(false);
+
   const catRef = useRef(null);
   const currRef = useRef(null);
+  const wishlistRef = useRef(null);
+  const cartRef = useRef(null);
 
   useEffect(() => {
-    function onOutside(e) {
-      if (catRef.current && !catRef.current.contains(e.target)) setCategoriesOpen(false);
-      if (currRef.current && !currRef.current.contains(e.target)) setCurrencyOpen(false);
+    function handleOutsideClick(event) {
+      if (catRef.current && !catRef.current.contains(event.target)) {
+        setCategoriesOpen(false);
+      }
+      if (currRef.current && !currRef.current.contains(event.target)) {
+        setCurrencyOpen(false);
+      }
+      const inWishlist = wishlistRef.current && wishlistRef.current.contains(event.target);
+      const inCart = cartRef.current && cartRef.current.contains(event.target);
+      if (!inWishlist && !inCart) {
+        setActivePopover("");
+      }
     }
-    document.addEventListener("mousedown", onOutside);
-    return () => document.removeEventListener("mousedown", onOutside);
+    function handleEscape(event) {
+      if (event.key === "Escape") {
+        setCategoriesOpen(false);
+        setCurrencyOpen(false);
+        setActivePopover("");
+        setMobileOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
   }, []);
 
-  const isActive = (href) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.body.dataset.header = isHome ? "full" : "compact";
+    }
+  }, [isHome]);
+
+  const cartItems = cart
+    .map((entry) => ({ ...entry, product: getProductById(entry.id) }))
+    .filter((entry) => entry.product);
+
+  const wishlistItems = favorites
+    .map((id) => getProductById(id))
+    .filter(Boolean);
+
+  const wishlistTotalValue = wishlistItems.reduce((sum, item) => sum + item.price, 0);
+  const freeShippingPct = Math.min(
+    100,
+    Math.round((totals.subtotal / STORE_INFO.freeShippingThreshold) * 100)
+  );
+
+  function isActive(href) {
+    if (href === "/") return pathname === "/";
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
 
   function handleSearch(event) {
     event.preventDefault();
     const trimmed = searchText.trim();
     setMobileOpen(false);
+    setActivePopover("");
     router.push(trimmed ? `/shop?q=${encodeURIComponent(trimmed)}` : "/shop");
   }
 
+  function closeAll() {
+    setActivePopover("");
+    setCategoriesOpen(false);
+    setCurrencyOpen(false);
+    setMobileOpen(false);
+  }
+
+  function renderWishlistPopover() {
+    if (activePopover !== "wishlist") return null;
+    return (
+      <div className="pop-card" role="dialog" aria-label="Wishlist popup">
+        <span className="pop-caret" aria-hidden="true" />
+        <div className="pop-header">
+          <div className="pop-title-group">
+            <h4>Saved Wishlist</h4>
+            <span className="pop-count-pill">{favoriteCount}</span>
+          </div>
+          <div className="pop-header-actions">
+            {wishlistItems.length > 0 && (
+              <button type="button" className="pop-text-btn" onClick={clearFavorites}>
+                Clear all
+              </button>
+            )}
+            <button
+              type="button"
+              className="pop-close-btn"
+              aria-label="Close wishlist popup"
+              onClick={() => setActivePopover("")}
+            >
+              <IconX size={15} />
+            </button>
+          </div>
+        </div>
+
+        {wishlistItems.length === 0 ? (
+          <div className="pop-empty">
+            <span className="pop-empty-icon">
+              <IconHeart size={22} />
+            </span>
+            <h5>Your wishlist is empty</h5>
+            <p>Tap the heart icon on any piece to save it here for quick access.</p>
+            <Link href="/shop" className="btn btn-primary btn-sm" onClick={closeAll}>
+              Explore Catalog
+            </Link>
+          </div>
+        ) : (
+          <>
+            <div className="pop-subbar">
+              <span>Saved collection value</span>
+              <strong>{money(wishlistTotalValue)}</strong>
+            </div>
+
+            <div className="pop-list">
+              {wishlistItems.map((item) => {
+                const off =
+                  item.compareAt && item.compareAt > item.price
+                    ? Math.round(((item.compareAt - item.price) / item.compareAt) * 100)
+                    : 0;
+                return (
+                  <div className="pop-item" key={item.id}>
+                    <Link href={`/detail/${item.id}`} className="pop-thumb" onClick={closeAll}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/img/${item.image}`} alt={item.name} />
+                    </Link>
+
+                    <div className="pop-item-main">
+                      <span className="pop-item-cat">{item.categoryLabel}</span>
+                      <Link href={`/detail/${item.id}`} className="pop-item-name" onClick={closeAll}>
+                        {item.name}
+                      </Link>
+                      <RatingStars rating={item.rating} />
+                      <div className="pop-price-line">
+                        <strong>{money(item.price)}</strong>
+                        {off > 0 && <span className="pop-off-tag">−{off}%</span>}
+                      </div>
+                    </div>
+
+                    <div className="pop-item-side">
+                      <button
+                        type="button"
+                        className="pop-mini-cta"
+                        onClick={() => moveFavoriteToCart(item.id)}
+                      >
+                        <IconCart size={13} />
+                        <span>Add</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="pop-remove-btn"
+                        aria-label={`Remove ${item.name} from wishlist`}
+                        onClick={() => toggleFavorite(item.id)}
+                      >
+                        <IconTrash size={14} />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="pop-footer">
+              <div className="pop-cta-grid">
+                <Link href="/shop?view=favorites" className="btn btn-outline btn-sm" onClick={closeAll}>
+                  View All Saved
+                </Link>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => {
+                    addAllFavoritesToCart();
+                    setActivePopover("cart");
+                  }}
+                >
+                  <IconCart size={14} />
+                  <span>Add All</span>
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  function renderCartPopover() { return null; }
+
+  function renderCurrencyDropdown(variant = "dark") {
+    return (
+      <div className="currency-wrap" ref={currRef}>
+        <button
+          type="button"
+          className={variant === "light" ? "compact-currency-btn" : "currency-trigger"}
+          aria-expanded={currencyOpen}
+          aria-haspopup="menu"
+          onClick={() => {
+            setCurrencyOpen((open) => !open);
+            setActivePopover("");
+          }}
+        >
+          <span>{currency}</span>
+          <IconChevronDown size={13} />
+        </button>
+        {currencyOpen && (
+          <div className="dropdown-panel" role="menu">
+            {Object.keys(CURRENCIES).map((code) => (
+              <button
+                key={code}
+                type="button"
+                role="menuitem"
+                className={`dropdown-item ${currency === code ? "is-active" : ""}`}
+                onClick={() => {
+                  setCurrency(code);
+                  setCurrencyOpen(false);
+                }}
+              >
+                <span>
+                  {code} ({CURRENCIES[code].symbol})
+                </span>
+                {currency === code && <IconCheck size={14} />}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  function renderActionButtons() {
+    return (
+      <div className="header-actions">
+        <Link
+          href="/shop?view=compare"
+          className="icon-btn"
+          aria-label={`Compare list (${compareCount})`}
+          title="Compare"
+          onClick={closeAll}
+        >
+          <IconCompare size={18} />
+          {compareCount > 0 && <span className="icon-btn-badge">{compareCount}</span>}
+        </Link>
+
+        <div className="nav-popover-wrap" ref={wishlistRef}>
+          <button
+            type="button"
+            className={`icon-btn ${activePopover === "wishlist" ? "is-popover-open" : ""}`}
+            aria-label={`Wishlist (${favoriteCount})`}
+            aria-expanded={activePopover === "wishlist"}
+            aria-haspopup="dialog"
+            title="Wishlist"
+            onClick={() =>
+              setActivePopover((curr) => (curr === "wishlist" ? "" : "wishlist"))
+            }
+          >
+            <IconHeart size={18} filled={favoriteCount > 0} />
+            {favoriteCount > 0 && <span className="icon-btn-badge">{favoriteCount}</span>}
+          </button>
+          {renderWishlistPopover()}
+        </div>
+
+        <div className="nav-popover-wrap" ref={cartRef}>
+          <button
+            type="button"
+            className={`icon-btn icon-btn-dark ${activePopover === "cart" ? "is-popover-open" : ""}`}
+            aria-label={`Shopping cart (${itemCount})`}
+            aria-expanded={activePopover === "cart"}
+            aria-haspopup="dialog"
+            title="Shopping cart"
+            onClick={() => setActivePopover((curr) => (curr === "cart" ? "" : "cart"))}
+          >
+            <IconCart size={18} />
+            {itemCount > 0 && <span className="icon-btn-badge">{itemCount}</span>}
+          </button>
+          {renderCartPopover()}
+        </div>
+
+        <button
+          type="button"
+          className="icon-btn mobile-menu-btn"
+          aria-label="Toggle menu"
+          aria-expanded={mobileOpen}
+          onClick={() => {
+            setMobileOpen((open) => !open);
+            setActivePopover("");
+          }}
+        >
+          {mobileOpen ? <IconX size={19} /> : <IconMenu size={19} />}
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <header className="site-header is-home">
-      <div className="announcement-bar">
-        <div className="container announcement-inner">
-          <div className="announcement-copy">
-            <IconSparkles size={14} />
-            <span>Free shipping over <strong>{money(STORE_INFO.freeShippingThreshold)}</strong> · Use <strong>KINO20</strong> for 20% off</span>
+    <header className={`site-header ${isHome ? "is-home" : "is-compact"}`}>
+      {isHome ? (
+        <>
+          <div className="announcement-bar">
+            <div className="container announcement-inner">
+              <div className="announcement-copy">
+                <IconSparkles size={14} />
+                <span>
+                  Free shipping over <strong>{money(STORE_INFO.freeShippingThreshold)}</strong> · Use{" "}
+                  <strong>KINO20</strong> for 20% off
+                </span>
+              </div>
+              <div className="announcement-controls">
+                <nav className="announcement-links" aria-label="Utility navigation">
+                  <Link href="/deals">Flash Deal</Link>
+                  <Link href="/collections">Bundles</Link>
+                  <Link href="/about">About</Link>
+                  <Link href="/contact">Help &amp; FAQs</Link>
+                </nav>
+                {renderCurrencyDropdown("dark")}
+              </div>
+            </div>
           </div>
-          <div className="announcement-controls">
-            <nav className="announcement-links">
-              <Link href="/contact">Help &amp; FAQs</Link>
-              <Link href="/shop?view=favorites">Wishlist</Link>
-            </nav>
-            <div className="currency-wrap" ref={currRef}>
-              <button type="button" className="currency-trigger" onClick={() => setCurrencyOpen((o) => !o)}>
-                <span>{currency}</span><IconChevronDown size={13} />
-              </button>
-              {currencyOpen && (
-                <div className="dropdown-panel" role="menu">
-                  {Object.keys(CURRENCIES).map((code) => (
-                    <button key={code} type="button" className={`dropdown-item ${currency === code ? "is-active" : ""}`} onClick={() => { setCurrency(code); setCurrencyOpen(false); }}>
-                      <span>{code} ({CURRENCIES[code].symbol})</span>{currency === code && <IconCheck size={14} />}
-                    </button>
-                  ))}
+
+          <div className="container">
+            <div className="header-main">
+              <Link href="/" className="brand-mark" onClick={closeAll}>
+                <span className="brand-tile">K</span>
+                <span className="brand-text">
+                  <span className="brand-name">{STORE_INFO.name}</span>
+                  <span className="brand-sub">Essentials</span>
+                </span>
+              </Link>
+
+              <form className="header-search is-desktop" onSubmit={handleSearch} role="search">
+                <input
+                  type="search"
+                  value={searchText}
+                  onChange={(event) => setSearchText(event.target.value)}
+                  placeholder="Search cameras, apparel, lamps, skincare..."
+                  aria-label="Search products"
+                />
+                <button type="submit" aria-label="Submit search">
+                  <IconSearch size={17} />
+                </button>
+              </form>
+
+              {renderActionButtons()}
+            </div>
+
+            <div className="mobile-search-row">
+              <form className="header-search" onSubmit={handleSearch} role="search">
+                <input
+                  type="search"
+                  value={searchText}
+                  onChange={(event) => setSearchText(event.target.value)}
+                  placeholder="Search products..."
+                  aria-label="Search products"
+                />
+                <button type="submit" aria-label="Submit search">
+                  <IconSearch size={17} />
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div className="header-nav-bar">
+            <div className="container header-nav-inner">
+              <div className="nav-group">
+                <div className="categories-wrap" ref={catRef}>
+                  <button
+                    type="button"
+                    className="categories-btn"
+                    aria-expanded={categoriesOpen}
+                    onClick={() => setCategoriesOpen((open) => !open)}
+                  >
+                    <IconMenu size={16} />
+                    <span>All Categories</span>
+                    <IconChevronDown size={14} />
+                  </button>
+                  {categoriesOpen && (
+                    <nav className="categories-panel" aria-label="Product categories">
+                      {CATEGORIES.map((category) => (
+                        <Link
+                          key={category.slug}
+                          href={`/shop?category=${category.slug}`}
+                          onClick={() => setCategoriesOpen(false)}
+                        >
+                          <span>{category.name}</span>
+                          <small>{category.count}</small>
+                        </Link>
+                      ))}
+                    </nav>
+                  )}
                 </div>
-              )}
+
+                <nav className="nav-group" aria-label="Main navigation">
+                  {NAV_LINKS.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className={`nav-link ${isActive(link.href) ? "is-active" : ""}`}
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+
+              <a href={`tel:${STORE_INFO.phone.replace(/[^+\d]/g, "")}`} className="nav-support">
+                <IconPhone size={15} />
+                <span>
+                  Support: <strong>{STORE_INFO.phone}</strong>
+                </span>
+              </a>
             </div>
           </div>
-        </div>
-      </div>
-      <div className="container">
-        <div className="header-main">
-          <Link href="/" className="brand-mark"><span className="brand-tile">K</span><span className="brand-text"><span className="brand-name">{STORE_INFO.name}</span><span className="brand-sub">Essentials</span></span></Link>
-          <form className="header-search is-desktop" onSubmit={handleSearch} role="search">
-            <input type="search" value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="Search cameras, apparel, lamps, skincare..." />
-            <button type="submit" aria-label="Submit search"><IconSearch size={17} /></button>
-          </form>
-          <div className="header-actions">
-            <Link href="/shop?view=compare" className="icon-btn"><IconCompare size={18} />{compareCount > 0 && <span className="icon-btn-badge">{compareCount}</span>}</Link>
-            <Link href="/shop?view=favorites" className="icon-btn"><IconHeart size={18} filled={favoriteCount > 0} />{favoriteCount > 0 && <span className="icon-btn-badge">{favoriteCount}</span>}</Link>
-            <Link href="/cart" className="icon-btn icon-btn-dark"><IconCart size={18} />{itemCount > 0 && <span className="icon-btn-badge">{itemCount}</span>}</Link>
-            <button type="button" className="icon-btn mobile-menu-btn" onClick={() => setMobileOpen((o) => !o)}>{mobileOpen ? <IconX size={19} /> : <IconMenu size={19} />}</button>
+        </>
+      ) : (
+        <div className="container">
+          <div className="compact-bar">
+            <div className="compact-left">
+              <Link href="/" className="brand-mark" onClick={closeAll}>
+                <span className="brand-tile is-sm">K</span>
+                <span className="brand-name" style={{ fontSize: 18 }}>
+                  {STORE_INFO.name}
+                </span>
+              </Link>
+
+              <nav className="compact-nav" aria-label="Main navigation">
+                {NAV_LINKS.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={`compact-nav-link ${isActive(link.href) ? "is-active" : ""}`}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </nav>
+            </div>
+
+            <div className="compact-right">
+              <form className="compact-search" onSubmit={handleSearch} role="search">
+                <IconSearch size={15} />
+                <input
+                  type="search"
+                  value={searchText}
+                  onChange={(event) => setSearchText(event.target.value)}
+                  placeholder="Search catalog..."
+                  aria-label="Search products"
+                />
+              </form>
+
+              <div className="compact-curr-slot">{renderCurrencyDropdown("light")}</div>
+              {renderActionButtons()}
+            </div>
           </div>
-        </div>
-        <div className="mobile-search-row">
-          <form className="header-search" onSubmit={handleSearch}><input type="search" value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="Search products..." /><button type="submit"><IconSearch size={17} /></button></form>
-        </div>
-      </div>
-      <div className="header-nav-bar">
-        <div className="container header-nav-inner">
-          <div className="nav-group">
-            <div className="categories-wrap" ref={catRef}>
-              <button type="button" className="categories-btn" onClick={() => setCategoriesOpen((o) => !o)}>
-                <IconMenu size={16} /><span>All Categories</span><IconChevronDown size={14} />
+
+          <div className="mobile-search-row">
+            <form className="header-search" onSubmit={handleSearch} role="search">
+              <input
+                type="search"
+                value={searchText}
+                onChange={(event) => setSearchText(event.target.value)}
+                placeholder="Search products..."
+                aria-label="Search products"
+              />
+              <button type="submit" aria-label="Submit search">
+                <IconSearch size={17} />
               </button>
-              {categoriesOpen && (
-                <nav className="categories-panel">{CATEGORIES.map((c) => <Link key={c.slug} href={`/shop?category=${c.slug}`} onClick={() => setCategoriesOpen(false)}><span>{c.name}</span><small>{c.count}</small></Link>)}</nav>
-              )}
-            </div>
-            <nav className="nav-group">{NAV_LINKS.map((l) => <Link key={l.href} href={l.href} className={`nav-link ${isActive(l.href) ? "is-active" : ""}`}>{l.label}</Link>)}</nav>
+            </form>
           </div>
-          <a href={`tel:${STORE_INFO.phone.replace(/[^+\d]/g, "")}`} className="nav-support"><IconPhone size={15} /><span>Support: <strong>{STORE_INFO.phone}</strong></span></a>
         </div>
-      </div>
+      )}
+
       <div className={`mobile-drawer ${mobileOpen ? "is-open" : ""}`}>
-        <nav className="mobile-drawer-links">{NAV_LINKS.map((l) => <Link key={l.href} href={l.href} className={isActive(l.href) ? "is-active" : ""} onClick={() => setMobileOpen(false)}>{l.label}</Link>)}</nav>
-        <div className="mobile-drawer-cats">{CATEGORIES.map((c) => <Link key={c.slug} href={`/shop?category=${c.slug}`} className="view-tab" onClick={() => setMobileOpen(false)}>{c.name}</Link>)}</div>
+        <nav className="mobile-drawer-links" aria-label="Mobile navigation">
+          {NAV_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={isActive(link.href) ? "is-active" : ""}
+              onClick={() => setMobileOpen(false)}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="mobile-drawer-cats">
+          {CATEGORIES.map((category) => (
+            <Link
+              key={category.slug}
+              href={`/shop?category=${category.slug}`}
+              className="view-tab"
+              onClick={() => setMobileOpen(false)}
+            >
+              {category.name}
+            </Link>
+          ))}
+        </div>
       </div>
     </header>
   );
