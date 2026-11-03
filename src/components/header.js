@@ -254,7 +254,157 @@ export function Header() {
     );
   }
 
-  function renderCartPopover() { return null; }
+  function renderCartPopover() {
+    if (activePopover !== "cart") return null;
+    return (
+      <div className="pop-card" role="dialog" aria-label="Shopping cart popup">
+        <span className="pop-caret" aria-hidden="true" />
+        <div className="pop-header">
+          <div className="pop-title-group">
+            <h4>Shopping Bag</h4>
+            <span className="pop-count-pill is-dark">{itemCount}</span>
+          </div>
+          <button
+            type="button"
+            className="pop-close-btn"
+            aria-label="Close cart popup"
+            onClick={() => setActivePopover("")}
+          >
+            <IconX size={15} />
+          </button>
+        </div>
+
+        {cartItems.length > 0 && (
+          <div className={`pop-ship-bar ${totals.remainingForFreeShipping === 0 ? "is-free" : ""}`}>
+            <div className="pop-ship-text">
+              {totals.remainingForFreeShipping === 0 ? (
+                <>
+                  <IconCheck size={14} />
+                  <span>Free standard shipping unlocked!</span>
+                </>
+              ) : (
+                <span>
+                  Add <strong>{money(totals.remainingForFreeShipping)}</strong> more for free shipping
+                </span>
+              )}
+            </div>
+            <div className="pop-ship-track">
+              <div style={{ width: `${freeShippingPct}%` }} />
+            </div>
+          </div>
+        )}
+
+        {cartItems.length === 0 ? (
+          <div className="pop-empty">
+            <span className="pop-empty-icon">
+              <IconCart size={22} />
+            </span>
+            <h5>Your bag is empty</h5>
+            <p>Add curated essentials and enjoy complimentary shipping over {money(STORE_INFO.freeShippingThreshold)}.</p>
+            <Link href="/shop" className="btn btn-primary btn-sm" onClick={closeAll}>
+              Start Shopping
+            </Link>
+          </div>
+        ) : (
+          <>
+            <div className="pop-list">
+              {cartItems.map((item) => (
+                <div className="pop-item" key={item.key}>
+                  <Link href={`/detail/${item.product.id}`} className="pop-thumb" onClick={closeAll}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/img/${item.product.image}`} alt={item.product.name} />
+                  </Link>
+
+                  <div className="pop-item-main">
+                    <Link href={`/detail/${item.product.id}`} className="pop-item-name" onClick={closeAll}>
+                      {item.product.name}
+                    </Link>
+                    {(item.size || item.color) && (
+                      <div className="pop-variant-chips">
+                        {item.size && <span>{item.size}</span>}
+                        {item.color && <span>{item.color}</span>}
+                      </div>
+                    )}
+                    <div className="pop-stepper">
+                      <button
+                        type="button"
+                        aria-label={`Decrease quantity for ${item.product.name}`}
+                        onClick={() => setQuantity(item.key, Math.max(1, item.quantity - 1))}
+                      >
+                        <IconMinus size={11} />
+                      </button>
+                      <span>{item.quantity}</span>
+                      <button
+                        type="button"
+                        aria-label={`Increase quantity for ${item.product.name}`}
+                        onClick={() => setQuantity(item.key, item.quantity + 1)}
+                      >
+                        <IconPlus size={11} />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="pop-item-side">
+                    <strong className="pop-line-total">
+                      {money(item.product.price * item.quantity)}
+                    </strong>
+                    <div className="pop-row-icons">
+                      <button
+                        type="button"
+                        className="pop-remove-btn"
+                        title="Save for later"
+                        aria-label={`Save ${item.product.name} for later`}
+                        onClick={() => saveForLater(item.key)}
+                      >
+                        <IconHeart size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        className="pop-remove-btn is-danger"
+                        title="Remove"
+                        aria-label={`Remove ${item.product.name}`}
+                        onClick={() => removeFromCart(item.key)}
+                      >
+                        <IconTrash size={13} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="pop-footer">
+              <div className="pop-summary">
+                <div className="pop-summary-row">
+                  <span>Subtotal</span>
+                  <strong>{money(totals.subtotal)}</strong>
+                </div>
+                <div className="pop-summary-row">
+                  <span>Est. Shipping</span>
+                  <strong className={totals.shipping === 0 ? "is-free-text" : ""}>
+                    {totals.shipping === 0 ? "Free" : money(totals.shipping)}
+                  </strong>
+                </div>
+              </div>
+
+              <div className="pop-cta-grid">
+                <Link href="/cart" className="btn btn-outline btn-sm" onClick={closeAll}>
+                  View Cart
+                </Link>
+                <Link href="/checkout" className="btn btn-primary btn-sm" onClick={closeAll}>
+                  <span>Checkout</span>
+                  <IconArrowRight size={14} />
+                </Link>
+              </div>
+              <p className="pop-secure-note">
+                <IconLock size={11} /> Secure checkout · 30-day returns
+              </p>
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
 
   function renderCurrencyDropdown(variant = "dark") {
     return (
