@@ -4703,3 +4703,28 @@ p {
   font-size: 11.5px;
   color: var(--ink-muted);
 }
+
+/* ---------- Studio Seamless Blending Across All Product Frames ---------- */
+.gallery-main,
+.gallery-thumb,
+.cart-item-img,
+.mini-cart-thumb,
+.category-thumb,
+.deal-media,
+.journal-media,
+.bundle-item-chip,
+.fbt-item img {
+  background: #f6f5f1;
+}
+
+.gallery-main img,
+.gallery-thumb img,
+.cart-item-img img,
+.mini-cart-thumb img,
+.category-thumb img,
+.deal-media img,
+.journal-media img,
+.bundle-item-chip img,
+.fbt-item img {
+  mix-blend-mode: multiply;
+}
