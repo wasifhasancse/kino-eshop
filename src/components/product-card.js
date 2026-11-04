@@ -5,39 +5,142 @@ import { IconCart, IconCompare, IconEye, IconHeart } from "./icons";
 import { useStore } from "./storefront-context";
 import { RatingStars } from "./ui";
 
-export function ProductCard({ product, view = "grid" }) {
+const COLOR_HEX = {
+  black: "#1e2024",
+  graphite: "#4b515a",
+  silver: "#c6cbd2",
+  white: "#f5f5f2",
+  cream: "#ede7d8",
+  ivory: "#f6f3e8",
+  blue: "#246bce",
+  navy: "#1c2d4a",
+  "teal blue": "#1980a8",
+  slate: "#5e6a78",
+  espresso: "#4b3629",
+  olive: "#5d6846",
+  red: "#c83b3b",
+  green: "#2f7a53",
+};
+
+function swatchColor(name) {
+  return COLOR_HEX[String(name || "").toLowerCase()] || "#c5c3ba";
+}
+
+export function ProductCard({ product, view = "grid", rank = null }) {
   const { addToCart, favorites, compared, toggleFavorite, toggleCompare, money } = useStore();
   const isFavorite = favorites.includes(product.id);
   const isCompared = compared.includes(product.id);
-  const discountPct = product.compareAt && product.compareAt > product.price ? Math.round(((product.compareAt - product.price) / product.compareAt) * 100) : 0;
+  const discountPct =
+    product.compareAt && product.compareAt > product.price
+      ? Math.round(((product.compareAt - product.price) / product.compareAt) * 100)
+      : 0;
   const detailHref = `/detail/${product.id}`;
+  const isLowStock = product.stock <= 7;
 
   return (
-    <article className={`product-card ${view === "list" ? "is-list" : ""}`}>
-      <div className="product-media">
-        <div className="product-badges">
-          {discountPct > 0 && <span className="badge badge-discount">-{discountPct}%</span>}
-          {product.badge && <span className="badge badge-dark">{product.badge}</span>}
+    <article className={`product-card-v2 ${view === "list" ? "is-list" : ""}`}>
+      <div className="pc-media">
+        <div className="pc-badges">
+          {rank !== null && (
+            <span className="pc-badge pc-badge-rank">#{String(rank).padStart(2, "0")}</span>
+          )}
+          {discountPct > 0 && (
+            <span className="pc-badge pc-badge-sale">−{discountPct}%</span>
+          )}
+          {product.badge && rank === null && (
+            <span className="pc-badge pc-badge-dark">{product.badge}</span>
+          )}
         </div>
-        <div className="product-quick-actions">
-          <button type="button" className={`product-action-btn ${isFavorite ? "is-active" : ""}`} onClick={() => toggleFavorite(product.id)}><IconHeart size={15} filled={isFavorite} /></button>
-          <button type="button" className={`product-action-btn ${isCompared ? "is-active" : ""}`} onClick={() => toggleCompare(product.id)}><IconCompare size={15} /></button>
-          <Link href={detailHref} className="product-action-btn"><IconEye size={15} /></Link>
+
+        <div className="pc-actions">
+          <button
+            type="button"
+            className={`pc-action-btn ${isFavorite ? "is-active" : ""}`}
+            onClick={() => toggleFavorite(product.id)}
+            aria-label={isFavorite ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+            title={isFavorite ? "Remove from wishlist" : "Save to wishlist"}
+          >
+            <IconHeart size={15} filled={isFavorite} />
+          </button>
+          <button
+            type="button"
+            className={`pc-action-btn ${isCompared ? "is-active" : ""}`}
+            onClick={() => toggleCompare(product.id)}
+            aria-label={isCompared ? `Remove ${product.name} from compare` : `Compare ${product.name}`}
+            title={isCompared ? "Remove from compare" : "Compare product"}
+          >
+            <IconCompare size={15} />
+          </button>
+          <Link
+            href={detailHref}
+            className="pc-action-btn"
+            aria-label={`View ${product.name} details`}
+            title="Quick view"
+          >
+            <IconEye size={15} />
+          </Link>
         </div>
-        <Link href={detailHref} className="product-media-link"><img src={`/img/${product.image}`} alt={product.name} loading="lazy" /></Link>
-        <div className="product-hover-cta">
-          <button type="button" className="btn btn-dark btn-block btn-sm" onClick={() => addToCart(product.id, 1)}><IconCart size={15} /><span>Add to Cart</span></button>
-        </div>
+
+        <Link href={detailHref} className="pc-media-link">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/img/${product.image}`} alt={product.name} loading="lazy" />
+        </Link>
       </div>
-      <div className="product-body">
-        <span className="product-cat">{product.categoryLabel}</span>
-        <Link href={detailHref} className="product-title">{product.name}</Link>
-        <RatingStars rating={product.rating} count={product.reviewCount} />
-        <p className="product-desc-list">{product.shortDescription}</p>
-        <div className="product-footer">
-          <div className="price-group">
-            <span className="price-current">{money(product.price)}</span>
-            {product.compareAt > product.price && <span className="price-old">{money(product.compareAt)}</span>}
+
+      <div className="pc-body">
+        <div className="pc-meta-row">
+          <span className="pc-category">{product.categoryLabel}</span>
+          {product.colors && product.colors.length > 0 && (
+            <span className="pc-swatches" aria-label={`Available colors: ${product.colors.join(", ")}`}>
+              {product.colors.slice(0, 3).map((color) => (
+                <span
+                  key={color}
+                  className="pc-swatch"
+                  title={color}
+                  style={{ backgroundColor: swatchColor(color) }}
+                />
+              ))}
+            </span>
+          )}
+        </div>
+
+        <Link href={detailHref} className="pc-title">
+          {product.name}
+        </Link>
+
+        <div className="pc-rating-row">
+          <RatingStars rating={product.rating} count={product.reviewCount} />
+          <span className={`pc-stock ${isLowStock ? "is-low" : ""}`}>
+            <span className="pc-stock-dot" />
+            {isLowStock ? `${product.stock} left` : "In stock"}
+          </span>
+        </div>
+
+        <p className="pc-desc-list">{product.shortDescription}</p>
+
+        <div className="pc-footer">
+          <div className="pc-prices">
+            <span className="pc-price-now">{money(product.price)}</span>
+            {product.compareAt && product.compareAt > product.price && (
+              <span className="pc-price-old">{money(product.compareAt)}</span>
+            )}
+          </div>
+
+          <div className="pc-cta-group">
+            {view === "list" && (
+              <Link href={detailHref} className="btn btn-outline btn-sm">
+                Details
+              </Link>
+            )}
+            <button
+              type="button"
+              className="pc-add-btn"
+              onClick={() => addToCart(product.id, 1)}
+              aria-label={`Add ${product.name} to cart`}
+            >
+              <IconCart size={14} />
+              <span>{view === "list" ? "Add to Cart" : "Add"}</span>
+            </button>
           </div>
         </div>
       </div>
