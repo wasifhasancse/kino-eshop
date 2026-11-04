@@ -430,7 +430,7 @@ export function HomeView() {
           </div>
           <div className="product-grid">
             {rankedProducts.map((product, index) => (
-              <div key={product.id} className="ranked-wrap"><span className="rank-pill">#{String(index + 1).padStart(2, "0")}</span><ProductCard product={product} /></div>
+              <ProductCard key={product.id} product={product} rank={index + 1} />
             ))}
           </div>
         </div>
