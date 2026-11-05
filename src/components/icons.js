@@ -119,9 +119,9 @@ export function IconMinus({ size = 15, className = "" }) {
   );
 }
 
-export function IconCheck({ size = 18, className = "" }) {
+export function IconCheck({ size = 18, className = "", style }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className} style={style} aria-hidden="true">
       <path d="M20 6 9 17l-5-5" />
     </svg>
   );
@@ -238,9 +238,9 @@ export function IconSliders({ size = 17, className = "" }) {
   );
 }
 
-export function IconTag({ size = 16, className = "" }) {
+export function IconTag({ size = 16, className = "", style }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className={className} style={style} aria-hidden="true">
       <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z" />
       <circle cx="7" cy="7" r="1.4" fill="currentColor" />
     </svg>
