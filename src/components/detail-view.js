@@ -646,7 +646,9 @@ export function DetailView({ product }) {
                         }}
                       >
                         <span style={{ textAlign: "left", fontWeight: 600 }}>{star} ★</span>
-                        <div className="rating-bar-track"><div style={{ width: `${pct}%` }} /></div>
+                        <span className="rating-bar-track">
+                          <span style={{ width: `${pct}%`, display: "block", height: "100%", background: "var(--accent-hover)", borderRadius: "var(--radius-pill)" }} />
+                        </span>
                         <span style={{ color: "var(--ink-muted)" }}>{count}</span>
                       </button>
                     );
