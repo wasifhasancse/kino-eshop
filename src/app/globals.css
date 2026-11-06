@@ -5345,3 +5345,72 @@ body[data-header="compact"] .summary-sticky {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.promo-code-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.promo-ticket {
+  padding: 22px;
+  border-radius: 18px;
+  border: 1px dashed var(--border-strong);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.promo-ticket:hover {
+  border-color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.promo-ticket.is-applied {
+  border-style: solid;
+  border-color: #93d3b3;
+  background: var(--success-soft);
+}
+
+.promo-ticket-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.promo-ticket-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-dark);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.promo-ticket h3 {
+  font-size: 19px;
+}
+
+.promo-ticket p {
+  font-size: 13px;
+  color: var(--ink-secondary);
+  flex: 1;
+}
+
+.promo-ticket-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
