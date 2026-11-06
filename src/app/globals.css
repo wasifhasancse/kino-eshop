@@ -5171,3 +5171,66 @@ body[data-header="compact"] .summary-sticky {
   border-color: var(--ink);
   box-shadow: 0 0 0 3px rgba(255, 209, 46, 0.34);
 }
+
+/* ---------- Responsive Tweaks for Compact Header & Cards ---------- */
+@media (max-width: 1080px) {
+  .compact-search {
+    width: 170px;
+  }
+
+  .compact-search:focus-within {
+    width: 210px;
+  }
+}
+
+@media (max-width: 900px) {
+  .compact-nav,
+  .compact-search,
+  .compact-curr-slot {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .pop-card {
+    position: fixed;
+    top: 76px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+  }
+
+  .site-header.is-home .pop-card {
+    top: 116px;
+  }
+
+  .pop-caret {
+    display: none;
+  }
+
+  .product-card-v2.is-list {
+    flex-direction: column;
+  }
+
+  .product-card-v2.is-list .pc-media {
+    width: 100%;
+    border-right: 0;
+    border-bottom: 1px solid #efeee8;
+  }
+
+  .pc-media {
+    padding: 18px 14px 14px;
+  }
+
+  .pc-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .pc-add-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
