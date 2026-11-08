@@ -27,8 +27,9 @@ import { RatingStars } from "./ui";
 const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Shop", href: "/shop" },
-  { label: "Cart", href: "/cart" },
-  { label: "Checkout", href: "/checkout" },
+  { label: "Collections", href: "/collections" },
+  { label: "Deals", href: "/deals" },
+  { label: "Journal", href: "/journal" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -526,7 +527,7 @@ export function Header() {
               </div>
               <div className="announcement-controls">
                 <nav className="announcement-links" aria-label="Utility navigation">
-                  <Link href="/#deals">Flash Deal</Link>
+                  <Link href="/deals">Flash Deal</Link>
                   <Link href="/collections">Bundles</Link>
                   <Link href="/about">About</Link>
                   <Link href="/contact">Help &amp; FAQs</Link>
