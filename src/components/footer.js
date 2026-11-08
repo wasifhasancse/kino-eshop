@@ -24,13 +24,13 @@ export function Footer() {
           </div>
 
           <div className="footer-col">
-            <h4>Quick Shop</h4>
+            <h4>Explore KINO</h4>
             <div className="footer-links">
               <Link href="/shop">All Products</Link>
-              <Link href="/shop?category=electronics">Electronics</Link>
-              <Link href="/shop?category=fashion">Fashion</Link>
-              <Link href="/shop?category=home">Home &amp; Living</Link>
-              <Link href="/contact">Contact Us</Link>
+              <Link href="/collections">Collections &amp; Sets</Link>
+              <Link href="/deals">Deals &amp; Offers</Link>
+              <Link href="/journal">Journal &amp; Guides</Link>
+              <Link href="/about">About Our Studio</Link>
             </div>
           </div>
 

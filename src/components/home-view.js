@@ -483,11 +483,11 @@ export function HomeView() {
                 skip seasonal clutter so you can invest in pieces that earn their place.
               </p>
               <div className="hero-cta-row">
-                <Link href="/shop" className="btn btn-dark">
-                  Explore Collection
+                <Link href="/about" className="btn btn-dark">
+                  Read Our Story
                 </Link>
-                <Link href="/contact" className="btn btn-outline">
-                  Talk to Our Team
+                <Link href="/collections" className="btn btn-outline">
+                  Explore Collections
                 </Link>
               </div>
             </div>
