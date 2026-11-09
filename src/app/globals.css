@@ -203,6 +203,7 @@ p {
 }
 
 .btn-danger-ghost {
+  border: 0;
   background: transparent;
   color: var(--ink-muted);
   padding: 8px;
