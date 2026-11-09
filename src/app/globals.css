@@ -5415,3 +5415,39 @@ body[data-header="compact"] .summary-sticky {
   gap: 8px;
   margin-top: 6px;
 }
+
+/* ---------- KINO Original Focus & Navigation Polish ---------- */
+button:focus-visible,
+a:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(245, 184, 0, 0.34);
+}
+
+.compact-nav-link:focus-visible,
+.nav-link:focus-visible {
+  box-shadow: 0 0 0 2px rgba(21, 24, 28, 0.16);
+}
+
+.compact-nav-link.is-active {
+  background: var(--surface-dark);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.compact-nav-link.is-active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateX(-50%);
+}
+
+.nav-link.is-active {
+  background: var(--surface-dark);
+  color: #ffffff;
+  font-weight: 600;
+}
