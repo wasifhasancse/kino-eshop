@@ -179,13 +179,13 @@ export function CartView() {
                   const isLow = item.product.stock <= 7;
 
                   return (
-                    <article className="cart-item" key={item.key}>
-                      <Link href={`/detail/${item.product.id}`} className="cart-item-img">
+                    <article className="cart-card-v2" key={item.key}>
+                      <Link href={`/detail/${item.product.id}`} className="cart-card-media">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={`/img/${item.product.image}`} alt={item.product.name} />
                       </Link>
 
-                      <div className="cart-item-info">
+                      <div className="cart-card-body">
                         <div className="cart-card-top">
                           <div className="cart-card-meta">
                             <span className="pc-category">{item.product.categoryLabel}</span>
@@ -486,7 +486,33 @@ export function CartView() {
           </section>
         )}
 
-        
+        {orders.length > 0 && (
+          <section className="section" style={{ paddingTop: 8 }}>
+            <div className="section-header">
+              <div>
+                <span className="section-eyebrow">Order History</span>
+                <h2 className="section-title">Recent Demo Orders</h2>
+              </div>
+            </div>
+            <div className="order-history-grid">
+              {orders.slice(0, 3).map((order) => (
+                <article key={order.orderNumber} className="panel-card" style={{ padding: 20 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                    <strong>{order.orderNumber}</strong>
+                    <span className="badge badge-success">Confirmed</span>
+                  </div>
+                  <p style={{ fontSize: 13, color: "var(--ink-muted)", marginBottom: 10 }}>
+                    {order.placedAt} · {order.itemCount} items · {order.deliveryLabel}
+                  </p>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span style={{ fontSize: 13, color: "var(--ink-secondary)" }}>{order.payment}</span>
+                    <strong style={{ fontSize: 16 }}>{money(order.total)}</strong>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
 
         {recentProducts.length > 0 && (
           <section className="section" style={{ paddingTop: 12 }}>
