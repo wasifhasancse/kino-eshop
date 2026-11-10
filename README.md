@@ -1,36 +1,25 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# KINO — Modern Essentials Storefront
 
-## Getting Started
+KINO is a custom-designed Next.js e-commerce storefront featuring curated collections, live deals, editorial journal guides, interactive navbar wishlist and cart popovers, side-by-side product comparison, dynamic product detail pages, and a full demo checkout flow.
 
-First, run the development server:
+## Routes
+
+- `/` — Storefront home with hero showcase, flash deal countdown, curated bundles, ranked best sellers, brand metrics, testimonials, and journal preview
+- `/shop` — Full catalog with search, category/price/color/size filters, wishlist & compare tabs, sorting, grid/list layouts, and pagination
+- `/collections` — Editorial departments and curated bundle sets with one-click set additions
+- `/deals` — Live flash deal spotlight, copyable/applicable promo codes, and discounted products
+- `/journal` — Guides and field notes with category filtering and interactive article reader
+- `/about` — Brand story, design principles, metrics, and flagship studio details
+- `/detail/[id]` — Dynamic product detail pages with image gallery, variant selectors, ZIP delivery estimator, size guide, frequently bought together bundle, rating breakdown, and paginated reviews
+- `/cart` — Redesigned shopping bag with stock-capped quantity steppers, save-for-later, promo codes, delivery preview, estimated tax, and recent order history
+- `/checkout` — Multi-section demo checkout with delivery method selector, card details form, live tax/shipping calculation, and printable order receipt
+- `/contact` — Contact form, studio details, map, and FAQ accordion
+
+## Local Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
