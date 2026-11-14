@@ -33,3 +33,37 @@ export const SEED_BRANDS = [
   { id: "b1", name: "Kino Optical", slug: "kino-optical", logo: "vendor-1.jpg", origin: "Japan", status: "Active", description: "Compact mirrorless and classic DSLR imaging systems." },
   { id: "b2", name: "Nordic Loom", slug: "nordic-loom", logo: "vendor-2.jpg", origin: "Portugal", status: "Active", description: "Organic heavyweight fleece and fine-gauge knitwear." },
   { id: "b3", name: "Atelier Forma", slug: "atelier-forma", logo: "vendor-3.jpg", origin: "Italy", status: "Active", description: "Sculptural workspace seating and studio furniture." },
+  { id: "b4", name: "StrideLab", slug: "stridelab", logo: "vendor-4.jpg", origin: "Bangladesh", status: "Active", description: "Breathable everyday sneakers and all-terrain trail shoes." },
+  { id: "b5", name: "AeroFrame", slug: "aeroframe", logo: "vendor-5.jpg", origin: "Singapore", status: "Active", description: "Stabilized aerial camera drones and flight accessories." },
+  { id: "b6", name: "Chrono Craft", slug: "chrono-craft", logo: "vendor-6.jpg", origin: "Switzerland", status: "Active", description: "Minimalist sapphire-glass smartwatches and steel bands." },
+  { id: "b7", name: "Verve Botanics", slug: "verve-botanics", logo: "vendor-7.jpg", origin: "South Korea", status: "Active", description: "Dermatologist-tested fragrance-free daily skincare." },
+  { id: "b8", name: "Solis Home", slug: "solis-home", logo: "vendor-8.jpg", origin: "Denmark", status: "Active", description: "Hand-glazed ceramic lamps and warm ambient lighting." },
+];
+
+const PRODUCT_BRAND_MAP = {
+  1: "kino-optical",
+  2: "nordic-loom",
+  3: "solis-home",
+  4: "stridelab",
+  5: "aeroframe",
+  6: "chrono-craft",
+  7: "nordic-loom",
+  8: "verve-botanics",
+  9: "atelier-forma",
+  10: "nordic-loom",
+  11: "kino-optical",
+  12: "stridelab",
+};
+
+export function createSeedProducts() {
+  return PRODUCTS.map((item) => ({
+    ...item,
+    brand: PRODUCT_BRAND_MAP[item.id] || "kino-optical",
+    status: "Active",
+  }));
+}
+
+export function createSeedCategories() {
+  return CATEGORIES.map((cat) => ({ ...cat, status: "Active" }));
+}
+
