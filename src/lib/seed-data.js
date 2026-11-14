@@ -67,3 +67,38 @@ export function createSeedCategories() {
   return CATEGORIES.map((cat) => ({ ...cat, status: "Active" }));
 }
 
+export function createSeedCoupons() {
+  return Object.values(COUPONS).map((coupon) => ({
+    ...coupon,
+    active: true,
+    usageCount: coupon.code === "KINO20" ? 142 : coupon.code === "SAVE10" ? 98 : 64,
+  }));
+}
+
+export const SEED_SETTINGS = {
+  ...STORE_INFO,
+  announcement: "Free shipping over ৳24,000 · Use KINO20 for 20% off",
+  allowCOD: true,
+  maintenanceMode: false,
+};
+
+export const DEMO_CREDENTIALS = {
+  user: {
+    email: "nusrat@kino.com.bd",
+    password: "kino1234",
+    label: "Demo Customer",
+    name: "Nusrat Jahan",
+  },
+  admin: {
+    email: "admin@kino.com.bd",
+    password: "admin1234",
+    label: "Demo Admin",
+    name: "Wasif Hasan",
+  },
+};
+
+export const SEED_USERS = [
+  {
+    id: "u-nusrat",
+    name: "Nusrat Jahan",
+    email: "nusrat@kino.com.bd",
