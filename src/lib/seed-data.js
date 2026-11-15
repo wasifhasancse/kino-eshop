@@ -240,3 +240,37 @@ export const SEED_USERS = [
     phone: "+880 1611-778899",
     dob: "1991-02-15",
     tier: "Member",
+    joinedAt: "Aug 03, 2026",
+    bio: "Outdoor hiker and documentary hobbyist.",
+    preferences: { newsletter: false, smsTracking: true, priceDropAlerts: false },
+    addresses: [
+      {
+        id: "addr-r1",
+        label: "Home",
+        recipient: "Rafiq Islam",
+        phone: "+880 1611-778899",
+        street: "House 9, Road 14, Uttara Sector 7",
+        city: "Dhaka",
+        region: "Dhaka Division",
+        postalCode: "1230",
+        country: "Bangladesh",
+        isDefault: true,
+      },
+    ],
+  },
+];
+
+export const SEED_ORDERS = [
+  {
+    orderNumber: "KN-849201",
+    userId: "u-nusrat",
+    customerName: "Nusrat Jahan",
+    email: "nusrat@kino.com.bd",
+    addressLine: "House 18, Road 7, Dhanmondi, Dhaka, Dhaka Division, 1205",
+    country: "Bangladesh",
+    placedAt: "Nov 14, 2026",
+    status: "Delivered",
+    deliveryLabel: "Same-Day Dhaka",
+    deliveryEta: "Within 24 hours",
+    payment: "bKash Mobile Banking",
+    couponCode: "KINO20",
