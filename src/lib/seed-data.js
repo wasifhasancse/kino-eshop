@@ -378,3 +378,37 @@ export const SEED_ORDERS = [
       { productId: 12, image: "cat-3.jpg", name: "Ridge Trail All-Terrain Shoes", quantity: 1, size: "L", color: "Olive", unitPrice: 112 },
     ],
   },
+];
+
+export const ORDER_STATUSES = ["Pending", "Processing", "Shipped", "Delivered", "Cancelled"];
+
+export function createSeedReviews() {
+  const seeded = [];
+  let idx = 1;
+  for (const product of PRODUCTS) {
+    for (const rev of product.reviews || []) {
+      seeded.push({
+        id: `rev-${idx++}`,
+        productId: product.id,
+        productName: product.name,
+        userId: idx % 2 === 0 ? "u-tanvir" : "u-farhana",
+        author: rev.author,
+        date: rev.date,
+        rating: rev.rating,
+        text: rev.text,
+        status: "Approved",
+      });
+    }
+  }
+  // Ensure Demo Customer (Nusrat Jahan) already has rich provided reviews
+  seeded.unshift(
+    {
+      id: "rev-nusrat-1",
+      productId: 1,
+      productName: "Apex M4 Mirrorless Camera",
+      userId: "u-nusrat",
+      author: "Nusrat Jahan",
+      date: "Nov 16, 2026",
+      rating: 5,
+      text: "Same-day delivery inside Dhaka blew me away. Manual dials feel solid and low-light portraits look super clean.",
+      status: "Approved",
