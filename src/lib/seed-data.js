@@ -412,3 +412,38 @@ export function createSeedReviews() {
       rating: 5,
       text: "Same-day delivery inside Dhaka blew me away. Manual dials feel solid and low-light portraits look super clean.",
       status: "Approved",
+    },
+    {
+      id: "rev-nusrat-2",
+      productId: 8,
+      productName: "Daily Barrier Skincare Trio",
+      userId: "u-nusrat",
+      author: "Nusrat Jahan",
+      date: "Nov 15, 2026",
+      rating: 5,
+      text: "Gentle cleanser and rich moisturizer calmed my skin within a few days with zero heavy fragrance.",
+      status: "Approved",
+    },
+    {
+      id: "rev-nusrat-3",
+      productId: 10,
+      productName: "Draped Off-Shoulder Knit Top",
+      userId: "u-nusrat",
+      author: "Nusrat Jahan",
+      date: "Oct 30, 2026",
+      rating: 4,
+      text: "Gorgeous drape and very breathable fabric. Fold stays neatly in place all evening.",
+      status: "Approved",
+    }
+  );
+  return seeded;
+}
+
+export const REVENUE_CHART_DATA = [
+  { label: "Jun", value: 38 },
+  { label: "Jul", value: 52 },
+  { label: "Aug", value: 46 },
+  { label: "Sep", value: 68 },
+  { label: "Oct", value: 84 },
+  { label: "Nov", value: 96 },
+];
