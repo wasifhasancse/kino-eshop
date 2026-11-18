@@ -1,14 +1,17 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { CURRENCIES, DELIVERY_METHODS, formatMoney } from "../lib/catalog";
 import {
-  COUPONS,
-  CURRENCIES,
-  DELIVERY_METHODS,
-  STORE_INFO,
-  formatMoney,
-  getProductById,
-} from "../lib/catalog";
+  SEED_BRANDS,
+  SEED_ORDERS,
+  SEED_SETTINGS,
+  SEED_USERS,
+  createSeedCategories,
+  createSeedCoupons,
+  createSeedProducts,
+  createSeedReviews,
+} from "../lib/seed-data";
 
 const StoreContext = createContext(null);
 
@@ -16,7 +19,38 @@ function makeItemKey(id, size, color) {
   return `${id}::${size || ""}::${color || ""}`;
 }
 
+function makeId(prefix) {
+  const bytes = new Uint32Array(1);
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+    crypto.getRandomValues(bytes);
+    return `${prefix}-${(bytes[0] % 900000) + 100000}`;
+  }
+  return `${prefix}-${String(Date.now()).slice(-6)}`;
+}
+
+function safeRead(key) {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function StoreProvider({ children }) {
+  // Live admin-controlled storefront data
+  const [products, setProducts] = useState(() => createSeedProducts());
+  const [categories, setCategories] = useState(() => createSeedCategories());
+  const [brands, setBrands] = useState(() => SEED_BRANDS.map((b) => ({ ...b })));
+  const [coupons, setCoupons] = useState(() => createSeedCoupons());
+  const [reviews, setReviews] = useState(() => createSeedReviews());
+  const [storeSettings, setStoreSettings] = useState(() => ({ ...SEED_SETTINGS }));
+
+  // Users & auth state
+  const [users, setUsers] = useState(() => SEED_USERS.map((u) => ({ ...u, addresses: [...u.addresses], preferences: { ...u.preferences } })));
+  const [currentUserId, setCurrentUserId] = useState(null);
+
+  // Shopping state
   const [cart, setCart] = useState([]);
   const [favorites, setFavorites] = useState([]);
   const [compared, setCompared] = useState([]);
