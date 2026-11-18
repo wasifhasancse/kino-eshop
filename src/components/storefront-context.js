@@ -55,7 +55,7 @@ export function StoreProvider({ children }) {
   const [favorites, setFavorites] = useState([]);
   const [compared, setCompared] = useState([]);
   const [recentlyViewed, setRecentlyViewed] = useState([]);
-  const [orders, setOrders] = useState([]);
+  const [orders, setOrders] = useState(() => SEED_ORDERS.map((o) => ({ ...o, lineItems: [...o.lineItems] })));
   const [currency, setCurrency] = useState("BDT");
   const [couponCode, setCouponCode] = useState("");
   const [deliveryMethod, setDeliveryMethod] = useState("standard");
@@ -71,68 +71,40 @@ export function StoreProvider({ children }) {
     }, 3200);
   }, []);
 
+  // Hydrate persisted state cleanly on client
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      try {
-        const savedCart = window.localStorage.getItem("kino-cart");
-        const savedFavorites = window.localStorage.getItem("kino-favorites");
-        const savedCompared = window.localStorage.getItem("kino-compared");
-        const savedRecent = window.localStorage.getItem("kino-recent");
-        const savedOrders = window.localStorage.getItem("kino-orders");
-        const savedCurrency = window.localStorage.getItem("kino-currency");
-        const savedCoupon = window.localStorage.getItem("kino-coupon");
+      const savedProducts = safeRead("kino-products-v2");
+      const savedCategories = safeRead("kino-categories-v2");
+      const savedBrands = safeRead("kino-brands-v2");
+      const savedCoupons = safeRead("kino-coupons-v2");
+      const savedReviews = safeRead("kino-reviews-v2");
+      const savedSettings = safeRead("kino-settings-v2");
+      const savedUsers = safeRead("kino-users-v2");
+      const savedOrders = safeRead("kino-orders-v2");
+      const savedSession = window.localStorage.getItem("kino-session-user");
+      const savedCart = safeRead("kino-cart");
+      const savedFavorites = safeRead("kino-favorites");
+      const savedCompared = safeRead("kino-compared");
+      const savedRecent = safeRead("kino-recent");
+      const savedCurrency = window.localStorage.getItem("kino-currency");
+      const savedCoupon = window.localStorage.getItem("kino-coupon");
 
-        if (savedCart) {
-          const parsed = JSON.parse(savedCart);
-          if (Array.isArray(parsed)) {
-            setCart(
-              parsed
-                .filter((entry) => entry && getProductById(entry.id))
-                .map((entry) => {
-                  const product = getProductById(entry.id);
-                  const size = entry.size || product.sizes[0] || "";
-                  const color = entry.color || product.colors[0] || "";
-                  return {
-                    key: entry.key || makeItemKey(entry.id, size, color),
-                    id: Number(entry.id),
-                    size,
-                    color,
-                    quantity: Math.min(product.stock, Math.max(1, Number(entry.quantity) || 1)),
-                  };
-                })
-            );
-          }
+      const activeProducts = Array.isArray(savedProducts) && savedProducts.length > 0 ? savedProducts : createSeedProducts();
+      if (Array.isArray(savedProducts) && savedProducts.length > 0) setProducts(savedProducts);
+      if (Array.isArray(savedCategories) && savedCategories.length > 0) setCategories(savedCategories);
+      if (Array.isArray(savedBrands) && savedBrands.length > 0) setBrands(savedBrands);
+      if (Array.isArray(savedCoupons)) setCoupons(savedCoupons);
+      if (Array.isArray(savedReviews)) setReviews(savedReviews);
+      if (savedSettings && typeof savedSettings === "object") setStoreSettings((prev) => ({ ...prev, ...savedSettings }));
+      if (Array.isArray(savedUsers) && savedUsers.length > 0) setUsers(savedUsers);
+      if (Array.isArray(savedOrders)) setOrders(savedOrders);
+
+      if (savedSession) {
+        const userPool = Array.isArray(savedUsers) && savedUsers.length > 0 ? savedUsers : SEED_USERS;
+        if (userPool.some((u) => u.id === savedSession)) {
+          setCurrentUserId(savedSession);
         }
-        if (savedFavorites) {
-          const parsed = JSON.parse(savedFavorites);
-          if (Array.isArray(parsed)) {
-            setFavorites(parsed.map(Number).filter((id) => Boolean(getProductById(id))));
-          }
-        }
-        if (savedCompared) {
-          const parsed = JSON.parse(savedCompared);
-          if (Array.isArray(parsed)) {
-            setCompared(parsed.map(Number).filter((id) => Boolean(getProductById(id))));
-          }
-        }
-        if (savedRecent) {
-          const parsed = JSON.parse(savedRecent);
-          if (Array.isArray(parsed)) {
-            setRecentlyViewed(parsed.map(Number).filter((id) => Boolean(getProductById(id))));
-          }
-        }
-        if (savedOrders) {
-          const parsed = JSON.parse(savedOrders);
-          if (Array.isArray(parsed)) setOrders(parsed.slice(0, 10));
-        }
-        if (savedCurrency && CURRENCIES[savedCurrency]) {
-          setCurrency(savedCurrency);
-        }
-        if (savedCoupon && COUPONS[savedCoupon]) {
-          setCouponCode(savedCoupon);
-        }
-      } catch {
-        // Ignore corrupted localStorage values gracefully
       }
       setReady(true);
     });
