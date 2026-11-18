@@ -106,20 +106,67 @@ export function StoreProvider({ children }) {
           setCurrentUserId(savedSession);
         }
       }
+
+      const findProd = (id) => activeProducts.find((p) => p.id === Number(id));
+      if (Array.isArray(savedCart)) {
+        setCart(
+          savedCart
+            .filter((entry) => entry && findProd(entry.id))
+            .map((entry) => {
+              const product = findProd(entry.id);
+              const size = entry.size || product.sizes?.[0] || "";
+              const color = entry.color || product.colors?.[0] || "";
+              return {
+                key: entry.key || makeItemKey(entry.id, size, color),
+                id: Number(entry.id),
+                size,
+                color,
+                quantity: Math.min(product.stock || 99, Math.max(1, Number(entry.quantity) || 1)),
+              };
+            })
+        );
+      }
+      if (Array.isArray(savedFavorites)) {
+        setFavorites(savedFavorites.map(Number).filter((id) => Boolean(findProd(id))));
+      }
+      if (Array.isArray(savedCompared)) {
+        setCompared(savedCompared.map(Number).filter((id) => Boolean(findProd(id))));
+      }
+      if (Array.isArray(savedRecent)) {
+        setRecentlyViewed(savedRecent.map(Number).filter((id) => Boolean(findProd(id))));
+      }
+      if (savedCurrency && CURRENCIES[savedCurrency]) setCurrency(savedCurrency);
+      if (savedCoupon) setCouponCode(savedCoupon);
+
       setReady(true);
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
+  // Persist changes
+  useEffect(() => { if (ready) window.localStorage.setItem("kino-products-v2", JSON.stringify(products)); }, [products, ready]);
+  useEffect(() => { if (ready) window.localStorage.setItem("kino-categories-v2", JSON.stringify(categories)); }, [categories, ready]);
+  useEffect(() => { if (ready) window.localStorage.setItem("kino-brands-v2", JSON.stringify(brands)); }, [brands, ready]);
+  useEffect(() => { if (ready) window.localStorage.setItem("kino-coupons-v2", JSON.stringify(coupons)); }, [coupons, ready]);
+  useEffect(() => { if (ready) window.localStorage.setItem("kino-reviews-v2", JSON.stringify(reviews)); }, [reviews, ready]);
+  useEffect(() => { if (ready) window.localStorage.setItem("kino-settings-v2", JSON.stringify(storeSettings)); }, [storeSettings, ready]);
+  useEffect(() => { if (ready) window.localStorage.setItem("kino-users-v2", JSON.stringify(users)); }, [users, ready]);
+  useEffect(() => { if (ready) window.localStorage.setItem("kino-orders-v2", JSON.stringify(orders)); }, [orders, ready]);
   useEffect(() => {
     if (!ready) return;
-    window.localStorage.setItem("kino-cart", JSON.stringify(cart));
-  }, [cart, ready]);
-
+    if (currentUserId) window.localStorage.setItem("kino-session-user", currentUserId);
+    else window.localStorage.removeItem("kino-session-user");
+  }, [currentUserId, ready]);
+  useEffect(() => { if (ready) window.localStorage.setItem("kino-cart", JSON.stringify(cart)); }, [cart, ready]);
+  useEffect(() => { if (ready) window.localStorage.setItem("kino-favorites", JSON.stringify(favorites)); }, [favorites, ready]);
+  useEffect(() => { if (ready) window.localStorage.setItem("kino-compared", JSON.stringify(compared)); }, [compared, ready]);
+  useEffect(() => { if (ready) window.localStorage.setItem("kino-recent", JSON.stringify(recentlyViewed)); }, [recentlyViewed, ready]);
+  useEffect(() => { if (ready) window.localStorage.setItem("kino-currency", currency); }, [currency, ready]);
   useEffect(() => {
     if (!ready) return;
-    window.localStorage.setItem("kino-favorites", JSON.stringify(favorites));
-  }, [favorites, ready]);
+    if (couponCode) window.localStorage.setItem("kino-coupon", couponCode);
+    else window.localStorage.removeItem("kino-coupon");
+  }, [couponCode, ready]);
 
   useEffect(() => {
     if (!ready) return;
