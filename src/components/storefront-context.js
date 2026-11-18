@@ -168,25 +168,34 @@ export function StoreProvider({ children }) {
     else window.localStorage.removeItem("kino-coupon");
   }, [couponCode, ready]);
 
-  useEffect(() => {
-    if (!ready) return;
-    window.localStorage.setItem("kino-compared", JSON.stringify(compared));
-  }, [compared, ready]);
+  // Derived lookups
+  const currentUser = useMemo(
+    () => users.find((u) => u.id === currentUserId) || null,
+    [users, currentUserId]
+  );
+  const isAdmin = currentUser?.role === "admin";
 
-  useEffect(() => {
-    if (!ready) return;
-    window.localStorage.setItem("kino-recent", JSON.stringify(recentlyViewed));
-  }, [recentlyViewed, ready]);
+  const activeProducts = useMemo(
+    () => products.filter((p) => p.status !== "Draft"),
+    [products]
+  );
 
-  useEffect(() => {
-    if (!ready) return;
-    window.localStorage.setItem("kino-orders", JSON.stringify(orders));
-  }, [orders, ready]);
+  const findProduct = useCallback(
+    (id) => products.find((item) => item.id === Number(id)) || null,
+    [products]
+  );
 
-  useEffect(() => {
-    if (!ready) return;
-    window.localStorage.setItem("kino-currency", currency);
-  }, [currency, ready]);
+  const getRelated = useCallback(
+    (productId, count = 4) => {
+      const current = products.find((item) => item.id === Number(productId));
+      const others = products.filter((item) => item.id !== Number(productId) && item.status !== "Draft");
+      if (!current) return others.slice(0, count);
+      const sameCategory = others.filter((item) => item.category === current.category);
+      const rest = others.filter((item) => item.category !== current.category);
+      return [...sameCategory, ...rest].slice(0, count);
+    },
+    [products]
+  );
 
   useEffect(() => {
     if (!ready) return;
