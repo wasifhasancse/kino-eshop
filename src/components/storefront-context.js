@@ -197,21 +197,219 @@ export function StoreProvider({ children }) {
     [products]
   );
 
-  useEffect(() => {
-    if (!ready) return;
-    if (couponCode) {
-      window.localStorage.setItem("kino-coupon", couponCode);
-    } else {
-      window.localStorage.removeItem("kino-coupon");
-    }
-  }, [couponCode, ready]);
+  const getApprovedReviews = useCallback(
+    (productId) => reviews.filter((r) => Number(r.productId) === Number(productId) && r.status === "Approved"),
+    [reviews]
+  );
 
+  // ---------- Auth & Profile Actions ----------
+  const login = useCallback(
+    (email, password) => {
+      const normalized = String(email || "").trim().toLowerCase();
+      const match = users.find((u) => u.email.toLowerCase() === normalized);
+      if (!match) return { ok: false, message: "No account found with that email address." };
+      if (match.password !== password) return { ok: false, message: "Incorrect password. Please try again." };
+      if (match.status === "Suspended") return { ok: false, message: "This account is currently suspended." };
+      setCurrentUserId(match.id);
+      pushToast(`Welcome back, ${match.name.split(" ")[0]}!`, "success");
+      return { ok: true, user: match };
+    },
+    [users, pushToast]
+  );
+
+  const register = useCallback(
+    ({ name, email, password, phone = "" }) => {
+      const normalized = String(email || "").trim().toLowerCase();
+      if (!name?.trim() || !normalized || !password) {
+        return { ok: false, message: "Please complete all required fields." };
+      }
+      if (users.some((u) => u.email.toLowerCase() === normalized)) {
+        return { ok: false, message: "An account with this email already exists." };
+      }
+      const newUser = {
+        id: makeId("u"),
+        name: name.trim(),
+        email: normalized,
+        password,
+        role: "user",
+        status: "Active",
+        phone: phone.trim(),
+        dob: "",
+        tier: "Member",
+        joinedAt: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+        bio: "",
+        preferences: { newsletter: true, smsTracking: true, priceDropAlerts: false },
+        addresses: [],
+      };
+      setUsers((curr) => [...curr, newUser]);
+      setCurrentUserId(newUser.id);
+      pushToast(`Account created! Welcome, ${newUser.name.split(" ")[0]}.`, "success");
+      return { ok: true, user: newUser };
+    },
+    [users, pushToast]
+  );
+
+  const logout = useCallback(() => {
+    setCurrentUserId(null);
+    pushToast("Signed out successfully");
+  }, [pushToast]);
+
+  const updateProfile = useCallback(
+    (patch) => {
+      if (!currentUserId) return;
+      setUsers((curr) =>
+        curr.map((u) =>
+          u.id === currentUserId
+            ? {
+                ...u,
+                ...patch,
+                preferences: patch.preferences
+                  ? { ...u.preferences, ...patch.preferences }
+                  : u.preferences,
+              }
+            : u
+        )
+      );
+      pushToast("Profile updated", "success");
+    },
+    [currentUserId, pushToast]
+  );
+
+  const changePassword = useCallback(
+    (currentPwd, nextPwd) => {
+      if (!currentUser) return { ok: false, message: "Please sign in first." };
+      if (currentUser.password !== currentPwd) return { ok: false, message: "Current password is incorrect." };
+      if (String(nextPwd || "").length < 6) return { ok: false, message: "New password must be at least 6 characters." };
+      setUsers((curr) => curr.map((u) => (u.id === currentUser.id ? { ...u, password: nextPwd } : u)));
+      pushToast("Password updated successfully", "success");
+      return { ok: true, message: "Password changed successfully." };
+    },
+    [currentUser, pushToast]
+  );
+
+  const addAddress = useCallback(
+    (address) => {
+      if (!currentUserId) return;
+      const newAddr = { ...address, id: makeId("addr") };
+      setUsers((curr) =>
+        curr.map((u) => {
+          if (u.id !== currentUserId) return u;
+          const makeDefault = newAddr.isDefault || u.addresses.length === 0;
+          const existing = makeDefault ? u.addresses.map((a) => ({ ...a, isDefault: false })) : u.addresses;
+          return { ...u, addresses: [...existing, { ...newAddr, isDefault: makeDefault }] };
+        })
+      );
+      pushToast("Delivery address saved", "success");
+    },
+    [currentUserId, pushToast]
+  );
+
+  const updateAddress = useCallback(
+    (addressId, patch) => {
+      if (!currentUserId) return;
+      setUsers((curr) =>
+        curr.map((u) => {
+          if (u.id !== currentUserId) return u;
+          return {
+            ...u,
+            addresses: u.addresses.map((a) => {
+              if (a.id === addressId) return { ...a, ...patch };
+              return patch.isDefault ? { ...a, isDefault: false } : a;
+            }),
+          };
+        })
+      );
+      pushToast("Address updated", "success");
+    },
+    [currentUserId, pushToast]
+  );
+
+  const deleteAddress = useCallback(
+    (addressId) => {
+      if (!currentUserId) return;
+      setUsers((curr) =>
+        curr.map((u) => {
+          if (u.id !== currentUserId) return u;
+          const remaining = u.addresses.filter((a) => a.id !== addressId);
+          if (remaining.length > 0 && !remaining.some((a) => a.isDefault)) {
+            remaining[0] = { ...remaining[0], isDefault: true };
+          }
+          return { ...u, addresses: remaining };
+        })
+      );
+      pushToast("Address removed");
+    },
+    [currentUserId, pushToast]
+  );
+
+  const setDefaultAddress = useCallback(
+    (addressId) => {
+      if (!currentUserId) return;
+      setUsers((curr) =>
+        curr.map((u) =>
+          u.id === currentUserId
+            ? { ...u, addresses: u.addresses.map((a) => ({ ...a, isDefault: a.id === addressId })) }
+            : u
+        )
+      );
+      pushToast("Default delivery address updated", "success");
+    },
+    [currentUserId, pushToast]
+  );
+
+  // ---------- Reviews Actions ----------
+  const addReview = useCallback(
+    ({ productId, author, rating, text }) => {
+      const prod = findProduct(productId);
+      const entry = {
+        id: makeId("rev"),
+        productId: Number(productId),
+        productName: prod?.name || "Product",
+        userId: currentUser?.id || "guest",
+        author: author?.trim() || currentUser?.name || "Customer",
+        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+        rating: Math.min(5, Math.max(1, Number(rating) || 5)),
+        text: String(text || "").trim(),
+        status: "Approved",
+      };
+      setReviews((curr) => [entry, ...curr]);
+      pushToast("Thanks for your review!", "success");
+      return entry;
+    },
+    [findProduct, currentUser, pushToast]
+  );
+
+  const updateReview = useCallback(
+    (reviewId, patch) => {
+      setReviews((curr) => curr.map((r) => (r.id === reviewId ? { ...r, ...patch } : r)));
+      pushToast("Review updated", "success");
+    },
+    [pushToast]
+  );
+
+  const deleteReview = useCallback(
+    (reviewId) => {
+      setReviews((curr) => curr.filter((r) => r.id !== reviewId));
+      pushToast("Review deleted");
+    },
+    [pushToast]
+  );
+
+  const setReviewStatus = useCallback(
+    (reviewId, status) => {
+      setReviews((curr) => curr.map((r) => (r.id === reviewId ? { ...r, status } : r)));
+      pushToast(`Review marked ${status}`, "success");
+    },
+    [pushToast]
+  );
+
+  // ---------- Shopping Actions ----------
   const addToCart = useCallback(
     (id, quantity = 1, options = {}) => {
-      const product = getProductById(id);
+      const product = findProduct(id);
       if (!product) return;
-      const size = options.size || product.sizes[0] || "";
-      const color = options.color || product.colors[0] || "";
+      const size = options.size || product.sizes?.[0] || "";
+      const color = options.color || product.colors?.[0] || "";
       const key = makeItemKey(product.id, size, color);
       const qty = Math.max(1, Number(quantity) || 1);
       let capped = false;
