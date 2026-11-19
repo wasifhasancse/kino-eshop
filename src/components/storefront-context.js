@@ -431,24 +431,21 @@ export function StoreProvider({ children }) {
         else pushToast(`Added ${product.name} to cart`, "success");
       }
     },
-    [pushToast]
+    [findProduct, pushToast]
   );
 
   const addBundleToCart = useCallback(
     (productIds, label = "bundle") => {
       let added = 0;
       productIds.forEach((id) => {
-        const product = getProductById(id);
-        if (product) {
-          addToCart(product.id, 1, { silent: true });
+        if (findProduct(id)) {
+          addToCart(id, 1, { silent: true });
           added += 1;
         }
       });
-      if (added > 0) {
-        pushToast(`Added ${label} (${added} items) to cart`, "success");
-      }
+      if (added > 0) pushToast(`Added ${label} (${added} items) to cart`, "success");
     },
-    [addToCart, pushToast]
+    [findProduct, addToCart, pushToast]
   );
 
   const setQuantity = useCallback(
