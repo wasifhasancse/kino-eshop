@@ -478,19 +478,17 @@ export function StoreProvider({ children }) {
       if (!target) return;
       const product = findProduct(target.id);
       setCart((current) => current.filter((item) => item.key !== key));
-      setFavorites((current) =>
-        current.includes(target.id) ? current : [...current, target.id]
-      );
+      setFavorites((current) => (current.includes(target.id) ? current : [...current, target.id]));
       pushToast(`Saved ${product?.name || "item"} to wishlist`, "success");
     },
-    [cart, pushToast]
+    [cart, findProduct, pushToast]
   );
 
   const clearCart = useCallback(
     (silent = false) => {
       setCart([]);
       setCouponCode("");
-      if (!silent) pushToast("Shopping cart cleared");
+      if (!silent) pushToast("Shopping bag cleared");
     },
     [pushToast]
   );
@@ -498,7 +496,7 @@ export function StoreProvider({ children }) {
   const toggleFavorite = useCallback(
     (id) => {
       const numericId = Number(id);
-      const product = getProductById(numericId);
+      const product = findProduct(numericId);
       setFavorites((current) => {
         const exists = current.includes(numericId);
         pushToast(
