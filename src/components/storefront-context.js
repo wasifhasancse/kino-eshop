@@ -500,21 +500,19 @@ export function StoreProvider({ children }) {
       setFavorites((current) => {
         const exists = current.includes(numericId);
         pushToast(
-          exists
-            ? `Removed ${product?.name || "item"} from wishlist`
-            : `Saved ${product?.name || "item"} to wishlist`,
+          exists ? `Removed ${product?.name || "item"} from wishlist` : `Saved ${product?.name || "item"} to wishlist`,
           exists ? "default" : "success"
         );
         return exists ? current.filter((entry) => entry !== numericId) : [...current, numericId];
       });
     },
-    [pushToast]
+    [findProduct, pushToast]
   );
 
   const moveFavoriteToCart = useCallback(
     (id) => {
       const numericId = Number(id);
-      const product = getProductById(numericId);
+      const product = findProduct(numericId);
       if (!product) return;
       addToCart(numericId, 1, { silent: true });
       setFavorites((current) => current.filter((entry) => entry !== numericId));
