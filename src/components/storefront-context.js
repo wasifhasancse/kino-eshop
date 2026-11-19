@@ -417,26 +417,18 @@ export function StoreProvider({ children }) {
       setCart((current) => {
         const existing = current.find((item) => item.key === key);
         if (existing) {
-          const nextQty = Math.min(product.stock, existing.quantity + qty);
-          if (nextQty === existing.quantity && existing.quantity >= product.stock) {
+          const nextQty = Math.min(product.stock || 99, existing.quantity + qty);
+          if (nextQty === existing.quantity && existing.quantity >= (product.stock || 99)) {
             capped = true;
           }
-          return current.map((item) =>
-            item.key === key ? { ...item, quantity: nextQty } : item
-          );
+          return current.map((item) => (item.key === key ? { ...item, quantity: nextQty } : item));
         }
-        return [
-          ...current,
-          { key, id: product.id, size, color, quantity: Math.min(product.stock, qty) },
-        ];
+        return [...current, { key, id: product.id, size, color, quantity: Math.min(product.stock || 99, qty) }];
       });
 
       if (!options.silent) {
-        if (capped) {
-          pushToast(`Only ${product.stock} in stock for ${product.name}`, "error");
-        } else {
-          pushToast(`Added ${product.name} to cart`, "success");
-        }
+        if (capped) pushToast(`Only ${product.stock} in stock for ${product.name}`, "error");
+        else pushToast(`Added ${product.name} to cart`, "success");
       }
     },
     [pushToast]
