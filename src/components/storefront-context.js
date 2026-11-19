@@ -453,17 +453,15 @@ export function StoreProvider({ children }) {
       setCart((current) =>
         current.map((item) => {
           if (item.key !== key) return item;
-          const product = getProductById(item.id);
+          const product = findProduct(item.id);
           const maxStock = product ? product.stock : 99;
           const clamped = Math.min(maxStock, Math.max(1, Number(quantity) || 1));
-          if (quantity > maxStock) {
-            pushToast(`Maximum stock reached (${maxStock} available)`, "error");
-          }
+          if (quantity > maxStock) pushToast(`Maximum stock reached (${maxStock} available)`, "error");
           return { ...item, quantity: clamped };
         })
       );
     },
-    [pushToast]
+    [findProduct, pushToast]
   );
 
   const removeFromCart = useCallback(
@@ -478,7 +476,7 @@ export function StoreProvider({ children }) {
     (key) => {
       const target = cart.find((item) => item.key === key);
       if (!target) return;
-      const product = getProductById(target.id);
+      const product = findProduct(target.id);
       setCart((current) => current.filter((item) => item.key !== key));
       setFavorites((current) =>
         current.includes(target.id) ? current : [...current, target.id]
