@@ -570,20 +570,49 @@ export function StoreProvider({ children }) {
     [findProduct]
   );
 
-  const recordOrder = useCallback((order) => {
-    setOrders((current) => [order, ...current].slice(0, 10));
-  }, []);
+  const recordOrder = useCallback(
+    (order) => {
+      const enriched = {
+        ...order,
+        userId: currentUser?.id || order.userId || "guest",
+        status: order.status || "Pending",
+      };
+      setOrders((current) => [enriched, ...current].slice(0, 50));
+      if (enriched.couponCode) {
+        setCoupons((curr) =>
+          curr.map((c) =>
+            c.code === enriched.couponCode ? { ...c, usageCount: (c.usageCount || 0) + 1 } : c
+          )
+        );
+      }
+    },
+    [currentUser]
+  );
 
+  const reorderItems = useCallback(
+    (order) => {
+      let added = 0;
+      (order?.lineItems || []).forEach((line) => {
+        const prod = line.productId
+          ? findProduct(line.productId)
+          : products.find((p) => p.name === line.name);
+        if (prod) {
+          addToCart(prod.id, line.quantity || 1, { size: line.size, color: line.color, silent: true });
+          added += 1;
+        }
+      });
+      if (added > 0) pushToast(`Added ${added} item(s) from ${order.orderNumber} to bag`, "success");
+    },
+    [findProduct, products, addToCart, pushToast]
+  );
+
+  // ---------- Coupons ----------
   const applyCoupon = useCallback(
     (rawCode) => {
       const normalized = String(rawCode || "").trim().toUpperCase();
-      if (!normalized) {
-        return { ok: false, message: "Enter a promo code to apply." };
-      }
-      const match = COUPONS[normalized];
-      if (!match) {
-        return { ok: false, message: `"${normalized}" is not a valid promo code.` };
-      }
+      if (!normalized) return { ok: false, message: "Enter a promo code to apply." };
+      const match = coupons.find((c) => c.code.toUpperCase() === normalized && c.active);
+      if (!match) return { ok: false, message: `"${normalized}" is not an active promo code.` };
       setCouponCode(match.code);
       pushToast(`Applied ${match.code}: ${match.label}`, "success");
       return { ok: true, message: `${match.code} applied — ${match.label}.` };
