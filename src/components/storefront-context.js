@@ -535,7 +535,7 @@ export function StoreProvider({ children }) {
   const toggleCompare = useCallback(
     (id) => {
       const numericId = Number(id);
-      const product = getProductById(numericId);
+      const product = findProduct(numericId);
       setCompared((current) => {
         const exists = current.includes(numericId);
         if (exists) {
@@ -550,7 +550,7 @@ export function StoreProvider({ children }) {
         return [...current, numericId];
       });
     },
-    [pushToast]
+    [findProduct, pushToast]
   );
 
   const clearCompare = useCallback(() => {
@@ -558,14 +558,17 @@ export function StoreProvider({ children }) {
     pushToast("Cleared comparison list");
   }, [pushToast]);
 
-  const trackViewed = useCallback((id) => {
-    const numericId = Number(id);
-    if (!getProductById(numericId)) return;
-    setRecentlyViewed((current) => {
-      if (current[0] === numericId) return current;
-      return [numericId, ...current.filter((entry) => entry !== numericId)].slice(0, 6);
-    });
-  }, []);
+  const trackViewed = useCallback(
+    (id) => {
+      const numericId = Number(id);
+      if (!findProduct(numericId)) return;
+      setRecentlyViewed((current) => {
+        if (current[0] === numericId) return current;
+        return [numericId, ...current.filter((entry) => entry !== numericId)].slice(0, 6);
+      });
+    },
+    [findProduct]
+  );
 
   const recordOrder = useCallback((order) => {
     setOrders((current) => [order, ...current].slice(0, 10));
