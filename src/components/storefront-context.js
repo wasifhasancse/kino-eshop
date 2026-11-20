@@ -617,7 +617,7 @@ export function StoreProvider({ children }) {
       pushToast(`Applied ${match.code}: ${match.label}`, "success");
       return { ok: true, message: `${match.code} applied — ${match.label}.` };
     },
-    [pushToast]
+    [coupons, pushToast]
   );
 
   const removeCoupon = useCallback(() => {
@@ -625,11 +625,249 @@ export function StoreProvider({ children }) {
     pushToast("Promo code removed");
   }, [pushToast]);
 
+  // ---------- Admin CRUD ----------
+  const addProduct = useCallback(
+    (payload) => {
+      const nextId = products.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+      const catObj = categories.find((c) => c.slug === payload.category);
+      const newProd = {
+        id: nextId,
+        slug: String(payload.name || `product-${nextId}`).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
+        sku: payload.sku || `KN-NEW-${String(nextId).padStart(2, "0")}`,
+        image: payload.image || "product-1.jpg",
+        gallery: [payload.image || "product-1.jpg", "product-2.jpg", "product-6.jpg"],
+        name: payload.name,
+        category: payload.category || categories[0]?.slug || "electronics",
+        categoryLabel: catObj?.name || payload.categoryLabel || "General",
+        brand: payload.brand || brands[0]?.slug || "kino-optical",
+        badge: payload.badge || "",
+        status: payload.status || "Active",
+        price: Math.max(1, Number(payload.price) || 0),
+        compareAt: Math.max(0, Number(payload.compareAt) || 0),
+        color: String(payload.color || "black").toLowerCase(),
+        colors: payload.colors?.length ? payload.colors : ["Black", "White"],
+        sizes: payload.sizes?.length ? payload.sizes : ["Standard"],
+        rating: 4.8,
+        reviewCount: 1,
+        stock: Math.max(0, Number(payload.stock) || 10),
+        shortDescription: payload.shortDescription || "Curated addition to the KINO catalog.",
+        description: [payload.shortDescription || "Thoughtfully crafted and inspected by KINO Studio."],
+        specs: [
+          ["SKU", payload.sku || `KN-NEW-${String(nextId).padStart(2, "0")}`],
+          ["Category", catObj?.name || "General"],
+          ["Availability", "Ships nationwide across Bangladesh"],
+        ],
+        reviews: [],
+      };
+      setProducts((curr) => [newProd, ...curr]);
+      pushToast(`Added product "${newProd.name}"`, "success");
+      return newProd;
+    },
+    [products, categories, brands, pushToast]
+  );
+
+  const updateProduct = useCallback(
+    (id, patch) => {
+      setProducts((curr) =>
+        curr.map((p) => {
+          if (p.id !== Number(id)) return p;
+          const catObj = patch.category ? categories.find((c) => c.slug === patch.category) : null;
+          return {
+            ...p,
+            ...patch,
+            categoryLabel: catObj?.name || p.categoryLabel,
+            price: patch.price !== undefined ? Math.max(1, Number(patch.price) || 0) : p.price,
+            compareAt: patch.compareAt !== undefined ? Math.max(0, Number(patch.compareAt) || 0) : p.compareAt,
+            stock: patch.stock !== undefined ? Math.max(0, Number(patch.stock) || 0) : p.stock,
+          };
+        })
+      );
+      pushToast("Product updated", "success");
+    },
+    [categories, pushToast]
+  );
+
+  const deleteProduct = useCallback(
+    (id) => {
+      const numId = Number(id);
+      setProducts((curr) => curr.filter((p) => p.id !== numId));
+      setCart((curr) => curr.filter((item) => item.id !== numId));
+      setFavorites((curr) => curr.filter((entry) => entry !== numId));
+      setCompared((curr) => curr.filter((entry) => entry !== numId));
+      pushToast("Product deleted");
+    },
+    [pushToast]
+  );
+
+  const addCategory = useCallback(
+    (payload) => {
+      const slug = String(payload.slug || payload.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      if (categories.some((c) => c.slug === slug)) {
+        return { ok: false, message: "A category with this slug already exists." };
+      }
+      const next = {
+        name: payload.name.trim(),
+        slug,
+        image: payload.image || "cat-1.jpg",
+        count: Number(payload.count) || 0,
+        description: payload.description?.trim() || "Curated essentials",
+        status: payload.status || "Active",
+      };
+      setCategories((curr) => [...curr, next]);
+      pushToast(`Added category "${next.name}"`, "success");
+      return { ok: true };
+    },
+    [categories, pushToast]
+  );
+
+  const updateCategory = useCallback(
+    (slug, patch) => {
+      setCategories((curr) => curr.map((c) => (c.slug === slug ? { ...c, ...patch } : c)));
+      pushToast("Category updated", "success");
+    },
+    [pushToast]
+  );
+
+  const deleteCategory = useCallback(
+    (slug) => {
+      setCategories((curr) => curr.filter((c) => c.slug !== slug));
+      pushToast("Category removed");
+    },
+    [pushToast]
+  );
+
+  const addBrand = useCallback(
+    (payload) => {
+      const slug = String(payload.slug || payload.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      const next = {
+        id: makeId("b"),
+        name: payload.name.trim(),
+        slug,
+        logo: payload.logo || "vendor-1.jpg",
+        origin: payload.origin?.trim() || "Bangladesh",
+        status: payload.status || "Active",
+        description: payload.description?.trim() || "Partner brand at KINO.",
+      };
+      setBrands((curr) => [...curr, next]);
+      pushToast(`Added brand "${next.name}"`, "success");
+    },
+    [pushToast]
+  );
+
+  const updateBrand = useCallback(
+    (id, patch) => {
+      setBrands((curr) => curr.map((b) => (b.id === id ? { ...b, ...patch } : b)));
+      pushToast("Brand updated", "success");
+    },
+    [pushToast]
+  );
+
+  const deleteBrand = useCallback(
+    (id) => {
+      setBrands((curr) => curr.filter((b) => b.id !== id));
+      pushToast("Brand removed");
+    },
+    [pushToast]
+  );
+
+  const addCoupon = useCallback(
+    (payload) => {
+      const code = String(payload.code || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (!code) return { ok: false, message: "Enter a valid alphanumeric code." };
+      if (coupons.some((c) => c.code === code)) return { ok: false, message: "Promo code already exists." };
+      const next = {
+        code,
+        type: payload.type === "shipping" ? "shipping" : "percent",
+        value: payload.type === "shipping" ? 0 : Math.min(80, Math.max(1, Number(payload.value) || 10)),
+        label: payload.label?.trim() || (payload.type === "shipping" ? "Free standard shipping" : `${Number(payload.value) || 10}% off your order`),
+        active: true,
+        usageCount: 0,
+      };
+      setCoupons((curr) => [next, ...curr]);
+      pushToast(`Created coupon ${next.code}`, "success");
+      return { ok: true };
+    },
+    [coupons, pushToast]
+  );
+
+  const toggleCoupon = useCallback(
+    (code) => {
+      setCoupons((curr) => curr.map((c) => (c.code === code ? { ...c, active: !c.active } : c)));
+      pushToast(`Updated coupon ${code}`, "success");
+    },
+    [pushToast]
+  );
+
+  const deleteCoupon = useCallback(
+    (code) => {
+      setCoupons((curr) => curr.filter((c) => c.code !== code));
+      if (couponCode === code) setCouponCode("");
+      pushToast(`Deleted coupon ${code}`);
+    },
+    [couponCode, pushToast]
+  );
+
+  const updateOrderStatus = useCallback(
+    (orderNumber, status) => {
+      setOrders((curr) => curr.map((o) => (o.orderNumber === orderNumber ? { ...o, status } : o)));
+      pushToast(`Order ${orderNumber} → ${status}`, "success");
+    },
+    [pushToast]
+  );
+
+  const updateUserRole = useCallback(
+    (userId, role) => {
+      setUsers((curr) =>
+        curr.map((u) => (u.id === userId ? { ...u, role, tier: role === "admin" ? "Administrator" : u.tier === "Administrator" ? "Member" : u.tier } : u))
+      );
+      pushToast("User role updated", "success");
+    },
+    [pushToast]
+  );
+
+  const toggleUserStatus = useCallback(
+    (userId) => {
+      if (userId === currentUserId) {
+        pushToast("You cannot suspend your own active account", "error");
+        return;
+      }
+      setUsers((curr) =>
+        curr.map((u) => (u.id === userId ? { ...u, status: u.status === "Active" ? "Suspended" : "Active" } : u))
+      );
+      pushToast("User status updated", "success");
+    },
+    [currentUserId, pushToast]
+  );
+
+  const updateStoreSettings = useCallback(
+    (patch) => {
+      setStoreSettings((curr) => ({ ...curr, ...patch }));
+      pushToast("Store settings saved", "success");
+    },
+    [pushToast]
+  );
+
+  const resetDemoData = useCallback(() => {
+    setProducts(createSeedProducts());
+    setCategories(createSeedCategories());
+    setBrands(SEED_BRANDS.map((b) => ({ ...b })));
+    setCoupons(createSeedCoupons());
+    setReviews(createSeedReviews());
+    setStoreSettings({ ...SEED_SETTINGS });
+    setUsers(SEED_USERS.map((u) => ({ ...u, addresses: [...u.addresses], preferences: { ...u.preferences } })));
+    setOrders(SEED_ORDERS.map((o) => ({ ...o, lineItems: [...o.lineItems] })));
+    setCart([]);
+    setFavorites([]);
+    setCompared([]);
+    setCouponCode("");
+    pushToast("All demo data restored to defaults", "success");
+  }, [pushToast]);
+
   const money = useCallback((usd) => formatMoney(usd, currency), [currency]);
 
   const totals = useMemo(() => {
     const subtotal = cart.reduce((sum, item) => {
-      const product = getProductById(item.id);
+      const product = products.find((p) => p.id === item.id);
       return sum + (product ? product.price * item.quantity : 0);
     }, 0);
     const coupon = couponCode ? COUPONS[couponCode] || null : null;
