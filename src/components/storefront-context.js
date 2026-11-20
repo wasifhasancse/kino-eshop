@@ -870,22 +870,17 @@ export function StoreProvider({ children }) {
       const product = products.find((p) => p.id === item.id);
       return sum + (product ? product.price * item.quantity : 0);
     }, 0);
-    const coupon = couponCode ? COUPONS[couponCode] || null : null;
-    const discount =
-      coupon && coupon.type === "percent" ? (subtotal * coupon.value) / 100 : 0;
+    const coupon = couponCode ? coupons.find((c) => c.code === couponCode && c.active) || null : null;
+    const discount = coupon && coupon.type === "percent" ? (subtotal * coupon.value) / 100 : 0;
 
-    const method =
-      DELIVERY_METHODS.find((entry) => entry.id === deliveryMethod) || DELIVERY_METHODS[0];
-    const freeStandardEligible =
-      subtotal >= STORE_INFO.freeShippingThreshold ||
-      (coupon && coupon.type === "shipping");
+    const method = DELIVERY_METHODS.find((entry) => entry.id === deliveryMethod) || DELIVERY_METHODS[0];
+    const freeThreshold = Number(storeSettings.freeShippingThreshold) || 200;
+    const freeStandardEligible = subtotal >= freeThreshold || (coupon && coupon.type === "shipping");
     const shipping =
-      subtotal === 0
-        ? 0
-        : method.freeEligible && freeStandardEligible
-        ? 0
-        : method.cost;
+      subtotal === 0 ? 0 : method.freeEligible && freeStandardEligible ? 0 : method.id === "standard" ? Number(storeSettings.flatShipping) || method.cost : method.cost;
 
+    const taxRate = Number(storeSettings.taxRate);
+    const safeTaxRate = Number.isFinite(taxRate) ? taxRate : 0.0825;
     const taxable = Math.max(0, subtotal - discount);
     const tax = subtotal === 0 ? 0 : taxable * STORE_INFO.taxRate;
     const total = Math.max(0, taxable + shipping + tax);
