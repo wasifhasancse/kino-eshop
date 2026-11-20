@@ -518,14 +518,13 @@ export function StoreProvider({ children }) {
       setFavorites((current) => current.filter((entry) => entry !== numericId));
       pushToast(`Moved ${product.name} to cart`, "success");
     },
-    [addToCart, pushToast]
+    [findProduct, addToCart, pushToast]
   );
 
   const addAllFavoritesToCart = useCallback(() => {
     if (favorites.length === 0) return;
-    const count = favorites.length;
     favorites.forEach((id) => addToCart(id, 1, { silent: true }));
-    pushToast(`Added ${count} wishlist ${count === 1 ? "item" : "items"} to cart`, "success");
+    pushToast(`Added ${favorites.length} wishlist item(s) to cart`, "success");
   }, [favorites, addToCart, pushToast]);
 
   const clearFavorites = useCallback(() => {
