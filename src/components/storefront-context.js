@@ -1028,9 +1028,27 @@ export function StoreProvider({ children }) {
       clearCompare,
       trackViewed,
       recordOrder,
+      reorderItems,
       applyCoupon,
       removeCoupon,
       pushToast,
+      addProduct,
+      updateProduct,
+      deleteProduct,
+      addCategory,
+      updateCategory,
+      deleteCategory,
+      addBrand,
+      updateBrand,
+      deleteBrand,
+      addCoupon,
+      toggleCoupon,
+      deleteCoupon,
+      updateOrderStatus,
+      updateUserRole,
+      toggleUserStatus,
+      updateStoreSettings,
+      resetDemoData,
     ]
   );
 
@@ -1039,8 +1057,6 @@ export function StoreProvider({ children }) {
 
 export function useStore() {
   const value = useContext(StoreContext);
-  if (!value) {
-    throw new Error("Storefront components must be used inside StoreProvider.");
-  }
+  if (!value) throw new Error("Storefront components must be used inside StoreProvider.");
   return value;
 }
