@@ -882,26 +882,45 @@ export function StoreProvider({ children }) {
     const taxRate = Number(storeSettings.taxRate);
     const safeTaxRate = Number.isFinite(taxRate) ? taxRate : 0.0825;
     const taxable = Math.max(0, subtotal - discount);
-    const tax = subtotal === 0 ? 0 : taxable * STORE_INFO.taxRate;
+    const tax = subtotal === 0 ? 0 : taxable * safeTaxRate;
     const total = Math.max(0, taxable + shipping + tax);
-    const remainingForFreeShipping = Math.max(
-      0,
-      STORE_INFO.freeShippingThreshold - subtotal
-    );
-    return {
-      subtotal,
-      discount,
-      shipping,
-      tax,
-      total,
-      coupon,
-      delivery: method,
-      remainingForFreeShipping,
-    };
-  }, [cart, couponCode, deliveryMethod]);
+    const remainingForFreeShipping = Math.max(0, freeThreshold - subtotal);
+
+    return { subtotal, discount, shipping, tax, total, coupon, delivery: method, remainingForFreeShipping };
+  }, [cart, products, coupons, couponCode, deliveryMethod, storeSettings]);
 
   const value = useMemo(
     () => ({
+      // Live catalog data
+      products,
+      activeProducts,
+      categories,
+      brands,
+      coupons,
+      reviews,
+      storeSettings,
+      findProduct,
+      getRelated,
+      getApprovedReviews,
+      // Auth & user profile
+      users,
+      currentUser,
+      isAdmin,
+      login,
+      register,
+      logout,
+      updateProfile,
+      changePassword,
+      addAddress,
+      updateAddress,
+      deleteAddress,
+      setDefaultAddress,
+      // Reviews
+      addReview,
+      updateReview,
+      deleteReview,
+      setReviewStatus,
+      // Shopping
       cart,
       favorites,
       compared,
