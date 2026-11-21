@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { IconArrowUp, IconChevronRight, IconStar } from "./icons";
+import { IconArrowUp, IconChevronLeft, IconChevronRight, IconStar } from "./icons";
 import { useStore } from "./storefront-context";
 
 export function RatingStars({ rating = 4.8, count, showValue = false }) {
@@ -49,6 +49,63 @@ export function Breadcrumb({ items }) {
           })}
         </nav>
       </div>
+    </div>
+  );
+}
+
+export function Pagination({
+  page,
+  totalItems,
+  pageSize,
+  onPageChange,
+  label = "Pagination",
+  itemLabel = "items",
+}) {
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const safePage = Math.min(Math.max(1, page), totalPages);
+  if (totalItems === 0 || totalPages <= 1) return null;
+
+  const start = (safePage - 1) * pageSize + 1;
+  const end = Math.min(totalItems, safePage * pageSize);
+
+  return (
+    <div className="pagination-bar">
+      <span className="pagination-meta">
+        Showing <strong>{start}–{end}</strong> of <strong>{totalItems}</strong> {itemLabel}
+      </span>
+      <nav className="pagination" aria-label={label} style={{ marginTop: 0 }}>
+        <button
+          type="button"
+          className="page-btn"
+          disabled={safePage === 1}
+          onClick={() => onPageChange(safePage - 1)}
+          aria-label="Previous page"
+        >
+          <IconChevronLeft size={14} />
+          <span>Prev</span>
+        </button>
+        {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((num) => (
+          <button
+            key={num}
+            type="button"
+            className={`page-btn ${safePage === num ? "is-active" : ""}`}
+            aria-current={safePage === num ? "page" : undefined}
+            onClick={() => onPageChange(num)}
+          >
+            {num}
+          </button>
+        ))}
+        <button
+          type="button"
+          className="page-btn"
+          disabled={safePage === totalPages}
+          onClick={() => onPageChange(safePage + 1)}
+          aria-label="Next page"
+        >
+          <span>Next</span>
+          <IconChevronRight size={14} />
+        </button>
+      </nav>
     </div>
   );
 }
