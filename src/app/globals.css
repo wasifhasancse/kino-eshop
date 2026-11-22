@@ -5762,3 +5762,32 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Signed-in Account Button & Avatars ---------- */
+.icon-btn.is-signed-in {
+  background: var(--accent-soft);
+  border-color: #eed67a;
+  color: var(--ink);
+}
+
+.profile-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.profile-avatar.is-sm {
+  width: 34px;
+  height: 34px;
+  font-size: 12px;
+}
+
+.profile-avatar.is-lg {
