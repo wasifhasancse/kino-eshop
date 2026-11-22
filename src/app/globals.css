@@ -1,3 +1,6 @@
+@import "tailwindcss";
+@import "@heroui/styles"; 
+
 :root {
   --bg: #f7f6f2;
   --surface: #ffffff;
