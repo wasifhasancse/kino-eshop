@@ -64,3 +64,70 @@ export function Modal({
           >
             <IconX size={17} />
           </button>
+        </div>
+
+        <div className="modal-shell-body">{children}</div>
+
+        {footer && <div className="modal-shell-foot">{footer}</div>}
+      </div>
+    </div>
+  );
+}
+
+export function ConfirmDeleteModal({
+  open,
+  onClose,
+  onConfirm,
+  title = "Confirm Delete",
+  itemName = "this item",
+  itemMeta = "",
+  description = "This action cannot be undone.",
+  confirmLabel = "Delete",
+  tone = "danger",
+}) {
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={title}
+      size="sm"
+      icon={
+        <span className={`confirm-icon-inner is-${tone}`}>
+          {tone === "danger" ? <IconTrash size={19} /> : <IconAlert size={19} />}
+        </span>
+      }
+      footer={
+        <>
+          <button type="button" className="btn btn-outline" onClick={onClose}>
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="btn"
+            style={{
+              background: tone === "danger" ? "var(--danger)" : "var(--surface-dark)",
+              color: "#ffffff",
+            }}
+            onClick={() => {
+              onConfirm?.();
+              onClose?.();
+            }}
+          >
+            <IconTrash size={14} />
+            <span>{confirmLabel}</span>
+          </button>
+        </>
+      }
+    >
+      <div className="confirm-target-box">
+        <strong>{itemName}</strong>
+        {itemMeta && <span>{itemMeta}</span>}
+      </div>
+      <p className="confirm-desc">{description}</p>
+    </Modal>
+  );
+}
+
+export function JournalReaderModal({ article, product, money, onClose }) {
+  if (!article) return null;
+
