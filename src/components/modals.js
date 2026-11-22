@@ -131,3 +131,69 @@ export function ConfirmDeleteModal({
 export function JournalReaderModal({ article, product, money, onClose }) {
   if (!article) return null;
 
+  return (
+    <Modal
+      open={Boolean(article)}
+      onClose={onClose}
+      title={article.title}
+      badge={article.category}
+      size="lg"
+      subtitle={`${article.date} · ${article.readTime} · By KINO Editorial Team`}
+      footer={
+        <>
+          <button type="button" className="btn btn-outline" onClick={onClose}>
+            Close Article
+          </button>
+          {product && (
+            <Link
+              href={`/detail/${product.id}`}
+              className="btn btn-primary"
+              onClick={onClose}
+            >
+              <span>Shop Featured Piece</span>
+              <IconArrowRight size={15} />
+            </Link>
+          )}
+        </>
+      }
+    >
+      <div className="journal-modal-cover">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/img/${article.image}`} alt={article.title} />
+      </div>
+
+      <div className="journal-modal-meta">
+        <span>
+          <IconClock size={14} /> {article.readTime}
+        </span>
+        <span>Category: <strong>{article.category}</strong></span>
+        <span>Published {article.date}</span>
+      </div>
+
+      <div className="tab-prose">
+        {article.body.map((paragraph, idx) => (
+          <p key={idx}>{paragraph}</p>
+        ))}
+      </div>
+
+      {product && (
+        <div className="journal-linked-product">
+          <div className="journal-linked-thumb">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/img/${product.image}`} alt={product.name} />
+          </div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <span className="pc-category">Featured in this guide</span>
+            <strong style={{ display: "block", fontSize: 15 }}>{product.name}</strong>
+            <span style={{ fontSize: 13.5, color: "var(--ink-secondary)" }}>
+              {money ? money(product.price) : `$${product.price.toFixed(2)}`} · {product.stock} in stock
+            </span>
+          </div>
+          <Link href={`/detail/${product.id}`} className="btn btn-dark btn-sm" onClick={onClose}>
+            View
+          </Link>
+        </div>
+      )}
+    </Modal>
+  );
+}
