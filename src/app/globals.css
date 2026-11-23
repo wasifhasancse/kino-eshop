@@ -5848,3 +5848,31 @@ body {
   display: grid;
   gap: 14px;
 }
+
+.demo-cred-card {
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.demo-cred-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.demo-cred-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14.5px;
+  color: #ffffff;
+}
+
+.demo-cred-row {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
