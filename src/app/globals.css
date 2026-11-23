@@ -5791,3 +5791,31 @@ body {
 }
 
 .profile-avatar.is-lg {
+  width: 68px;
+  height: 68px;
+  font-size: 22px;
+}
+
+/* ---------- Auth / Login Page ---------- */
+.auth-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 0.95fr;
+  gap: 24px;
+  align-items: stretch;
+  margin-top: 12px;
+}
+
+.auth-card {
+  padding: 32px;
+}
+
+.auth-tabs {
+  display: inline-flex;
+  background: var(--surface-muted);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 24px;
+  gap: 4px;
+}
+
+.auth-tab {
