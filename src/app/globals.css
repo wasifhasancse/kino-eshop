@@ -5905,3 +5905,31 @@ body {
 }
 
 .demo-copy-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- User Profile & Admin Dashboard Shared Layout ---------- */
+.dashboard-layout {
+  display: grid;
+  grid-template-columns: 268px 1fr;
+  gap: 24px;
+  align-items: start;
+  margin-top: 8px;
+}
+
+.dashboard-sidebar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 18px;
+  box-shadow: var(--shadow-xs);
+  position: sticky;
+  top: 86px;
+}
+
+.profile-mini-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 14px;
