@@ -110,3 +110,114 @@ export function LoginView({ nextPath = "" }) {
                 Sign Out
               </button>
             </div>
+          </div>
+        </section>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: mode === "login" ? "Sign In" : "Create Account" }]} />
+
+      <section className="container" style={{ paddingBottom: 72 }}>
+        <div className="auth-layout">
+          <div className="panel-card auth-card">
+            <div className="auth-tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "login"}
+                className={`auth-tab ${mode === "login" ? "is-active" : ""}`}
+                onClick={() => { setMode("login"); setError(""); }}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "register"}
+                className={`auth-tab ${mode === "register" ? "is-active" : ""}`}
+                onClick={() => { setMode("register"); setError(""); }}
+              >
+                Create Account
+              </button>
+            </div>
+
+            <div style={{ marginBottom: 20 }}>
+              <h1 style={{ fontSize: 28, marginBottom: 6 }}>
+                {mode === "login" ? "Welcome back to KINO" : "Create your KINO account"}
+              </h1>
+              <p style={{ color: "var(--ink-muted)", fontSize: 14 }}>
+                {mode === "login"
+                  ? "Access your saved addresses, orders, reviews, or admin workspace."
+                  : "Track deliveries, save addresses, and review your favorite pieces."}
+              </p>
+            </div>
+
+            {error && (
+              <div className="alert alert-error" role="alert">
+                <span>{error}</span>
+              </div>
+            )}
+
+            {mode === "login" ? (
+              <form onSubmit={handleLogin} className="form-grid">
+                <div className="form-field is-full">
+                  <label htmlFor="login-email">Email Address</label>
+                  <input
+                    id="login-email"
+                    className="input"
+                    type="email"
+                    required
+                    placeholder="nusrat@kino.com.bd"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                  />
+                </div>
+                <div className="form-field is-full">
+                  <label htmlFor="login-password">Password</label>
+                  <input
+                    id="login-password"
+                    className="input"
+                    type="password"
+                    required
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                  />
+                </div>
+                <div className="form-field is-full">
+                  <button type="submit" className="btn btn-primary btn-lg btn-block">
+                    <IconLock size={16} />
+                    <span>Sign In</span>
+                    <IconArrowRight size={16} />
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <form onSubmit={handleRegister} className="form-grid">
+                <div className="form-field is-full">
+                  <label htmlFor="reg-name">Full Name</label>
+                  <input
+                    id="reg-name"
+                    className="input"
+                    type="text"
+                    required
+                    placeholder="Ayesha Rahman"
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                  />
+                </div>
+                <div className="form-field">
+                  <label htmlFor="reg-email">Email Address</label>
+                  <input
+                    id="reg-email"
+                    className="input"
+                    type="email"
+                    required
+                    placeholder="ayesha@example.com"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                  />
+                </div>
