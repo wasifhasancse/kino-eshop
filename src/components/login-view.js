@@ -221,3 +221,115 @@ export function LoginView({ nextPath = "" }) {
                     onChange={(event) => setEmail(event.target.value)}
                   />
                 </div>
+                <div className="form-field">
+                  <label htmlFor="reg-phone">Phone (Bangladesh)</label>
+                  <input
+                    id="reg-phone"
+                    className="input"
+                    type="tel"
+                    placeholder="+880 1711-000000"
+                    value={phone}
+                    onChange={(event) => setPhone(event.target.value)}
+                  />
+                </div>
+                <div className="form-field is-full">
+                  <label htmlFor="reg-password">Password</label>
+                  <input
+                    id="reg-password"
+                    className="input"
+                    type="password"
+                    minLength={6}
+                    required
+                    placeholder="At least 6 characters"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                  />
+                </div>
+                <div className="form-field is-full">
+                  <button type="submit" className="btn btn-primary btn-lg btn-block">
+                    <span>Create Account</span>
+                    <IconArrowRight size={16} />
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+
+          <aside className="auth-demo-panel">
+            <div style={{ marginBottom: 18 }}>
+              <span className="hero-pill" style={{ marginBottom: 10 }}>
+                <IconShield size={13} /> Demo Access
+              </span>
+              <h2 style={{ color: "#ffffff", fontSize: 24, marginBottom: 6 }}>
+                Try KINO with One Click
+              </h2>
+              <p style={{ color: "#b7c4d6", fontSize: 14 }}>
+                Use either demo credential below to explore the full customer profile or the complete
+                admin dashboard.
+              </p>
+            </div>
+
+            <div className="demo-cred-list">
+              {(["user", "admin"]).map((roleKey) => {
+                const cred = DEMO_CREDENTIALS[roleKey];
+                return (
+                  <div key={roleKey} className="demo-cred-card">
+                    <div className="demo-cred-head">
+                      <strong>
+                        {roleKey === "admin" ? <IconDashboard size={15} /> : <IconUser size={15} />}
+                        {cred.label}
+                      </strong>
+                      <span className={`badge ${roleKey === "admin" ? "badge-accent" : "badge-success"}`}>
+                        {roleKey === "admin" ? "Admin Role" : "Customer"}
+                      </span>
+                    </div>
+
+                    <div className="demo-cred-row">
+                      <span>Email</span>
+                      <code>{cred.email}</code>
+                      <button
+                        type="button"
+                        className="demo-copy-btn"
+                        aria-label={`Copy ${cred.label} email`}
+                        onClick={() => copyValue(`${roleKey}-email`, cred.email)}
+                      >
+                        {copiedKey === `${roleKey}-email` ? <IconCheck size={13} /> : <IconCopy size={13} />}
+                      </button>
+                    </div>
+
+                    <div className="demo-cred-row">
+                      <span>Pass</span>
+                      <code>{cred.password}</code>
+                      <button
+                        type="button"
+                        className="demo-copy-btn"
+                        aria-label={`Copy ${cred.label} password`}
+                        onClick={() => copyValue(`${roleKey}-pass`, cred.password)}
+                      >
+                        {copiedKey === `${roleKey}-pass` ? <IconCheck size={13} /> : <IconCopy size={13} />}
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      className={`btn btn-sm btn-block ${roleKey === "admin" ? "btn-primary" : "btn-light"}`}
+                      style={{ marginTop: 10 }}
+                      onClick={() => quickDemoSignIn(roleKey)}
+                    >
+                      Sign In as {cred.label}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            <p style={{ fontSize: 12.5, color: "#94a3b8", marginTop: 16 }}>
+              Demo authentication runs locally in your browser via <code>localStorage</code>. All
+              profile, order, and admin edits persist across refreshes.
+            </p>
+          </aside>
+        </div>
+      </section>
+    </>
+  );
+}
