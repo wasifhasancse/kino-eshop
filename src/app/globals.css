@@ -5961,3 +5961,31 @@ body {
 
 .dash-nav-btn {
   display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dash-nav-btn:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.dash-nav-btn.is-active {
+  background: var(--surface-dark);
+  color: #ffffff;
+}
+
+.dash-nav-btn.is-admin-link {
+  margin-top: 6px;
+  background: var(--accent-soft);
+  color: var(--ink);
