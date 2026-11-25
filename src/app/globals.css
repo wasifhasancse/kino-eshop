@@ -6018,3 +6018,31 @@ body {
   display: grid;
   gap: 20px;
   min-width: 0;
+}
+
+.dash-welcome {
+  background: linear-gradient(125deg, #0f172a 0%, #1b2a44 65%, #163740 100%);
+  color: #ffffff;
+  border-radius: var(--radius-xl);
+  padding: 28px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.dash-welcome h1 {
+  color: #ffffff;
+  font-size: 28px;
+  margin-bottom: 4px;
+}
+
+.dash-welcome p {
+  color: #cbd5e1;
+  font-size: 14.5px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
