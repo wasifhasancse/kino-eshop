@@ -5989,3 +5989,32 @@ body {
   margin-top: 6px;
   background: var(--accent-soft);
   color: var(--ink);
+}
+
+.dash-nav-btn.is-danger {
+  color: var(--danger);
+}
+
+.dash-nav-btn.is-danger:hover {
+  background: var(--danger-soft);
+}
+
+.dash-count {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+}
+
+.dash-nav-btn.is-active .dash-count {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.dashboard-main {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
