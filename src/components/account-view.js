@@ -65,3 +65,70 @@ export function AccountView({ initialTab = "overview" }) {
     changePassword,
     addAddress,
     updateAddress,
+    deleteAddress,
+    setDefaultAddress,
+    updateReview,
+    deleteReview,
+    reorderItems,
+    moveFavoriteToCart,
+    toggleFavorite,
+  } = useStore();
+
+  const [tab, setTab] = useState(TABS.some((t) => t.id === initialTab) ? initialTab : "overview");
+  const [orderFilter, setOrderFilter] = useState("All");
+  const [orderPage, setOrderPage] = useState(1);
+  const [reviewPage, setReviewPage] = useState(1);
+  const [confirmState, setConfirmState] = useState(null);
+
+  // Profile form state (synced on edit click/save)
+  const [profileForm, setProfileForm] = useState(null);
+  const [pwdCurrent, setPwdCurrent] = useState("");
+  const [pwdNext, setPwdNext] = useState("");
+  const [pwdFeedback, setPwdFeedback] = useState(null);
+
+  // Address modal state
+  const [addrModalOpen, setAddrModalOpen] = useState(false);
+  const [editingAddrId, setEditingAddrId] = useState(null);
+  const [addrForm, setAddrForm] = useState({
+    label: "Home",
+    recipient: "",
+    phone: "",
+    street: "",
+    city: "Dhaka",
+    region: "Dhaka Division",
+    postalCode: "",
+    country: "Bangladesh",
+    isDefault: false,
+  });
+
+  // Review editing state
+  const [editingReviewId, setEditingReviewId] = useState(null);
+  const [editReviewText, setEditReviewText] = useState("");
+  const [editReviewRating, setEditReviewRating] = useState(5);
+
+  if (!currentUser) {
+    return (
+      <>
+        <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "My Profile" }]} />
+        <div className="container" style={{ padding: "24px 24px 72px" }}>
+          <EmptyState
+            icon={<IconUser size={26} />}
+            title="Sign in to view your profile"
+            description="Access your saved delivery addresses, purchased orders, written reviews, and account preferences."
+            actionLabel="Sign In with Demo Account"
+            actionHref="/login?next=/account"
+          />
+        </div>
+      </>
+    );
+  }
+
+  const userOrders = orders.filter(
+    (o) => o.userId === currentUser.id || o.email?.toLowerCase() === currentUser.email.toLowerCase()
+  );
+  const filteredOrders =
+    orderFilter === "All" ? userOrders : userOrders.filter((o) => o.status === orderFilter);
+  const totalSpent = userOrders
+    .filter((o) => o.status !== "Cancelled")
+    .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+
