@@ -266,3 +266,70 @@ export function AccountView({ initialTab = "overview" }) {
                     <span>Purchased Orders</span>
                     <strong>{userOrders.length}</strong>
                     <small>{userOrders.filter((o) => o.status === "Delivered").length} delivered</small>
+                  </div>
+                  <div className="kpi-card">
+                    <span>Total Spent</span>
+                    <strong>{money(totalSpent)}</strong>
+                    <small>Across completed orders</small>
+                  </div>
+                  <div className="kpi-card">
+                    <span>Saved Addresses</span>
+                    <strong>{currentUser.addresses.length}</strong>
+                    <small>{defaultAddress ? defaultAddress.city : "Add an address"}</small>
+                  </div>
+                  <div className="kpi-card">
+                    <span>Reviews Written</span>
+                    <strong>{userReviews.length}</strong>
+                    <small>{wishlistProducts.length} items in wishlist</small>
+                  </div>
+                </div>
+
+                <div className="dash-split">
+                  <div className="panel-card">
+                    <div className="dash-card-head">
+                      <h3>Recent Orders</h3>
+                      <button type="button" className="filter-clear-btn" onClick={() => setTab("orders")}>
+                        View all
+                      </button>
+                    </div>
+                    {userOrders.length === 0 ? (
+                      <p style={{ color: "var(--ink-muted)", fontSize: 14 }}>No orders placed yet.</p>
+                    ) : (
+                      <div style={{ display: "grid", gap: 10 }}>
+                        {userOrders.slice(0, 3).map((order) => (
+                          <div key={order.orderNumber} className="dash-order-row">
+                            <div>
+                              <strong>{order.orderNumber}</strong>
+                              <span>{order.placedAt} · {order.itemCount} item(s)</span>
+                            </div>
+                            <span className={`badge ${statusBadgeClass(order.status)}`}>{order.status}</span>
+                            <strong>{money(order.total)}</strong>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="panel-card">
+                    <div className="dash-card-head">
+                      <h3>Default Delivery Address</h3>
+                      <button type="button" className="filter-clear-btn" onClick={() => setTab("addresses")}>
+                        Manage
+                      </button>
+                    </div>
+                    {defaultAddress ? (
+                      <div className="address-preview">
+                        <span className="badge badge-accent">{defaultAddress.label}</span>
+                        <strong style={{ display: "block", marginTop: 8 }}>{defaultAddress.recipient}</strong>
+                        <p>{defaultAddress.street}</p>
+                        <p>
+                          {defaultAddress.city}, {defaultAddress.region} {defaultAddress.postalCode}
+                        </p>
+                        <p>{defaultAddress.country}</p>
+                        <p style={{ color: "var(--ink-muted)", marginTop: 6 }}>{defaultAddress.phone}</p>
+                      </div>
+                    ) : (
+                      <button type="button" className="btn btn-outline btn-sm" onClick={openNewAddress}>
+                        <IconPlus size={14} /> Add Address
+                      </button>
+                    )}
