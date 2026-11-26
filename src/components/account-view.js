@@ -132,3 +132,70 @@ export function AccountView({ initialTab = "overview" }) {
     .filter((o) => o.status !== "Cancelled")
     .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
 
+  const userReviews = reviews.filter(
+    (r) =>
+      r.userId === currentUser.id ||
+      r.author?.toLowerCase() === currentUser.name.toLowerCase()
+  );
+  const safeOrderPage = Math.min(orderPage, Math.max(1, Math.ceil(filteredOrders.length / ACC_ORDERS_PAGE_SIZE)));
+  const orderStart = (safeOrderPage - 1) * ACC_ORDERS_PAGE_SIZE;
+  const pagedOrders = filteredOrders.slice(orderStart, orderStart + ACC_ORDERS_PAGE_SIZE);
+
+  const safeReviewPage = Math.min(reviewPage, Math.max(1, Math.ceil(userReviews.length / ACC_REVIEWS_PAGE_SIZE)));
+  const reviewStart = (safeReviewPage - 1) * ACC_REVIEWS_PAGE_SIZE;
+  const pagedReviews = userReviews.slice(reviewStart, reviewStart + ACC_REVIEWS_PAGE_SIZE);
+  const wishlistProducts = favorites.map((id) => findProduct(id)).filter(Boolean);
+  const defaultAddress =
+    currentUser.addresses.find((a) => a.isDefault) || currentUser.addresses[0] || null;
+
+  const activeProfile = profileForm || {
+    name: currentUser.name || "",
+    email: currentUser.email || "",
+    phone: currentUser.phone || "",
+    dob: currentUser.dob || "",
+    bio: currentUser.bio || "",
+  };
+
+  function openNewAddress() {
+    setEditingAddrId(null);
+    setAddrForm({
+      label: "Home",
+      recipient: currentUser.name,
+      phone: currentUser.phone || "+880 1711-",
+      street: "",
+      city: "Dhaka",
+      region: "Dhaka Division",
+      postalCode: "",
+      country: "Bangladesh",
+      isDefault: currentUser.addresses.length === 0,
+    });
+    setAddrModalOpen(true);
+  }
+
+  function openEditAddress(addr) {
+    setEditingAddrId(addr.id);
+    setAddrForm({ ...addr });
+    setAddrModalOpen(true);
+  }
+
+  function handleSaveAddress(event) {
+    event.preventDefault();
+    if (editingAddrId) updateAddress(editingAddrId, addrForm);
+    else addAddress(addrForm);
+    setAddrModalOpen(false);
+  }
+
+  function handleSaveProfile(event) {
+    event.preventDefault();
+    updateProfile(activeProfile);
+    setProfileForm(null);
+  }
+
+  function handlePasswordSubmit(event) {
+    event.preventDefault();
+    const res = changePassword(pwdCurrent, pwdNext);
+    setPwdFeedback(res);
+    if (res.ok) {
+      setPwdCurrent("");
+      setPwdNext("");
+    }
