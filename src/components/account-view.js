@@ -199,3 +199,70 @@ export function AccountView({ initialTab = "overview" }) {
       setPwdCurrent("");
       setPwdNext("");
     }
+  }
+
+  return (
+    <>
+      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "My Profile" }]} />
+
+      <section className="container" style={{ paddingBottom: 72 }}>
+        <div className="dashboard-layout">
+          <aside className="dashboard-sidebar">
+            <div className="profile-mini-head">
+              <div className="profile-avatar">{getInitials(currentUser.name)}</div>
+              <div style={{ minWidth: 0 }}>
+                <strong className="profile-mini-name">{currentUser.name}</strong>
+                <span className="profile-mini-email">{currentUser.email}</span>
+                <span className={`badge ${isAdmin ? "badge-accent" : "badge-success"}`} style={{ marginTop: 6 }}>
+                  <IconAward size={11} style={{ marginRight: 4 }} />
+                  {isAdmin ? "Admin" : currentUser.tier}
+                </span>
+              </div>
+            </div>
+
+            <nav className="dash-nav" aria-label="Account sections">
+              {TABS.map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`dash-nav-btn ${tab === id ? "is-active" : ""}`}
+                  onClick={() => setTab(id)}
+                >
+                  <Icon size={16} />
+                  <span>{label}</span>
+                </button>
+              ))}
+              {isAdmin && (
+                <Link href="/admin" className="dash-nav-btn is-admin-link">
+                  <IconDashboard size={16} />
+                  <span>Admin Dashboard</span>
+                </Link>
+              )}
+              <button type="button" className="dash-nav-btn is-danger" onClick={logout}>
+                <IconLogOut size={16} />
+                <span>Sign Out</span>
+              </button>
+            </nav>
+          </aside>
+
+          <main className="dashboard-main">
+            {tab === "overview" && (
+              <>
+                <div className="dash-welcome">
+                  <div>
+                    <span className="section-eyebrow" style={{ color: "var(--accent)", marginBottom: 4 }}>
+                      Member since {currentUser.joinedAt}
+                    </span>
+                    <h1>Hello, {currentUser.name.split(" ")[0]}</h1>
+                    <p>{currentUser.bio || "Manage your orders, delivery addresses, and product reviews."}</p>
+                  </div>
+                  <Link href="/shop" className="btn btn-primary">
+                    Continue Shopping
+                  </Link>
+                </div>
+
+                <div className="kpi-grid">
+                  <div className="kpi-card">
+                    <span>Purchased Orders</span>
+                    <strong>{userOrders.length}</strong>
+                    <small>{userOrders.filter((o) => o.status === "Delivered").length} delivered</small>
