@@ -602,3 +602,70 @@ export function AccountView({ initialTab = "overview" }) {
                                 required
                                 value={editReviewText}
                                 onChange={(e) => setEditReviewText(e.target.value)}
+                              />
+                              <div style={{ display: "flex", gap: 8 }}>
+                                <button type="submit" className="btn btn-primary btn-sm">Save Review</button>
+                                <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingReviewId(null)}>Cancel</button>
+                              </div>
+                            </form>
+                          ) : (
+                            <>
+                              <RatingStars rating={review.rating} />
+                              <p>{review.text}</p>
+                            </>
+                          )}
+                        </article>
+                      );
+                    })}
+                    </div>
+                    <Pagination
+                      page={safeReviewPage}
+                      totalItems={userReviews.length}
+                      pageSize={ACC_REVIEWS_PAGE_SIZE}
+                      onPageChange={setReviewPage}
+                      label="Account reviews pagination"
+                      itemLabel="reviews"
+                    />
+                  </>
+                )}
+              </div>
+            )}
+
+            {tab === "wishlist" && (
+              <div className="panel-card">
+                <div className="dash-card-head">
+                  <h2>Saved Wishlist ({wishlistProducts.length})</h2>
+                  <Link href="/shop?view=favorites" className="filter-clear-btn" style={{ color: "var(--ink)" }}>
+                    Open full view
+                  </Link>
+                </div>
+                {wishlistProducts.length === 0 ? (
+                  <p style={{ color: "var(--ink-muted)" }}>No items saved yet.</p>
+                ) : (
+                  <div className="address-grid">
+                    {wishlistProducts.map((product) => (
+                      <div key={product.id} className="pop-item" style={{ padding: 14 }}>
+                        <Link href={`/detail/${product.id}`} className="pop-thumb">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={`/img/${product.image}`} alt={product.name} />
+                        </Link>
+                        <div className="pop-item-main">
+                          <Link href={`/detail/${product.id}`} className="pop-item-name">{product.name}</Link>
+                          <span className="pop-item-cat">{product.categoryLabel}</span>
+                          <strong>{money(product.price)}</strong>
+                        </div>
+                        <div className="pop-item-side">
+                          <button type="button" className="pop-mini-cta" onClick={() => moveFavoriteToCart(product.id)}>
+                            <IconCart size={12} /> Add
+                          </button>
+                          <button type="button" className="pop-remove-btn is-danger" onClick={() => toggleFavorite(product.id)}>
+                            <IconTrash size={13} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
