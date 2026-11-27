@@ -468,3 +468,70 @@ export function AccountView({ initialTab = "overview" }) {
                           )}
                         </div>
                         <strong>{addr.recipient}</strong>
+                        <p>{addr.street}</p>
+                        <p>
+                          {addr.city}, {addr.region} {addr.postalCode}
+                        </p>
+                        <p>{addr.country}</p>
+                        <p style={{ color: "var(--ink-muted)", marginTop: 4 }}>{addr.phone}</p>
+
+                        <div className="address-card-actions">
+                          {!addr.isDefault && (
+                            <button
+                              type="button"
+                              className="filter-clear-btn"
+                              style={{ color: "var(--ink)" }}
+                              onClick={() => setDefaultAddress(addr.id)}
+                            >
+                              Set Default
+                            </button>
+                          )}
+                          <button type="button" className="cart-action-pill" onClick={() => openEditAddress(addr)}>
+                            <IconEdit size={13} /> Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="cart-remove-pill"
+                            onClick={() =>
+                              setConfirmState({
+                                title: "Delete Address?",
+                                itemName: `${addr.label} — ${addr.recipient}`,
+                                itemMeta: `${addr.street}, ${addr.city} ${addr.postalCode}`,
+                                description: "This saved delivery address will be removed from your profile.",
+                                confirmLabel: "Delete Address",
+                                onConfirm: () => deleteAddress(addr.id),
+                              })
+                            }
+                          >
+                            <IconTrash size={13} /> Remove
+                          </button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {tab === "reviews" && (
+              <div className="panel-card">
+                <div className="dash-card-head">
+                  <div>
+                    <h2>My Product Reviews ({userReviews.length})</h2>
+                    <p style={{ color: "var(--ink-muted)", fontSize: 13.5 }}>
+                      Edit or remove reviews you have shared on KINO products.
+                    </p>
+                  </div>
+                </div>
+
+                {userReviews.length === 0 ? (
+                  <p style={{ color: "var(--ink-muted)", padding: "24px 0" }}>
+                    You haven&apos;t reviewed any products yet. Visit a purchased product page to leave feedback.
+                  </p>
+                ) : (
+                  <>
+                    <div style={{ display: "grid", gap: 14 }}>
+                      {pagedReviews.map((review, idx) => {
+                        const isEditing = editingReviewId === review.id;
+                        return (
+                          <article key={review.id} className="review-card" style={{ background: "var(--surface)" }}>
