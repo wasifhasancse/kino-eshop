@@ -333,3 +333,70 @@ export function AccountView({ initialTab = "overview" }) {
                         <IconPlus size={14} /> Add Address
                       </button>
                     )}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {tab === "orders" && (
+              <div className="panel-card">
+                <div className="dash-card-head" style={{ flexWrap: "wrap", gap: 10 }}>
+                  <div>
+                    <h2>Purchased Items &amp; Orders</h2>
+                    <p style={{ color: "var(--ink-muted)", fontSize: 13.5 }}>
+                      Track shipments or reorder any previous item in one click.
+                    </p>
+                  </div>
+                  <div className="filter-pills-row" style={{ marginBottom: 0 }}>
+                    {["All", "Pending", "Processing", "Shipped", "Delivered"].map((status) => (
+                      <button
+                        key={status}
+                        type="button"
+                        className={`view-tab ${orderFilter === status ? "is-active" : ""}`}
+                        onClick={() => { setOrderFilter(status); setOrderPage(1); }}
+                      >
+                        {status}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {filteredOrders.length === 0 ? (
+                  <p style={{ color: "var(--ink-muted)", padding: "24px 0" }}>
+                    No orders match this status.
+                  </p>
+                ) : (
+                  <>
+                    <div className="account-order-list">
+                      {pagedOrders.map((order, idx) => (
+                        <article key={order.orderNumber} className="account-order-card">
+                          <div className="account-order-head">
+                            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                              <span className="index-pill">#{String(orderStart + idx + 1).padStart(2, "0")}</span>
+                              <strong>{order.orderNumber}</strong>
+                            <span className={`badge ${statusBadgeClass(order.status)}`}>{order.status}</span>
+                            <span style={{ fontSize: 13, color: "var(--ink-muted)" }}>{order.placedAt}</span>
+                          </div>
+                          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                            <strong style={{ fontSize: 16 }}>{money(order.total)}</strong>
+                            <button
+                              type="button"
+                              className="btn btn-outline btn-sm"
+                              onClick={() => reorderItems(order)}
+                            >
+                              <IconCart size={13} /> Reorder
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="account-order-items">
+                          {order.lineItems.map((line, idx) => {
+                            const prod = line.productId ? findProduct(line.productId) : null;
+                            const img = line.image || prod?.image || "product-1.jpg";
+                            return (
+                              <div key={`${order.orderNumber}-${idx}`} className="account-line-item">
+                                <Link href={prod ? `/detail/${prod.id}` : "/shop"} className="mini-cart-thumb">
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img src={`/img/${img}`} alt={line.name} />
+                                </Link>
+                                <div style={{ flex: 1, minWidth: 0 }}>
