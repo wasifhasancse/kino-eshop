@@ -535,3 +535,70 @@ export function AccountView({ initialTab = "overview" }) {
                         const isEditing = editingReviewId === review.id;
                         return (
                           <article key={review.id} className="review-card" style={{ background: "var(--surface)" }}>
+                            <div className="review-head" style={{ flexWrap: "wrap" }}>
+                              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                                <span className="index-pill">#{String(reviewStart + idx + 1).padStart(2, "0")}</span>
+                                <div>
+                                  <Link href={`/detail/${review.productId}`} style={{ fontWeight: 700, fontSize: 15 }}>
+                                    {review.productName}
+                                  </Link>
+                                  <div className="review-date">{review.date} · Status: {review.status}</div>
+                                </div>
+                              </div>
+                            <div style={{ display: "flex", gap: 6 }}>
+                              <button
+                                type="button"
+                                className="cart-action-pill"
+                                onClick={() => {
+                                  setEditingReviewId(review.id);
+                                  setEditReviewText(review.text);
+                                  setEditReviewRating(review.rating);
+                                }}
+                              >
+                                <IconEdit size={13} /> Edit
+                              </button>
+                              <button
+                                type="button"
+                                className="cart-remove-pill"
+                                onClick={() =>
+                                  setConfirmState({
+                                    title: "Delete Your Review?",
+                                    itemName: review.productName,
+                                    itemMeta: `${review.rating} ★ · Posted ${review.date}`,
+                                    description: "Your review will be permanently removed from this product page.",
+                                    confirmLabel: "Delete Review",
+                                    onConfirm: () => deleteReview(review.id),
+                                  })
+                                }
+                              >
+                                <IconTrash size={13} /> Delete
+                              </button>
+                            </div>
+                          </div>
+
+                          {isEditing ? (
+                            <form
+                              onSubmit={(event) => {
+                                event.preventDefault();
+                                updateReview(review.id, { rating: editReviewRating, text: editReviewText });
+                                setEditingReviewId(null);
+                              }}
+                              style={{ marginTop: 10, display: "grid", gap: 10 }}
+                            >
+                              <div className="star-picker">
+                                {[1, 2, 3, 4, 5].map((s) => (
+                                  <button
+                                    key={s}
+                                    type="button"
+                                    className={s <= editReviewRating ? "is-active" : ""}
+                                    onClick={() => setEditReviewRating(s)}
+                                  >
+                                    <IconStar size={18} filled={s <= editReviewRating} />
+                                  </button>
+                                ))}
+                              </div>
+                              <textarea
+                                className="textarea"
+                                required
+                                value={editReviewText}
+                                onChange={(e) => setEditReviewText(e.target.value)}
