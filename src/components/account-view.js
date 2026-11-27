@@ -400,3 +400,71 @@ export function AccountView({ initialTab = "overview" }) {
                                   <img src={`/img/${img}`} alt={line.name} />
                                 </Link>
                                 <div style={{ flex: 1, minWidth: 0 }}>
+                                  <Link href={prod ? `/detail/${prod.id}` : "/shop"} style={{ fontWeight: 600, fontSize: 14 }}>
+                                    {line.name}
+                                  </Link>
+                                  <div style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>
+                                    Qty {line.quantity}
+                                    {line.size ? ` · ${line.size}` : ""}
+                                    {line.color ? ` · ${line.color}` : ""}
+                                  </div>
+                                </div>
+                                <strong>{money(line.unitPrice * line.quantity)}</strong>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        <div className="account-order-meta">
+                          <span><strong>Payment:</strong> {order.payment}</span>
+                          <span><strong>Delivery:</strong> {order.deliveryLabel}</span>
+                          <span><strong>Ship to:</strong> {order.addressLine}</span>
+                        </div>
+                      </article>
+                      ))}
+                    </div>
+                    <Pagination
+                      page={safeOrderPage}
+                      totalItems={filteredOrders.length}
+                      pageSize={ACC_ORDERS_PAGE_SIZE}
+                      onPageChange={setOrderPage}
+                      label="Account orders pagination"
+                      itemLabel="orders"
+                    />
+                  </>
+                )}
+              </div>
+            )}
+
+            {tab === "addresses" && (
+              <div className="panel-card">
+                <div className="dash-card-head">
+                  <div>
+                    <h2>Delivery Addresses</h2>
+                    <p style={{ color: "var(--ink-muted)", fontSize: 13.5 }}>
+                      Save home, office, or gift addresses for faster checkout across Bangladesh.
+                    </p>
+                  </div>
+                  <button type="button" className="btn btn-primary btn-sm" onClick={openNewAddress}>
+                    <IconPlus size={14} /> Add Address
+                  </button>
+                </div>
+
+                {currentUser.addresses.length === 0 ? (
+                  <p style={{ color: "var(--ink-muted)", padding: "24px 0" }}>No saved addresses yet.</p>
+                ) : (
+                  <div className="address-grid">
+                    {currentUser.addresses.map((addr, idx) => (
+                      <article key={addr.id} className={`address-card ${addr.isDefault ? "is-default" : ""}`}>
+                        <div className="address-card-head">
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                            <span className="index-pill">#{String(idx + 1).padStart(2, "0")}</span>
+                            <span className="badge badge-accent">{addr.label}</span>
+                          </span>
+                          {addr.isDefault && (
+                            <span className="badge badge-success">
+                              <IconCheck size={11} style={{ marginRight: 3 }} /> Default
+                            </span>
+                          )}
+                        </div>
+                        <strong>{addr.recipient}</strong>
