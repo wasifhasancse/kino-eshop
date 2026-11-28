@@ -669,3 +669,70 @@ export function AccountView({ initialTab = "overview" }) {
               </div>
             )}
 
+            {tab === "profile" && (
+              <div style={{ display: "grid", gap: 20 }}>
+                <div className="panel-card">
+                  <h2>Personal Information</h2>
+                  <form onSubmit={handleSaveProfile} className="form-grid">
+                    <div className="form-field">
+                      <label htmlFor="pf-name">Full Name</label>
+                      <input
+                        id="pf-name"
+                        className="input"
+                        required
+                        value={activeProfile.name}
+                        onChange={(e) => setProfileForm({ ...activeProfile, name: e.target.value })}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="pf-email">Email Address</label>
+                      <input
+                        id="pf-email"
+                        className="input"
+                        type="email"
+                        required
+                        value={activeProfile.email}
+                        onChange={(e) => setProfileForm({ ...activeProfile, email: e.target.value })}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="pf-phone">Phone Number</label>
+                      <input
+                        id="pf-phone"
+                        className="input"
+                        type="tel"
+                        value={activeProfile.phone}
+                        onChange={(e) => setProfileForm({ ...activeProfile, phone: e.target.value })}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="pf-dob">Date of Birth</label>
+                      <input
+                        id="pf-dob"
+                        className="input"
+                        type="date"
+                        value={activeProfile.dob}
+                        onChange={(e) => setProfileForm({ ...activeProfile, dob: e.target.value })}
+                      />
+                    </div>
+                    <div className="form-field is-full">
+                      <label htmlFor="pf-bio">Short Bio</label>
+                      <textarea
+                        id="pf-bio"
+                        className="textarea"
+                        style={{ minHeight: 80 }}
+                        value={activeProfile.bio}
+                        onChange={(e) => setProfileForm({ ...activeProfile, bio: e.target.value })}
+                      />
+                    </div>
+                    <div className="form-field is-full">
+                      <button type="submit" className="btn btn-primary">Save Changes</button>
+                    </div>
+                  </form>
+                </div>
+
+                <div className="dash-split">
+                  <div className="panel-card">
+                    <h3>Notifications &amp; Preferences</h3>
+                    <div style={{ display: "grid", gap: 12 }}>
+                      {[
