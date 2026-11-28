@@ -736,3 +736,70 @@ export function AccountView({ initialTab = "overview" }) {
                     <h3>Notifications &amp; Preferences</h3>
                     <div style={{ display: "grid", gap: 12 }}>
                       {[
+                        ["newsletter", "Email drops & seasonal newsletters"],
+                        ["smsTracking", "SMS delivery tracking updates"],
+                        ["priceDropAlerts", "Wishlist price-drop alerts"],
+                      ].map(([key, label]) => (
+                        <label key={key} className="check-row">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(currentUser.preferences?.[key])}
+                            onChange={(e) =>
+                              updateProfile({ preferences: { [key]: e.target.checked } })
+                            }
+                          />
+                          <span>{label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="panel-card">
+                    <h3>Change Password</h3>
+                    {pwdFeedback && (
+                      <div className={`alert ${pwdFeedback.ok ? "alert-success" : "alert-error"}`}>
+                        <span>{pwdFeedback.message}</span>
+                      </div>
+                    )}
+                    <form onSubmit={handlePasswordSubmit} style={{ display: "grid", gap: 12 }}>
+                      <div className="form-field">
+                        <label htmlFor="pwd-current">Current Password</label>
+                        <input
+                          id="pwd-current"
+                          className="input"
+                          type="password"
+                          required
+                          value={pwdCurrent}
+                          onChange={(e) => setPwdCurrent(e.target.value)}
+                        />
+                      </div>
+                      <div className="form-field">
+                        <label htmlFor="pwd-next">New Password</label>
+                        <input
+                          id="pwd-next"
+                          className="input"
+                          type="password"
+                          minLength={6}
+                          required
+                          value={pwdNext}
+                          onChange={(e) => setPwdNext(e.target.value)}
+                        />
+                      </div>
+                      <button type="submit" className="btn btn-dark">Update Password</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            )}
+          </main>
+        </div>
+      </section>
+
+      <Modal
+        open={addrModalOpen}
+        onClose={() => setAddrModalOpen(false)}
+        badge={editingAddrId ? "Edit Address" : "New Address"}
+        title={editingAddrId ? "Update Delivery Address" : "Add Delivery Address"}
+        subtitle="Saved addresses prefill automatically during checkout across Bangladesh."
+        footer={
+          <>
