@@ -62,3 +62,67 @@ export function RevenueOrdersChart({ orders, money }) {
             yAxisId="left"
             tick={{ fill: "#64748b", fontSize: 12 }}
             axisLine={false}
+            tickLine={false}
+            tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : `${v}`)}
+          />
+          <YAxis yAxisId="right" orientation="right" tick={{ fill: "#64748b", fontSize: 12 }} axisLine={false} tickLine={false} allowDecimals={false} />
+          <Tooltip
+            contentStyle={{
+              background: "#0f172a",
+              border: "1px solid rgba(255,255,255,0.12)",
+              borderRadius: 10,
+              color: "#ffffff",
+              fontSize: 12.5,
+            }}
+            labelStyle={{ color: "#f5b800", fontWeight: 700, marginBottom: 4 }}
+            formatter={(val, name) =>
+              name === "Revenue" ? [money(Number(val)), "Revenue"] : [val, "Orders"]
+            }
+          />
+          <Legend wrapperStyle={{ fontSize: 12.5 }} />
+          <Area
+            yAxisId="left"
+            type="monotone"
+            dataKey="revenue"
+            name="Revenue"
+            stroke="#0b7a62"
+            strokeWidth={2.5}
+            fill="url(#kinoRevFill)"
+          />
+          <Bar
+            yAxisId="right"
+            dataKey="orders"
+            name="Orders"
+            fill="#f5b800"
+            radius={[6, 6, 0, 0]}
+            barSize={24}
+          />
+        </ComposedChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+export function OrderStatusDonut({ orders }) {
+  const data = useMemo(() => {
+    const counts = {};
+    orders.forEach((o) => {
+      counts[o.status] = (counts[o.status] || 0) + 1;
+    });
+    return Object.entries(counts).map(([name, value]) => ({
+      name,
+      value,
+      color: STATUS_COLORS[name] || "#64748b",
+    }));
+  }, [orders]);
+
+  return (
+    <div style={{ width: "100%", height: 270 }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <Pie
+            data={data}
+            dataKey="value"
+            nameKey="name"
+            cx="50%"
+            cy="46%"
