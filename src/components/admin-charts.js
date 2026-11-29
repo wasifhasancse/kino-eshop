@@ -190,3 +190,67 @@ export function CategoryInventoryChart({ products, categories, money }) {
           />
           <Tooltip
             contentStyle={{
+              background: "#0f172a",
+              border: "none",
+              borderRadius: 10,
+              color: "#ffffff",
+              fontSize: 12.5,
+            }}
+            formatter={(val, _name, item) => [
+              `${money(Number(val))} (${item.payload.count} items)`,
+              item.payload.fullName,
+            ]}
+          />
+          <Bar dataKey="value" radius={[0, 6, 6, 0]} barSize={18}>
+            {data.map((entry, idx) => (
+              <Cell key={entry.fullName} fill={BAR_COLORS[idx % BAR_COLORS.length]} />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+export function PaymentMethodsChart({ orders }) {
+  const data = useMemo(() => {
+    const counts = {};
+    orders.forEach((o) => {
+      const short = String(o.payment || "Other")
+        .replace(" Mobile Banking", "")
+        .replace("Credit or Debit ", "")
+        .replace("Direct ", "");
+      counts[short] = (counts[short] || 0) + 1;
+    });
+    return Object.entries(counts)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count);
+  }, [orders]);
+
+  return (
+    <div style={{ width: "100%", height: 260 }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} margin={{ top: 10, right: 12, left: 0, bottom: 4 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#e5e3db" vertical={false} />
+          <XAxis dataKey="name" tick={{ fill: "#334155", fontSize: 12 }} axisLine={false} tickLine={false} />
+          <YAxis allowDecimals={false} tick={{ fill: "#64748b", fontSize: 12 }} axisLine={false} tickLine={false} />
+          <Tooltip
+            contentStyle={{
+              background: "#0f172a",
+              border: "none",
+              borderRadius: 10,
+              color: "#ffffff",
+              fontSize: 12.5,
+            }}
+            formatter={(val) => [`${val} order(s)`, "Count"]}
+          />
+          <Bar dataKey="count" fill="#0f172a" radius={[6, 6, 0, 0]} barSize={32}>
+            {data.map((entry, idx) => (
+              <Cell key={entry.name} fill={BAR_COLORS[idx % BAR_COLORS.length]} />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
