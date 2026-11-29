@@ -126,3 +126,67 @@ export function OrderStatusDonut({ orders }) {
             nameKey="name"
             cx="50%"
             cy="46%"
+            innerRadius={56}
+            outerRadius={86}
+            paddingAngle={3}
+          >
+            {data.map((entry) => (
+              <Cell key={entry.name} fill={entry.color} stroke="#ffffff" strokeWidth={2} />
+            ))}
+          </Pie>
+          <Tooltip
+            contentStyle={{
+              background: "#0f172a",
+              border: "none",
+              borderRadius: 10,
+              color: "#ffffff",
+              fontSize: 12.5,
+            }}
+            formatter={(val, name) => [`${val} order(s)`, name]}
+          />
+          <Legend verticalAlign="bottom" height={36} wrapperStyle={{ fontSize: 12.5 }} />
+        </PieChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+export function CategoryInventoryChart({ products, categories, money }) {
+  const data = useMemo(() => {
+    return categories
+      .map((cat) => {
+        const items = products.filter((p) => p.category === cat.slug);
+        const inventoryValue = items.reduce((s, p) => s + p.price * Math.max(1, p.stock), 0);
+        return {
+          name: cat.name.length > 12 ? `${cat.name.slice(0, 11)}…` : cat.name,
+          fullName: cat.name,
+          value: Math.round(inventoryValue),
+          count: items.length,
+        };
+      })
+      .filter((entry) => entry.count > 0)
+      .sort((a, b) => b.value - a.value);
+  }, [products, categories]);
+
+  return (
+    <div style={{ width: "100%", height: 260 }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} layout="vertical" margin={{ top: 4, right: 20, left: 10, bottom: 4 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#e5e3db" horizontal={false} />
+          <XAxis
+            type="number"
+            tick={{ fill: "#64748b", fontSize: 11.5 }}
+            axisLine={false}
+            tickLine={false}
+            tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : `${v}`)}
+          />
+          <YAxis
+            type="category"
+            dataKey="name"
+            width={92}
+            tick={{ fill: "#334155", fontSize: 12 }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <Tooltip
+            contentStyle={{
