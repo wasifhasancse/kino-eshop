@@ -55,3 +55,59 @@ function statusBadge(status) {
   if (status === "Cancelled" || status === "Suspended" || status === "Hidden") return "badge-discount";
   return "badge-muted";
 }
+
+export function AdminView() {
+  const {
+    currentUser,
+    isAdmin,
+    logout,
+    products,
+    categories,
+    brands,
+    orders,
+    users,
+    coupons,
+    reviews,
+    storeSettings,
+    money,
+    addProduct,
+    updateProduct,
+    deleteProduct,
+    addCategory,
+    updateCategory,
+    deleteCategory,
+    addBrand,
+    updateBrand,
+    deleteBrand,
+    addCoupon,
+    toggleCoupon,
+    deleteCoupon,
+    updateOrderStatus,
+    updateUserRole,
+    toggleUserStatus,
+    setReviewStatus,
+    deleteReview,
+    updateStoreSettings,
+    resetDemoData,
+  } = useStore();
+
+  const [tab, setTab] = useState("overview");
+  const [prodQuery, setProdQuery] = useState("");
+  const [prodCat, setProdCat] = useState("all");
+  const [prodPage, setProdPage] = useState(1);
+
+  const [orderFilter, setOrderFilter] = useState("All");
+  const [orderPage, setOrderPage] = useState(1);
+  const [orderModal, setOrderModal] = useState(null);
+
+  const [userPage, setUserPage] = useState(1);
+  const [couponPage, setCouponPage] = useState(1);
+
+  const [reviewFilter, setReviewFilter] = useState("All");
+  const [reviewPage, setReviewPage] = useState(1);
+
+  // Centralized delete confirmation modal state
+  const [confirmState, setConfirmState] = useState(null);
+
+  // Product modal
+  const [prodModal, setProdModal] = useState(false);
