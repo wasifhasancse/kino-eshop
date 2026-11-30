@@ -281,3 +281,60 @@ export function AdminView() {
     e.preventDefault();
     const payload = {
       name: prodForm.name.trim(),
+      sku: prodForm.sku.trim(),
+      category: prodForm.category,
+      brand: prodForm.brand,
+      price: Number(prodForm.price),
+      compareAt: Number(prodForm.compareAt),
+      stock: Number(prodForm.stock),
+      badge: prodForm.badge.trim(),
+      color: prodForm.color.trim().toLowerCase(),
+      colors: prodForm.colorsText.split(",").map((s) => s.trim()).filter(Boolean),
+      sizes: prodForm.sizesText.split(",").map((s) => s.trim()).filter(Boolean),
+      image: prodForm.image,
+      status: prodForm.status,
+      shortDescription: prodForm.shortDescription.trim(),
+    };
+    if (editingProdId) updateProduct(editingProdId, payload);
+    else addProduct(payload);
+    setProdModal(false);
+  }
+
+  function handleSaveCategory(e) {
+    e.preventDefault();
+    if (editingCatSlug) updateCategory(editingCatSlug, catForm);
+    else addCategory(catForm);
+    setCatModal(false);
+  }
+
+  function handleSaveBrand(e) {
+    e.preventDefault();
+    if (editingBrandId) updateBrand(editingBrandId, brandForm);
+    else addBrand(brandForm);
+    setBrandModal(false);
+  }
+
+  function handleAddCoupon(e) {
+    e.preventDefault();
+    const res = addCoupon(couponForm);
+    if (res.ok) setCouponForm({ code: "", type: "percent", value: 15, label: "" });
+  }
+
+  function handleSaveSettings(e) {
+    e.preventDefault();
+    updateStoreSettings({
+      ...activeSettings,
+      freeShippingThreshold: Number(activeSettings.freeShippingThreshold) || 200,
+      flatShipping: Number(activeSettings.flatShipping) || 12,
+      taxRate: Number(activeSettings.taxRate) || 0,
+    });
+    setSettingsDraft(null);
+  }
+
+  return (
+    <>
+      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Admin Dashboard" }]} />
+
+      <section className="container" style={{ paddingBottom: 72 }}>
+        <div className="dashboard-layout">
+          <aside className="dashboard-sidebar">
