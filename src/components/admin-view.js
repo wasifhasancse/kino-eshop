@@ -224,3 +224,60 @@ export function AdminView() {
   const filteredReviews = reviewFilter === "All" ? reviews : reviews.filter((r) => r.status === reviewFilter);
   const safeReviewPage = Math.min(reviewPage, Math.max(1, Math.ceil(filteredReviews.length / REVIEW_PAGE_SIZE)));
   const reviewStart = (safeReviewPage - 1) * REVIEW_PAGE_SIZE;
+  const pagedReviews = filteredReviews.slice(reviewStart, reviewStart + REVIEW_PAGE_SIZE);
+
+  const liveOrderInspect = orderModal
+    ? orders.find((o) => o.orderNumber === orderModal.orderNumber) || orderModal
+    : null;
+
+  const prodPreviewDiscount =
+    Number(prodForm.compareAt) > Number(prodForm.price) && Number(prodForm.price) > 0
+      ? Math.round(((Number(prodForm.compareAt) - Number(prodForm.price)) / Number(prodForm.compareAt)) * 100)
+      : 0;
+
+  function openNewProduct() {
+    setEditingProdId(null);
+    setProdForm({
+      name: "",
+      sku: "",
+      category: categories[0]?.slug || "electronics",
+      brand: brands[0]?.slug || "kino-optical",
+      price: 99,
+      compareAt: 129,
+      stock: 12,
+      badge: "New",
+      color: "black",
+      colorsText: "Black, White",
+      sizesText: "S, M, L",
+      image: "product-1.jpg",
+      status: "Active",
+      shortDescription: "",
+    });
+    setProdModal(true);
+  }
+
+  function openEditProduct(p) {
+    setEditingProdId(p.id);
+    setProdForm({
+      name: p.name,
+      sku: p.sku,
+      category: p.category,
+      brand: p.brand || brands[0]?.slug || "",
+      price: p.price,
+      compareAt: p.compareAt || 0,
+      stock: p.stock,
+      badge: p.badge || "",
+      color: p.color || "black",
+      colorsText: (p.colors || []).join(", "),
+      sizesText: (p.sizes || []).join(", "),
+      image: p.image,
+      status: p.status || "Active",
+      shortDescription: p.shortDescription || "",
+    });
+    setProdModal(true);
+  }
+
+  function handleSaveProduct(e) {
+    e.preventDefault();
+    const payload = {
+      name: prodForm.name.trim(),
