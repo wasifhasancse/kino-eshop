@@ -168,3 +168,59 @@ export function AdminView() {
     const lowStock = products.filter((p) => p.stock <= 8);
     const avgRating = reviews.length
       ? reviews.reduce((s, r) => s + (Number(r.rating) || 0), 0) / reviews.length
+      : 4.8;
+    return {
+      revenue,
+      orderCount: orders.length,
+      activeProds: products.filter((p) => p.status !== "Draft").length,
+      lowStock,
+      avgRating,
+    };
+  }, [orders, products, reviews]);
+
+  if (!currentUser || !isAdmin) {
+    return (
+      <>
+        <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Admin Dashboard" }]} />
+        <div className="container" style={{ padding: "24px 24px 72px" }}>
+          <EmptyState
+            icon={<IconShield size={26} />}
+            title={currentUser ? "Admin access required" : "Sign in as Admin to continue"}
+            description="Sign in using the demo admin account (admin@kino.com.bd / admin1234) to manage products, categories, brands, orders, users, coupons, reviews, and store settings."
+            actionLabel="Go to Admin Sign In"
+            actionHref="/login?next=/admin"
+          />
+        </div>
+      </>
+    );
+  }
+
+  const activeSettings = settingsDraft || storeSettings;
+
+  // Filtered + paginated datasets
+  const filteredProducts = products.filter((p) => {
+    const q = prodQuery.trim().toLowerCase();
+    const matchQ = !q || `${p.name} ${p.sku} ${p.categoryLabel} ${p.brand || ""}`.toLowerCase().includes(q);
+    const matchCat = prodCat === "all" || p.category === prodCat;
+    return matchQ && matchCat;
+  });
+  const safeProdPage = Math.min(prodPage, Math.max(1, Math.ceil(filteredProducts.length / PROD_PAGE_SIZE)));
+  const prodStart = (safeProdPage - 1) * PROD_PAGE_SIZE;
+  const pagedProducts = filteredProducts.slice(prodStart, prodStart + PROD_PAGE_SIZE);
+
+  const filteredOrders = orderFilter === "All" ? orders : orders.filter((o) => o.status === orderFilter);
+  const safeOrderPage = Math.min(orderPage, Math.max(1, Math.ceil(filteredOrders.length / ORDER_PAGE_SIZE)));
+  const orderStart = (safeOrderPage - 1) * ORDER_PAGE_SIZE;
+  const pagedOrders = filteredOrders.slice(orderStart, orderStart + ORDER_PAGE_SIZE);
+
+  const safeUserPage = Math.min(userPage, Math.max(1, Math.ceil(users.length / USER_PAGE_SIZE)));
+  const userStart = (safeUserPage - 1) * USER_PAGE_SIZE;
+  const pagedUsers = users.slice(userStart, userStart + USER_PAGE_SIZE);
+
+  const safeCouponPage = Math.min(couponPage, Math.max(1, Math.ceil(coupons.length / COUPON_PAGE_SIZE)));
+  const couponStart = (safeCouponPage - 1) * COUPON_PAGE_SIZE;
+  const pagedCoupons = coupons.slice(couponStart, couponStart + COUPON_PAGE_SIZE);
+
+  const filteredReviews = reviewFilter === "All" ? reviews : reviews.filter((r) => r.status === reviewFilter);
+  const safeReviewPage = Math.min(reviewPage, Math.max(1, Math.ceil(filteredReviews.length / REVIEW_PAGE_SIZE)));
+  const reviewStart = (safeReviewPage - 1) * REVIEW_PAGE_SIZE;
