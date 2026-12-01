@@ -338,3 +338,59 @@ export function AdminView() {
       <section className="container" style={{ paddingBottom: 72 }}>
         <div className="dashboard-layout">
           <aside className="dashboard-sidebar">
+            <div className="profile-mini-head">
+              <div className="profile-avatar" style={{ background: "var(--accent)", color: "var(--ink)" }}>
+                AD
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <strong className="profile-mini-name">{currentUser.name}</strong>
+                <span className="profile-mini-email">Store Admin Console</span>
+                <span className="badge badge-accent" style={{ marginTop: 6 }}>
+                  Full Access
+                </span>
+              </div>
+            </div>
+
+            <nav className="dash-nav" aria-label="Admin navigation">
+              {ADMIN_TABS.map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`dash-nav-btn ${tab === id ? "is-active" : ""}`}
+                  onClick={() => setTab(id)}
+                >
+                  <Icon size={16} />
+                  <span>{label}</span>
+                  {id === "products" && <span className="dash-count">{products.length}</span>}
+                  {id === "orders" && <span className="dash-count">{orders.length}</span>}
+                  {id === "users" && <span className="dash-count">{users.length}</span>}
+                </button>
+              ))}
+              <Link href="/account" className="dash-nav-btn is-admin-link">
+                <IconShield size={16} />
+                <span>My Profile</span>
+              </Link>
+              <button type="button" className="dash-nav-btn is-danger" onClick={logout}>
+                <IconLogOut size={16} />
+                <span>Sign Out</span>
+              </button>
+            </nav>
+          </aside>
+
+          <main className="dashboard-main">
+            {/* OVERVIEW WITH RECHARTS */}
+            {tab === "overview" && (
+              <>
+                <div className="dash-welcome">
+                  <div>
+                    <span className="section-eyebrow" style={{ color: "var(--accent)", marginBottom: 4 }}>
+                      KINO Control Center
+                    </span>
+                    <h1>Store Analytics Overview</h1>
+                    <p>Live charts and KPIs synced directly with orders, inventory, and reviews.</p>
+                  </div>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <button type="button" className="btn btn-primary btn-sm" onClick={openNewProduct}>
+                      <IconPlus size={14} /> Add Product
+                    </button>
+                    <Link href="/shop" className="btn btn-light btn-sm">
