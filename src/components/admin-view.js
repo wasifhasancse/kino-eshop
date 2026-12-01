@@ -564,3 +564,60 @@ export function AdminView() {
                         <th>Stock</th>
                         <th>Status</th>
                         <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pagedProducts.map((p, idx) => {
+                        const brandObj = brands.find((b) => b.slug === p.brand);
+                        return (
+                          <tr key={p.id}>
+                            <td className="col-index">{prodStart + idx + 1}</td>
+                            <td>
+                              <div className="admin-prod-cell">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={`/img/${p.image}`} alt={p.name} />
+                                <div>
+                                  <strong>{p.name}</strong>
+                                  <span>{p.sku}</span>
+                                </div>
+                              </div>
+                            </td>
+                            <td>{p.categoryLabel}</td>
+                            <td>{brandObj?.name || p.brand || "—"}</td>
+                            <td><strong>{money(p.price)}</strong></td>
+                            <td>
+                              <span className={`badge ${p.stock <= 7 ? "badge-discount" : "badge-muted"}`}>
+                                {p.stock}
+                              </span>
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                className={`badge ${statusBadge(p.status || "Active")}`}
+                                style={{ border: 0, cursor: "pointer" }}
+                                onClick={() =>
+                                  updateProduct(p.id, {
+                                    status: (p.status || "Active") === "Active" ? "Draft" : "Active",
+                                  })
+                                }
+                              >
+                                {p.status || "Active"}
+                              </button>
+                            </td>
+                            <td>
+                              <div style={{ display: "flex", gap: 4 }}>
+                                <button
+                                  type="button"
+                                  className="cart-action-pill"
+                                  onClick={() => openEditProduct(p)}
+                                  aria-label={`Edit ${p.name}`}
+                                >
+                                  <IconEdit size={13} />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="cart-remove-pill"
+                                  onClick={() =>
+                                    setConfirmState({
+                                      title: "Delete Product?",
+                                      itemName: p.name,
