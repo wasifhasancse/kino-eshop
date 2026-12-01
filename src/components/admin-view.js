@@ -508,3 +508,59 @@ export function AdminView() {
             )}
 
             {/* PRODUCTS */}
+            {tab === "products" && (
+              <div className="panel-card">
+                <div className="dash-card-head" style={{ flexWrap: "wrap", gap: 12 }}>
+                  <div>
+                    <h2>Products ({filteredProducts.length})</h2>
+                    <p style={{ color: "var(--ink-muted)", fontSize: 13.5 }}>
+                      Create, edit, publish, or remove catalog items.
+                    </p>
+                  </div>
+                  <button type="button" className="btn btn-primary btn-sm" onClick={openNewProduct}>
+                    <IconPlus size={14} /> Add Product
+                  </button>
+                </div>
+
+                <div className="admin-toolbar">
+                  <div className="compact-search" style={{ width: 260 }}>
+                    <IconSearch size={15} />
+                    <input
+                      type="search"
+                      placeholder="Search name, SKU, brand..."
+                      value={prodQuery}
+                      onChange={(e) => {
+                        setProdQuery(e.target.value);
+                        setProdPage(1);
+                      }}
+                    />
+                  </div>
+                  <select
+                    className="select-control"
+                    value={prodCat}
+                    onChange={(e) => {
+                      setProdCat(e.target.value);
+                      setProdPage(1);
+                    }}
+                  >
+                    <option value="all">All Categories</option>
+                    {categories.map((c) => (
+                      <option key={c.slug} value={c.slug}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="admin-table-wrap">
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th className="col-index">#</th>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Brand</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th>Actions</th>
