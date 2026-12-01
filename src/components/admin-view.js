@@ -451,3 +451,60 @@ export function AdminView() {
                       <div>
                         <h3>Order Status Distribution</h3>
                         <p style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>{orders.length} total orders</p>
+                      </div>
+                    </div>
+                    <OrderStatusDonut orders={orders} />
+                  </div>
+                </div>
+
+                <div className="dash-split">
+                  <div className="panel-card">
+                    <div className="dash-card-head">
+                      <div>
+                        <h3>Inventory Value by Category</h3>
+                        <p style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>Price × available stock</p>
+                      </div>
+                    </div>
+                    <CategoryInventoryChart products={products} categories={categories} money={money} />
+                  </div>
+
+                  <div className="panel-card">
+                    <div className="dash-card-head">
+                      <div>
+                        <h3>Payment Method Share</h3>
+                        <p style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>bKash, Nagad, COD, Card &amp; Bank</p>
+                      </div>
+                    </div>
+                    <PaymentMethodsChart orders={orders} />
+                  </div>
+                </div>
+
+                {metrics.lowStock.length > 0 && (
+                  <div className="panel-card">
+                    <div className="dash-card-head">
+                      <h3 style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <IconAlert size={18} /> Low Stock Alerts
+                      </h3>
+                      <button type="button" className="filter-clear-btn" onClick={() => setTab("products")}>
+                        Manage inventory
+                      </button>
+                    </div>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                      {metrics.lowStock.map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          className="active-chip"
+                          style={{ background: "var(--danger-soft)", borderColor: "#fecdd3", cursor: "pointer" }}
+                          onClick={() => openEditProduct(p)}
+                        >
+                          {p.name} — <strong>{p.stock} left</strong>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* PRODUCTS */}
