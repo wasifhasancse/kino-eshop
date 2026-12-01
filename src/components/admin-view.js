@@ -394,3 +394,60 @@ export function AdminView() {
                       <IconPlus size={14} /> Add Product
                     </button>
                     <Link href="/shop" className="btn btn-light btn-sm">
+                      View Storefront
+                    </Link>
+                  </div>
+                </div>
+
+                <div className="kpi-grid is-3">
+                  <div className="kpi-card">
+                    <span>Total Revenue</span>
+                    <strong>{money(metrics.revenue)}</strong>
+                    <small>Excl. cancelled orders</small>
+                  </div>
+                  <div className="kpi-card">
+                    <span>Total Orders</span>
+                    <strong>{metrics.orderCount}</strong>
+                    <small>{orders.filter((o) => o.status === "Pending").length} pending dispatch</small>
+                  </div>
+                  <div className="kpi-card">
+                    <span>Active Products</span>
+                    <strong>{metrics.activeProds}</strong>
+                    <small>{categories.length} categories · {brands.length} brands</small>
+                  </div>
+                  <div className="kpi-card">
+                    <span>Low Stock Alerts</span>
+                    <strong style={{ color: metrics.lowStock.length ? "var(--danger)" : "var(--success)" }}>
+                      {metrics.lowStock.length}
+                    </strong>
+                    <small>Items with ≤ 8 units</small>
+                  </div>
+                  <div className="kpi-card">
+                    <span>Registered Users</span>
+                    <strong>{users.length}</strong>
+                    <small>{users.filter((u) => u.role === "admin").length} admin account(s)</small>
+                  </div>
+                  <div className="kpi-card">
+                    <span>Avg Review Rating</span>
+                    <strong>{metrics.avgRating.toFixed(1)} ★</strong>
+                    <small>{reviews.length} total reviews</small>
+                  </div>
+                </div>
+
+                <div className="dash-split">
+                  <div className="panel-card">
+                    <div className="dash-card-head">
+                      <div>
+                        <h3>Revenue &amp; Orders Trend</h3>
+                        <p style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>6-month performance overview</p>
+                      </div>
+                      <span className="badge badge-success">Live</span>
+                    </div>
+                    <RevenueOrdersChart orders={orders} money={money} />
+                  </div>
+
+                  <div className="panel-card">
+                    <div className="dash-card-head">
+                      <div>
+                        <h3>Order Status Distribution</h3>
+                        <p style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>{orders.length} total orders</p>
