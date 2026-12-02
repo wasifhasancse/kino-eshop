@@ -734,3 +734,60 @@ export function AdminView() {
                   })}
                 </div>
               </div>
+            )}
+
+            {/* BRANDS */}
+            {tab === "brands" && (
+              <div className="panel-card">
+                <div className="dash-card-head">
+                  <div>
+                    <h2>Brands ({brands.length})</h2>
+                    <p style={{ color: "var(--ink-muted)", fontSize: 13.5 }}>
+                      Manage partner brands shown in the marquee and product forms.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => {
+                      setEditingBrandId(null);
+                      setBrandForm({ name: "", origin: "Bangladesh", logo: "vendor-1.jpg", description: "", status: "Active" });
+                      setBrandModal(true);
+                    }}
+                  >
+                    <IconPlus size={14} /> Add Brand
+                  </button>
+                </div>
+
+                <div className="address-grid">
+                  {brands.map((brand, idx) => {
+                    const count = products.filter((p) => p.brand === brand.slug).length;
+                    return (
+                      <article key={brand.id} className="address-card">
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
+                          <span className="index-pill">#{String(idx + 1).padStart(2, "0")}</span>
+                          <span className={`badge ${statusBadge(brand.status)}`}>{brand.status}</span>
+                        </div>
+                        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+                          <div className="category-thumb" style={{ width: 58, height: 42 }}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={`/img/${brand.logo}`} alt={brand.name} />
+                          </div>
+                          <div>
+                            <strong>{brand.name}</strong>
+                            <div style={{ fontSize: 12, color: "var(--ink-muted)" }}>
+                              {brand.origin} · {count} product(s)
+                            </div>
+                          </div>
+                        </div>
+                        <p>{brand.description}</p>
+                        <div className="address-card-actions">
+                          <button
+                            type="button"
+                            className="cart-action-pill"
+                            onClick={() => {
+                              setEditingBrandId(brand.id);
+                              setBrandForm({ ...brand });
+                              setBrandModal(true);
+                            }}
+                          >
