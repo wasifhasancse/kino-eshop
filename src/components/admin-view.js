@@ -621,3 +621,59 @@ export function AdminView() {
                                     setConfirmState({
                                       title: "Delete Product?",
                                       itemName: p.name,
+                                      itemMeta: `${p.sku} · ${p.categoryLabel} · ${money(p.price)}`,
+                                      description:
+                                        "This will permanently remove the product from the storefront catalog, active carts, and saved wishlists.",
+                                      confirmLabel: "Delete Product",
+                                      onConfirm: () => deleteProduct(p.id),
+                                    })
+                                  }
+                                  aria-label={`Delete ${p.name}`}
+                                >
+                                  <IconTrash size={13} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                <Pagination
+                  page={safeProdPage}
+                  totalItems={filteredProducts.length}
+                  pageSize={PROD_PAGE_SIZE}
+                  onPageChange={setProdPage}
+                  label="Products pagination"
+                  itemLabel="products"
+                />
+              </div>
+            )}
+
+            {/* CATEGORIES */}
+            {tab === "categories" && (
+              <div className="panel-card">
+                <div className="dash-card-head">
+                  <div>
+                    <h2>Categories ({categories.length})</h2>
+                    <p style={{ color: "var(--ink-muted)", fontSize: 13.5 }}>
+                      Controls header menu, shop filters, and collections page.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => {
+                      setEditingCatSlug(null);
+                      setCatForm({ name: "", slug: "", description: "", image: "cat-1.jpg", status: "Active" });
+                      setCatModal(true);
+                    }}
+                  >
+                    <IconPlus size={14} /> Add Category
+                  </button>
+                </div>
+
+                <div className="address-grid">
+                  {categories.map((cat, idx) => {
