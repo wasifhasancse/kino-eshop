@@ -847,3 +847,60 @@ export function AdminView() {
                         <th className="col-index">#</th>
                         <th>Order ID</th>
                         <th>Customer</th>
+                        <th>Date</th>
+                        <th>Payment</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Details</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pagedOrders.map((o, idx) => (
+                        <tr key={o.orderNumber}>
+                          <td className="col-index">{orderStart + idx + 1}</td>
+                          <td><strong>{o.orderNumber}</strong></td>
+                          <td>
+                            <div>
+                              <strong>{o.customerName}</strong>
+                              <div style={{ fontSize: 12, color: "var(--ink-muted)" }}>{o.email}</div>
+                            </div>
+                          </td>
+                          <td>{o.placedAt}</td>
+                          <td>{o.payment}</td>
+                          <td><strong>{money(o.total)}</strong></td>
+                          <td>
+                            <select
+                              className="select-control"
+                              style={{ height: 32, fontSize: 12.5 }}
+                              value={o.status}
+                              onChange={(e) => updateOrderStatus(o.orderNumber, e.target.value)}
+                            >
+                              {ORDER_STATUSES.map((s) => (
+                                <option key={s} value={s}>{s}</option>
+                              ))}
+                            </select>
+                          </td>
+                          <td>
+                            <button type="button" className="btn btn-outline btn-sm" onClick={() => setOrderModal(o)}>
+                              Inspect
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <Pagination
+                  page={safeOrderPage}
+                  totalItems={filteredOrders.length}
+                  pageSize={ORDER_PAGE_SIZE}
+                  onPageChange={setOrderPage}
+                  label="Orders pagination"
+                  itemLabel="orders"
+                />
+              </div>
+            )}
+
+            {/* USERS */}
+            {tab === "users" && (
