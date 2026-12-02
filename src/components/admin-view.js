@@ -791,3 +791,59 @@ export function AdminView() {
                               setBrandModal(true);
                             }}
                           >
+                            <IconEdit size={13} /> Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="cart-remove-pill"
+                            onClick={() =>
+                              setConfirmState({
+                                title: "Delete Brand?",
+                                itemName: brand.name,
+                                itemMeta: `Origin: ${brand.origin} · ${count} product(s)`,
+                                description:
+                                  "This removes the brand from partner listings and new product brand options.",
+                                confirmLabel: "Delete Brand",
+                                onConfirm: () => deleteBrand(brand.id),
+                              })
+                            }
+                          >
+                            <IconTrash size={13} /> Delete
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* ORDERS */}
+            {tab === "orders" && (
+              <div className="panel-card">
+                <div className="dash-card-head" style={{ flexWrap: "wrap", gap: 10 }}>
+                  <h2>Orders ({filteredOrders.length})</h2>
+                  <div className="filter-pills-row" style={{ marginBottom: 0 }}>
+                    {["All", ...ORDER_STATUSES].map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        className={`view-tab ${orderFilter === s ? "is-active" : ""}`}
+                        onClick={() => {
+                          setOrderFilter(s);
+                          setOrderPage(1);
+                        }}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="admin-table-wrap">
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th className="col-index">#</th>
+                        <th>Order ID</th>
+                        <th>Customer</th>
