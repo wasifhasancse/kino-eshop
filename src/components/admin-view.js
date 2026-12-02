@@ -677,3 +677,60 @@ export function AdminView() {
 
                 <div className="address-grid">
                   {categories.map((cat, idx) => {
+                    const count = products.filter((p) => p.category === cat.slug).length;
+                    return (
+                      <article key={cat.slug} className="address-card">
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
+                          <span className="index-pill">#{String(idx + 1).padStart(2, "0")}</span>
+                          <span className={`badge ${statusBadge(cat.status || "Active")}`}>
+                            {cat.status || "Active"}
+                          </span>
+                        </div>
+                        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+                          <div className="category-thumb" style={{ width: 52, height: 52 }}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={`/img/${cat.image}`} alt={cat.name} />
+                          </div>
+                          <div>
+                            <strong>{cat.name}</strong>
+                            <div style={{ fontSize: 12, color: "var(--ink-muted)" }}>
+                              /{cat.slug} · {count} product(s)
+                            </div>
+                          </div>
+                        </div>
+                        <p>{cat.description}</p>
+                        <div className="address-card-actions">
+                          <button
+                            type="button"
+                            className="cart-action-pill"
+                            onClick={() => {
+                              setEditingCatSlug(cat.slug);
+                              setCatForm({ ...cat });
+                              setCatModal(true);
+                            }}
+                          >
+                            <IconEdit size={13} /> Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="cart-remove-pill"
+                            onClick={() =>
+                              setConfirmState({
+                                title: "Delete Category?",
+                                itemName: cat.name,
+                                itemMeta: `Slug: /${cat.slug} · ${count} product(s) linked`,
+                                description:
+                                  "Removing this category hides it from the header menu, shop sidebar, and collections page.",
+                                confirmLabel: "Delete Category",
+                                onConfirm: () => deleteCategory(cat.slug),
+                              })
+                            }
+                          >
+                            <IconTrash size={13} /> Delete
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
