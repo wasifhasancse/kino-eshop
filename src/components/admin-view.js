@@ -1130,3 +1130,60 @@ export function AdminView() {
                 </div>
                 <div style={{ display: "grid", gap: 12 }}>
                   {pagedReviews.map((r, idx) => (
+                    <article key={r.id} className="review-card" style={{ background: "var(--surface)" }}>
+                      <div className="review-head" style={{ flexWrap: "wrap" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                          <span className="index-pill">#{reviewStart + idx + 1}</span>
+                          <div>
+                            <strong>{r.author}</strong> ·{" "}
+                            <Link href={`/detail/${r.productId}`} style={{ color: "var(--ink-secondary)", textDecoration: "underline" }}>
+                              {r.productName}
+                            </Link>
+                            <div className="review-date">{r.date}</div>
+                          </div>
+                        </div>
+                        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                          <span className={`badge ${statusBadge(r.status)}`}>{r.status}</span>
+                          <button
+                            type="button"
+                            className="cart-action-pill"
+                            onClick={() => setReviewStatus(r.id, r.status === "Approved" ? "Hidden" : "Approved")}
+                          >
+                            {r.status === "Approved" ? "Hide" : "Approve"}
+                          </button>
+                          <button
+                            type="button"
+                            className="cart-remove-pill"
+                            onClick={() =>
+                              setConfirmState({
+                                title: "Delete Review?",
+                                itemName: `${r.author} on ${r.productName}`,
+                                itemMeta: `${r.rating} ★ · ${r.date}`,
+                                description:
+                                  "This permanently deletes the customer review from the product page and moderation queue.",
+                                confirmLabel: "Delete Review",
+                                onConfirm: () => deleteReview(r.id),
+                              })
+                            }
+                          >
+                            <IconTrash size={13} />
+                          </button>
+                        </div>
+                      </div>
+                      <RatingStars rating={r.rating} />
+                      <p>{r.text}</p>
+                    </article>
+                  ))}
+                </div>
+                <Pagination
+                  page={safeReviewPage}
+                  totalItems={filteredReviews.length}
+                  pageSize={REVIEW_PAGE_SIZE}
+                  onPageChange={setReviewPage}
+                  label="Admin reviews pagination"
+                  itemLabel="reviews"
+                />
+              </div>
+            )}
+
+            {/* SETTINGS */}
