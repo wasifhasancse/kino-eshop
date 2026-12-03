@@ -1074,3 +1074,59 @@ export function AdminView() {
                             <td>
                               <button
                                 type="button"
+                                className="cart-remove-pill"
+                                onClick={() =>
+                                  setConfirmState({
+                                    title: "Delete Promo Code?",
+                                    itemName: c.code,
+                                    itemMeta: `${c.label} · Used ${c.usageCount || 0} times`,
+                                    description:
+                                      "Shoppers will no longer be able to apply this code on Cart, Deals, or Checkout.",
+                                    confirmLabel: "Delete Coupon",
+                                    onConfirm: () => deleteCoupon(c.code),
+                                  })
+                                }
+                              >
+                                <IconTrash size={13} /> Delete
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <Pagination
+                    page={safeCouponPage}
+                    totalItems={coupons.length}
+                    pageSize={COUPON_PAGE_SIZE}
+                    onPageChange={setCouponPage}
+                    label="Coupons pagination"
+                    itemLabel="coupons"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* REVIEWS */}
+            {tab === "reviews" && (
+              <div className="panel-card">
+                <div className="dash-card-head" style={{ flexWrap: "wrap", gap: 10 }}>
+                  <h2>Reviews Moderation ({filteredReviews.length})</h2>
+                  <div className="filter-pills-row" style={{ marginBottom: 0 }}>
+                    {["All", "Approved", "Hidden"].map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        className={`view-tab ${reviewFilter === s ? "is-active" : ""}`}
+                        onClick={() => {
+                          setReviewFilter(s);
+                          setReviewPage(1);
+                        }}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div style={{ display: "grid", gap: 12 }}>
+                  {pagedReviews.map((r, idx) => (
