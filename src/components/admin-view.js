@@ -904,3 +904,59 @@ export function AdminView() {
 
             {/* USERS */}
             {tab === "users" && (
+              <div className="panel-card">
+                <div className="dash-card-head">
+                  <h2>Registered Users ({users.length})</h2>
+                </div>
+                <div className="admin-table-wrap">
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th className="col-index">#</th>
+                        <th>User</th>
+                        <th>Phone</th>
+                        <th>Orders</th>
+                        <th>Total Spend</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pagedUsers.map((u, idx) => {
+                        const uOrders = orders.filter((o) => o.userId === u.id || o.email === u.email);
+                        const spend = uOrders
+                          .filter((o) => o.status !== "Cancelled")
+                          .reduce((s, o) => s + (Number(o.total) || 0), 0);
+                        return (
+                          <tr key={u.id}>
+                            <td className="col-index">{userStart + idx + 1}</td>
+                            <td>
+                              <div>
+                                <strong>{u.name}</strong>
+                                <div style={{ fontSize: 12, color: "var(--ink-muted)" }}>{u.email}</div>
+                              </div>
+                            </td>
+                            <td>{u.phone || "—"}</td>
+                            <td>{uOrders.length}</td>
+                            <td><strong>{money(spend)}</strong></td>
+                            <td>
+                              <select
+                                className="select-control"
+                                style={{ height: 32, fontSize: 12.5 }}
+                                value={u.role}
+                                onChange={(e) => updateUserRole(u.id, e.target.value)}
+                              >
+                                <option value="user">user</option>
+                                <option value="admin">admin</option>
+                              </select>
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                className={`badge ${statusBadge(u.status)}`}
+                                style={{ border: 0, cursor: "pointer" }}
+                                onClick={() => toggleUserStatus(u.id)}
+                              >
+                                {u.status}
+                              </button>
+                            </td>
