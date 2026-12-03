@@ -960,3 +960,60 @@ export function AdminView() {
                                 {u.status}
                               </button>
                             </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                <Pagination
+                  page={safeUserPage}
+                  totalItems={users.length}
+                  pageSize={USER_PAGE_SIZE}
+                  onPageChange={setUserPage}
+                  label="Users pagination"
+                  itemLabel="users"
+                />
+              </div>
+            )}
+
+            {/* COUPONS */}
+            {tab === "coupons" && (
+              <div style={{ display: "grid", gap: 20 }}>
+                <div className="panel-card">
+                  <h3>Create Promo Code</h3>
+                  <form
+                    onSubmit={handleAddCoupon}
+                    className="form-grid"
+                    style={{ gridTemplateColumns: "1fr 140px 120px 1.4fr auto", alignItems: "end" }}
+                  >
+                    <div className="form-field">
+                      <label htmlFor="cp-code">Code</label>
+                      <input
+                        id="cp-code"
+                        className="input"
+                        required
+                        placeholder="DHAKA15"
+                        value={couponForm.code}
+                        onChange={(e) => setCouponForm({ ...couponForm, code: e.target.value.toUpperCase() })}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="cp-type">Type</label>
+                      <select
+                        id="cp-type"
+                        className="select"
+                        value={couponForm.type}
+                        onChange={(e) => setCouponForm({ ...couponForm, type: e.target.value })}
+                      >
+                        <option value="percent">Percent %</option>
+                        <option value="shipping">Free Ship</option>
+                      </select>
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="cp-val">Value</label>
+                      <input
+                        id="cp-val"
+                        className="input"
+                        type="number"
