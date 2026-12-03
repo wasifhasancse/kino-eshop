@@ -1017,3 +1017,60 @@ export function AdminView() {
                         id="cp-val"
                         className="input"
                         type="number"
+                        min="0"
+                        max="80"
+                        disabled={couponForm.type === "shipping"}
+                        value={couponForm.value}
+                        onChange={(e) => setCouponForm({ ...couponForm, value: e.target.value })}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="cp-label">Description</label>
+                      <input
+                        id="cp-label"
+                        className="input"
+                        placeholder="15% off winter edit"
+                        value={couponForm.label}
+                        onChange={(e) => setCouponForm({ ...couponForm, label: e.target.value })}
+                      />
+                    </div>
+                    <button type="submit" className="btn btn-primary" style={{ height: 42 }}>
+                      Add
+                    </button>
+                  </form>
+                </div>
+
+                <div className="panel-card">
+                  <h3>Active &amp; Saved Coupons ({coupons.length})</h3>
+                  <div className="admin-table-wrap">
+                    <table className="admin-table">
+                      <thead>
+                        <tr>
+                          <th className="col-index">#</th>
+                          <th>Code</th>
+                          <th>Offer</th>
+                          <th>Uses</th>
+                          <th>Status</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {pagedCoupons.map((c, idx) => (
+                          <tr key={c.code}>
+                            <td className="col-index">{couponStart + idx + 1}</td>
+                            <td><strong>{c.code}</strong></td>
+                            <td>{c.label}</td>
+                            <td>{c.usageCount || 0}</td>
+                            <td>
+                              <button
+                                type="button"
+                                className={`badge ${c.active ? "badge-success" : "badge-muted"}`}
+                                style={{ border: 0, cursor: "pointer" }}
+                                onClick={() => toggleCoupon(c.code)}
+                              >
+                                {c.active ? "Active" : "Paused"}
+                              </button>
+                            </td>
+                            <td>
+                              <button
+                                type="button"
