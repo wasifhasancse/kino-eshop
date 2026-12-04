@@ -1187,3 +1187,60 @@ export function AdminView() {
             )}
 
             {/* SETTINGS */}
+            {tab === "settings" && (
+              <div style={{ display: "grid", gap: 20 }}>
+                <div className="panel-card">
+                  <h2>Store Settings</h2>
+                  <form onSubmit={handleSaveSettings} className="form-grid">
+                    <div className="form-field"><label htmlFor="st-name">Store Name</label><input id="st-name" className="input" value={activeSettings.name} onChange={(e) => setSettingsDraft({ ...activeSettings, name: e.target.value })} /></div>
+                    <div className="form-field"><label htmlFor="st-tagline">Tagline</label><input id="st-tagline" className="input" value={activeSettings.tagline} onChange={(e) => setSettingsDraft({ ...activeSettings, tagline: e.target.value })} /></div>
+                    <div className="form-field is-full"><label htmlFor="st-announcement">Announcement Bar Message</label><input id="st-announcement" className="input" value={activeSettings.announcement} onChange={(e) => setSettingsDraft({ ...activeSettings, announcement: e.target.value })} /></div>
+                    <div className="form-field is-full"><label htmlFor="st-address">Store Address</label><input id="st-address" className="input" value={activeSettings.address} onChange={(e) => setSettingsDraft({ ...activeSettings, address: e.target.value })} /></div>
+                    <div className="form-field"><label htmlFor="st-phone">Support Phone</label><input id="st-phone" className="input" value={activeSettings.phone} onChange={(e) => setSettingsDraft({ ...activeSettings, phone: e.target.value })} /></div>
+                    <div className="form-field"><label htmlFor="st-email">Support Email</label><input id="st-email" className="input" value={activeSettings.email} onChange={(e) => setSettingsDraft({ ...activeSettings, email: e.target.value })} /></div>
+                    <div className="form-field"><label htmlFor="st-free">Free Shipping Threshold (USD base)</label><input id="st-free" className="input" type="number" value={activeSettings.freeShippingThreshold} onChange={(e) => setSettingsDraft({ ...activeSettings, freeShippingThreshold: e.target.value })} /></div>
+                    <div className="form-field"><label htmlFor="st-flat">Flat Standard Shipping (USD base)</label><input id="st-flat" className="input" type="number" value={activeSettings.flatShipping} onChange={(e) => setSettingsDraft({ ...activeSettings, flatShipping: e.target.value })} /></div>
+                    <div className="form-field"><label htmlFor="st-tax">Tax Rate (e.g. 0.0825)</label><input id="st-tax" className="input" type="number" step="0.0025" value={activeSettings.taxRate} onChange={(e) => setSettingsDraft({ ...activeSettings, taxRate: e.target.value })} /></div>
+                    <div className="form-field"><label htmlFor="st-hours">Business Hours</label><input id="st-hours" className="input" value={activeSettings.hours} onChange={(e) => setSettingsDraft({ ...activeSettings, hours: e.target.value })} /></div>
+                    <div className="form-field is-full">
+                      <button type="submit" className="btn btn-primary">
+                        <IconCheck size={15} /> Save Settings
+                      </button>
+                    </div>
+                  </form>
+                </div>
+
+                <div className="panel-card" style={{ borderColor: "#fecdd3" }}>
+                  <h3>Reset Demo Data</h3>
+                  <p style={{ color: "var(--ink-secondary)", fontSize: 14, marginBottom: 14 }}>
+                    Restore products, categories, brands, orders, coupons, reviews, users, and settings back to clean initial seed data.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() =>
+                      setConfirmState({
+                        title: "Reset All Demo Data?",
+                        itemName: "Entire local storefront database",
+                        itemMeta: "Products, categories, brands, orders, users, coupons & reviews",
+                        description:
+                          "All custom edits, added products, placed orders, and reviews stored in this browser will be restored to default seed data.",
+                        confirmLabel: "Reset Everything",
+                        onConfirm: () => {
+                          resetDemoData();
+                          setSettingsDraft(null);
+                        },
+                      })
+                    }
+                  >
+                    <IconRefresh size={14} /> Reset All Demo Data
+                  </button>
+                </div>
+              </div>
+            )}
+          </main>
+        </div>
+      </section>
+
+      {/* Product Modal */}
+      <Modal
