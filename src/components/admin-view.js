@@ -1357,3 +1357,59 @@ export function AdminView() {
             <div style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>{brandForm.origin || "Origin"}</div>
           </div>
         </div>
+        <form id="admin-brand-form" onSubmit={handleSaveBrand} className="form-grid">
+          <div className="form-field"><label>Brand Name</label><input className="input" required value={brandForm.name} onChange={(e) => setBrandForm({ ...brandForm, name: e.target.value })} /></div>
+          <div className="form-field"><label>Origin Country</label><input className="input" value={brandForm.origin} onChange={(e) => setBrandForm({ ...brandForm, origin: e.target.value })} /></div>
+          <div className="form-field"><label>Logo</label><select className="select" value={brandForm.logo} onChange={(e) => setBrandForm({ ...brandForm, logo: e.target.value })}>{VENDOR_LOGOS.map((l) => <option key={l} value={l}>{l}</option>)}</select></div>
+          <div className="form-field"><label>Status</label><select className="select" value={brandForm.status} onChange={(e) => setBrandForm({ ...brandForm, status: e.target.value })}><option value="Active">Active</option><option value="Hidden">Hidden</option></select></div>
+          <div className="form-field is-full"><label>Description</label><input className="input" value={brandForm.description} onChange={(e) => setBrandForm({ ...brandForm, description: e.target.value })} /></div>
+        </form>
+      </Modal>
+
+      {/* Order Inspect Modal */}
+      <Modal
+        open={Boolean(liveOrderInspect)}
+        onClose={() => setOrderModal(null)}
+        size="lg"
+        badge={liveOrderInspect?.status}
+        title={liveOrderInspect ? `Order ${liveOrderInspect.orderNumber}` : ""}
+        subtitle={liveOrderInspect ? `Placed ${liveOrderInspect.placedAt} · ${liveOrderInspect.payment}` : ""}
+        footer={
+          liveOrderInspect && (
+            <>
+              <select
+                className="select-control"
+                value={liveOrderInspect.status}
+                onChange={(e) => updateOrderStatus(liveOrderInspect.orderNumber, e.target.value)}
+                aria-label="Update order status"
+              >
+                {ORDER_STATUSES.map((s) => (
+                  <option key={s} value={s}>Status: {s}</option>
+                ))}
+              </select>
+              <button type="button" className="btn btn-dark" onClick={() => setOrderModal(null)}>
+                Done
+              </button>
+            </>
+          )
+        }
+      >
+        {liveOrderInspect && (
+          <>
+            <div className="dash-split" style={{ marginBottom: 18 }}>
+              <div className="confirm-target-box" style={{ marginBottom: 0 }}>
+                <span className="pc-category">Customer</span>
+                <strong style={{ display: "block", marginTop: 4 }}>{liveOrderInspect.customerName}</strong>
+                <span>{liveOrderInspect.email}</span>
+              </div>
+              <div className="confirm-target-box" style={{ marginBottom: 0 }}>
+                <span className="pc-category">Shipping ({liveOrderInspect.deliveryLabel})</span>
+                <strong style={{ display: "block", marginTop: 4 }}>{liveOrderInspect.country || "Bangladesh"}</strong>
+                <span>{liveOrderInspect.addressLine}</span>
+              </div>
+            </div>
+
+            <div className="admin-table-wrap">
+              <table className="admin-table" style={{ minWidth: 460 }}>
+                <thead>
+                  <tr>
