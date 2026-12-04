@@ -1244,3 +1244,59 @@ export function AdminView() {
 
       {/* Product Modal */}
       <Modal
+        open={prodModal}
+        onClose={() => setProdModal(false)}
+        size="lg"
+        badge={editingProdId ? "Edit Item" : "New Item"}
+        title={editingProdId ? "Edit Product Details" : "Add New Product"}
+        subtitle="Changes publish immediately to the live storefront, search, and collections."
+        footer={
+          <>
+            <button type="button" className="btn btn-outline" onClick={() => setProdModal(false)}>
+              Cancel
+            </button>
+            <button type="submit" form="admin-product-form" className="btn btn-primary">
+              <IconCheck size={15} />
+              <span>{editingProdId ? "Save Changes" : "Create Product"}</span>
+            </button>
+          </>
+        }
+      >
+        <div className="modal-preview-strip">
+          <div className="modal-preview-thumb">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/img/${prodForm.image}`} alt={prodForm.name || "Product preview"} />
+          </div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <strong style={{ display: "block", fontSize: 15 }}>
+              {prodForm.name || "Untitled Product"}
+            </strong>
+            <span style={{ fontSize: 13, color: "var(--ink-muted)" }}>
+              {money(Number(prodForm.price) || 0)}
+              {prodPreviewDiscount > 0 ? ` · ${prodPreviewDiscount}% OFF` : ""}
+              {` · ${prodForm.stock} in stock`}
+            </span>
+          </div>
+          <span className={`badge ${statusBadge(prodForm.status)}`}>{prodForm.status}</span>
+        </div>
+
+        <form id="admin-product-form" onSubmit={handleSaveProduct} className="form-grid">
+          <div className="form-field is-full"><label>Product Name</label><input className="input" required value={prodForm.name} onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })} /></div>
+          <div className="form-field"><label>SKU</label><input className="input" value={prodForm.sku} onChange={(e) => setProdForm({ ...prodForm, sku: e.target.value })} placeholder="KN-NEW-13" /></div>
+          <div className="form-field"><label>Badge</label><input className="input" value={prodForm.badge} onChange={(e) => setProdForm({ ...prodForm, badge: e.target.value })} placeholder="New / Sale / Best Seller" /></div>
+          <div className="form-field"><label>Category</label><select className="select" value={prodForm.category} onChange={(e) => setProdForm({ ...prodForm, category: e.target.value })}>{categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select></div>
+          <div className="form-field"><label>Brand</label><select className="select" value={prodForm.brand} onChange={(e) => setProdForm({ ...prodForm, brand: e.target.value })}>{brands.map((b) => <option key={b.id} value={b.slug}>{b.name}</option>)}</select></div>
+          <div className="form-field"><label>Price (USD base)</label><input className="input" type="number" required min="1" value={prodForm.price} onChange={(e) => setProdForm({ ...prodForm, price: e.target.value })} /></div>
+          <div className="form-field"><label>Compare At (USD base)</label><input className="input" type="number" min="0" value={prodForm.compareAt} onChange={(e) => setProdForm({ ...prodForm, compareAt: e.target.value })} /></div>
+          <div className="form-field"><label>Stock Qty</label><input className="input" type="number" min="0" value={prodForm.stock} onChange={(e) => setProdForm({ ...prodForm, stock: e.target.value })} /></div>
+          <div className="form-field"><label>Status</label><select className="select" value={prodForm.status} onChange={(e) => setProdForm({ ...prodForm, status: e.target.value })}><option value="Active">Active</option><option value="Draft">Draft</option></select></div>
+          <div className="form-field"><label>Image</label><select className="select" value={prodForm.image} onChange={(e) => setProdForm({ ...prodForm, image: e.target.value })}>{AVAILABLE_IMAGES.map((img) => <option key={img} value={img}>{img}</option>)}</select></div>
+          <div className="form-field"><label>Primary Filter Color</label><select className="select" value={prodForm.color} onChange={(e) => setProdForm({ ...prodForm, color: e.target.value })}><option value="black">black</option><option value="white">white</option><option value="blue">blue</option></select></div>
+          <div className="form-field"><label>Color Variants (comma)</label><input className="input" value={prodForm.colorsText} onChange={(e) => setProdForm({ ...prodForm, colorsText: e.target.value })} /></div>
+          <div className="form-field"><label>Size Variants (comma)</label><input className="input" value={prodForm.sizesText} onChange={(e) => setProdForm({ ...prodForm, sizesText: e.target.value })} /></div>
+          <div className="form-field is-full"><label>Short Description</label><textarea className="textarea" style={{ minHeight: 80 }} value={prodForm.shortDescription} onChange={(e) => setProdForm({ ...prodForm, shortDescription: e.target.value })} /></div>
+        </form>
+      </Modal>
+
+      {/* Category Modal */}
+      <Modal
