@@ -1300,3 +1300,60 @@ export function AdminView() {
 
       {/* Category Modal */}
       <Modal
+        open={catModal}
+        onClose={() => setCatModal(false)}
+        badge={editingCatSlug ? "Edit Category" : "New Category"}
+        title={editingCatSlug ? "Edit Category" : "Add New Category"}
+        subtitle="Appears across the navigation dropdown, shop filters, and collections."
+        footer={
+          <>
+            <button type="button" className="btn btn-outline" onClick={() => setCatModal(false)}>Cancel</button>
+            <button type="submit" form="admin-cat-form" className="btn btn-primary">Save Category</button>
+          </>
+        }
+      >
+        <div className="modal-preview-strip">
+          <div className="modal-preview-thumb">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/img/${catForm.image}`} alt={catForm.name || "Category preview"} />
+          </div>
+          <div>
+            <strong>{catForm.name || "Category Name"}</strong>
+            <div style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>
+              /shop?category={catForm.slug || String(catForm.name || "slug").toLowerCase().replace(/[^a-z0-9]+/g, "-")}
+            </div>
+          </div>
+        </div>
+        <form id="admin-cat-form" onSubmit={handleSaveCategory} className="form-grid">
+          <div className="form-field"><label>Name</label><input className="input" required value={catForm.name} onChange={(e) => setCatForm({ ...catForm, name: e.target.value })} /></div>
+          <div className="form-field"><label>Slug</label><input className="input" disabled={Boolean(editingCatSlug)} placeholder="auto-from-name" value={catForm.slug} onChange={(e) => setCatForm({ ...catForm, slug: e.target.value })} /></div>
+          <div className="form-field is-full"><label>Description</label><input className="input" value={catForm.description} onChange={(e) => setCatForm({ ...catForm, description: e.target.value })} /></div>
+          <div className="form-field"><label>Image</label><select className="select" value={catForm.image} onChange={(e) => setCatForm({ ...catForm, image: e.target.value })}>{AVAILABLE_IMAGES.map((img) => <option key={img} value={img}>{img}</option>)}</select></div>
+          <div className="form-field"><label>Status</label><select className="select" value={catForm.status} onChange={(e) => setCatForm({ ...catForm, status: e.target.value })}><option value="Active">Active</option><option value="Hidden">Hidden</option></select></div>
+        </form>
+      </Modal>
+
+      {/* Brand Modal */}
+      <Modal
+        open={brandModal}
+        onClose={() => setBrandModal(false)}
+        badge={editingBrandId ? "Edit Brand" : "New Brand"}
+        title={editingBrandId ? "Edit Partner Brand" : "Add Partner Brand"}
+        subtitle="Displayed in the storefront brand marquee and product metadata."
+        footer={
+          <>
+            <button type="button" className="btn btn-outline" onClick={() => setBrandModal(false)}>Cancel</button>
+            <button type="submit" form="admin-brand-form" className="btn btn-primary">Save Brand</button>
+          </>
+        }
+      >
+        <div className="modal-preview-strip">
+          <div className="modal-preview-thumb" style={{ width: 72, height: 48 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/img/${brandForm.logo}`} alt={brandForm.name || "Brand preview"} />
+          </div>
+          <div>
+            <strong>{brandForm.name || "Brand Name"}</strong>
+            <div style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>{brandForm.origin || "Origin"}</div>
+          </div>
+        </div>
