@@ -120,18 +120,23 @@ export function Header() {
   }, [isHome]);
 
   const cartItems = cart
-    .map((entry) => ({ ...entry, product: getProductById(entry.id) }))
+    .map((entry) => ({ ...entry, product: findProduct(entry.id) }))
     .filter((entry) => entry.product);
 
   const wishlistItems = favorites
-    .map((id) => getProductById(id))
+    .map((id) => findProduct(id))
     .filter(Boolean);
 
   const wishlistTotalValue = wishlistItems.reduce((sum, item) => sum + item.price, 0);
+  const freeShippingThreshold = Number(storeSettings.freeShippingThreshold) || 200;
   const freeShippingPct = Math.min(
     100,
-    Math.round((totals.subtotal / STORE_INFO.freeShippingThreshold) * 100)
+    Math.round((totals.subtotal / freeShippingThreshold) * 100)
   );
+  const activeCategories = categories.filter((c) => c.status !== "Hidden");
+  const userInitials = currentUser
+    ? currentUser.name.split(" ").filter(Boolean).map((p) => p[0]).join("").slice(0, 2).toUpperCase()
+    : "";
 
   function isActive(href) {
     if (href === "/") return pathname === "/";
