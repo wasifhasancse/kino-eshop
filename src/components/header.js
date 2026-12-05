@@ -26,6 +26,7 @@ import {
   IconUser,
   IconX,
 } from "./icons";
+import { ConfirmDeleteModal } from "./modals";
 import { useStore } from "./storefront-context";
 import { RatingStars } from "./ui";
 
@@ -44,6 +45,12 @@ export function Header() {
   const isHome = pathname === "/";
 
   const {
+    categories,
+    storeSettings,
+    findProduct,
+    currentUser,
+    isAdmin,
+    logout,
     cart,
     favorites,
     totals,
@@ -65,13 +72,15 @@ export function Header() {
   const [searchText, setSearchText] = useState("");
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [currencyOpen, setCurrencyOpen] = useState(false);
-  const [activePopover, setActivePopover] = useState(""); // "" | "wishlist" | "cart"
+  const [activePopover, setActivePopover] = useState(""); // "" | "wishlist" | "cart" | "account"
+  const [confirmClearWish, setConfirmClearWish] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const catRef = useRef(null);
   const currRef = useRef(null);
   const wishlistRef = useRef(null);
   const cartRef = useRef(null);
+  const accountRef = useRef(null);
 
   useEffect(() => {
     function handleOutsideClick(event) {
@@ -83,7 +92,8 @@ export function Header() {
       }
       const inWishlist = wishlistRef.current && wishlistRef.current.contains(event.target);
       const inCart = cartRef.current && cartRef.current.contains(event.target);
-      if (!inWishlist && !inCart) {
+      const inAccount = accountRef.current && accountRef.current.contains(event.target);
+      if (!inWishlist && !inCart && !inAccount) {
         setActivePopover("");
       }
     }
