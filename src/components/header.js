@@ -170,7 +170,14 @@ export function Header() {
           </div>
           <div className="pop-header-actions">
             {wishlistItems.length > 0 && (
-              <button type="button" className="pop-text-btn" onClick={clearFavorites}>
+              <button
+                type="button"
+                className="pop-text-btn"
+                onClick={() => {
+                  setActivePopover("");
+                  setConfirmClearWish(true);
+                }}
+              >
                 Clear all
               </button>
             )}
@@ -321,7 +328,7 @@ export function Header() {
               <IconCart size={22} />
             </span>
             <h5>Your bag is empty</h5>
-            <p>Add curated essentials and enjoy complimentary shipping over {money(STORE_INFO.freeShippingThreshold)}.</p>
+            <p>Add curated essentials and enjoy complimentary shipping over {money(freeShippingThreshold)}.</p>
             <Link href="/shop" className="btn btn-primary btn-sm" onClick={closeAll}>
               Start Shopping
             </Link>
@@ -468,9 +475,83 @@ export function Header() {
     );
   }
 
+  function renderAccountPopover() {
+    if (activePopover !== "account") return null;
+    return (
+      <div className="pop-card" style={{ width: 290 }} role="dialog" aria-label="Account menu">
+        <span className="pop-caret" aria-hidden="true" />
+        {currentUser ? (
+          <>
+            <div className="pop-header">
+              <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                <span className="profile-avatar is-sm">{userInitials}</span>
+                <div style={{ minWidth: 0 }}>
+                  <strong style={{ display: "block", fontSize: 13.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {currentUser.name}
+                  </strong>
+                  <span style={{ fontSize: 11.5, color: "var(--ink-muted)" }}>{isAdmin ? "Admin" : currentUser.tier}</span>
+                </div>
+              </div>
+              <button type="button" className="pop-close-btn" onClick={() => setActivePopover("")} aria-label="Close">
+                <IconX size={14} />
+              </button>
+            </div>
+            <div className="pop-list" style={{ gap: 4, padding: 8 }}>
+              <Link href="/account" className="dropdown-item" onClick={closeAll}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><IconUser size={15} /> My Profile</span>
+              </Link>
+              <Link href="/account?tab=orders" className="dropdown-item" onClick={closeAll}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><IconPackage size={15} /> Purchased Items</span>
+              </Link>
+              <Link href="/account?tab=addresses" className="dropdown-item" onClick={closeAll}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><IconMapPin size={15} /> Delivery Addresses</span>
+              </Link>
+              {isAdmin && (
+                <Link href="/admin" className="dropdown-item is-active" onClick={closeAll}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><IconDashboard size={15} /> Admin Dashboard</span>
+                </Link>
+              )}
+              <button
+                type="button"
+                className="dropdown-item"
+                style={{ color: "var(--danger)" }}
+                onClick={() => { logout(); setActivePopover(""); }}
+              >
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><IconLogOut size={15} /> Sign Out</span>
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="pop-empty" style={{ padding: "24px 20px" }}>
+            <span className="pop-empty-icon"><IconUser size={22} /></span>
+            <h5>Welcome to {storeSettings.name}</h5>
+            <p>Sign in with demo customer or admin credentials to unlock profile &amp; controls.</p>
+            <Link href="/login" className="btn btn-primary btn-sm btn-block" onClick={closeAll}>
+              Sign In / Demo Access
+            </Link>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   function renderActionButtons() {
     return (
       <div className="header-actions">
+        <div className="nav-popover-wrap" ref={accountRef}>
+          <button
+            type="button"
+            className={`icon-btn ${currentUser ? "is-signed-in" : ""} ${activePopover === "account" ? "is-popover-open" : ""}`}
+            aria-label="Account menu"
+            aria-expanded={activePopover === "account"}
+            title={currentUser ? currentUser.name : "Sign In"}
+            onClick={() => setActivePopover((curr) => (curr === "account" ? "" : "account"))}
+          >
+            {currentUser ? <span style={{ fontSize: 12, fontWeight: 800 }}>{userInitials}</span> : <IconUser size={18} />}
+          </button>
+          {renderAccountPopover()}
+        </div>
+
         <Link
           href="/shop?view=compare"
           className="icon-btn"
