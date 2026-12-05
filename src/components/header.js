@@ -622,8 +622,7 @@ export function Header() {
               <div className="announcement-copy">
                 <IconSparkles size={14} />
                 <span>
-                  Free shipping over <strong>{money(STORE_INFO.freeShippingThreshold)}</strong> · Use{" "}
-                  <strong>KINO20</strong> for 20% off
+                  {storeSettings.announcement || `Free shipping over ${money(freeShippingThreshold)} · Use KINO20 for 20% off`}
                 </span>
               </div>
               <div className="announcement-controls">
@@ -643,7 +642,7 @@ export function Header() {
               <Link href="/" className="brand-mark" onClick={closeAll}>
                 <span className="brand-tile">K</span>
                 <span className="brand-text">
-                  <span className="brand-name">{STORE_INFO.name}</span>
+                  <span className="brand-name">{storeSettings.name}</span>
                   <span className="brand-sub">Essentials</span>
                 </span>
               </Link>
@@ -696,7 +695,7 @@ export function Header() {
                   </button>
                   {categoriesOpen && (
                     <nav className="categories-panel" aria-label="Product categories">
-                      {CATEGORIES.map((category) => (
+                      {activeCategories.map((category) => (
                         <Link
                           key={category.slug}
                           href={`/shop?category=${category.slug}`}
@@ -723,7 +722,7 @@ export function Header() {
                 </nav>
               </div>
 
-              <a href={`tel:${STORE_INFO.phone.replace(/[^+\d]/g, "")}`} className="nav-support">
+              <a href={`tel:${String(storeSettings.phone || "").replace(/[^+\d]/g, "")}`} className="nav-support">
                 <IconPhone size={15} />
                 <span>
                   Support: <strong>{STORE_INFO.phone}</strong>
