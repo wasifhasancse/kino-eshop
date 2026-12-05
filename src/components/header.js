@@ -3,22 +3,27 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CATEGORIES, CURRENCIES, STORE_INFO, getProductById } from "../lib/catalog";
+import { CURRENCIES } from "../lib/catalog";
 import {
   IconArrowRight,
   IconCart,
   IconCheck,
   IconChevronDown,
   IconCompare,
+  IconDashboard,
   IconHeart,
   IconLock,
+  IconLogOut,
+  IconMapPin,
   IconMenu,
   IconMinus,
+  IconPackage,
   IconPhone,
   IconPlus,
   IconSearch,
   IconSparkles,
   IconTrash,
+  IconUser,
   IconX,
 } from "./icons";
 import { useStore } from "./storefront-context";
