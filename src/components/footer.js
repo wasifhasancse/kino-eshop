@@ -40,11 +40,13 @@ export function Footer() {
           <div className="footer-col">
             <h4>Your Account</h4>
             <div className="footer-links">
+              <Link href={currentUser ? "/account" : "/login"}>
+                {currentUser ? "My Profile" : "Sign In / Demo"}
+              </Link>
+              <Link href="/account?tab=orders">Purchased Items</Link>
               <Link href="/shop?view=favorites">Saved Wishlist</Link>
-              <Link href="/shop?view=compare">Compare Items</Link>
-              <Link href="/cart">Shopping Cart</Link>
-              <Link href="/checkout">Checkout</Link>
-              <Link href="/contact">Support & FAQs</Link>
+              <Link href="/cart">Shopping Bag</Link>
+              <Link href={isAdmin ? "/admin" : "/login?next=/admin"}>Admin Dashboard</Link>
             </div>
           </div>
 
@@ -52,25 +54,25 @@ export function Footer() {
             <h4>Get In Touch</h4>
             <div className="footer-contact-item">
               <IconMapPin size={16} />
-              <span>{STORE_INFO.address}</span>
+              <span>{storeSettings.address}</span>
             </div>
             <div className="footer-contact-item">
               <IconMail size={16} />
-              <span>{STORE_INFO.email}</span>
+              <span>{storeSettings.email}</span>
             </div>
             <div className="footer-contact-item">
               <IconPhone size={16} />
-              <span>{STORE_INFO.phone}</span>
+              <span>{storeSettings.phone}</span>
             </div>
             <div className="footer-contact-item">
               <IconClock size={16} />
-              <span>{STORE_INFO.hours}</span>
+              <span>{storeSettings.hours}</span>
             </div>
           </div>
         </div>
 
         <div className="footer-bottom">
-          <span>&copy; {new Date().getFullYear()} {STORE_INFO.name}. All rights reserved.</span>
+          <span>&copy; {new Date().getFullYear()} {storeSettings.name}. All rights reserved.</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/img/payments.png" alt="Accepted payment methods" className="footer-payments" />
         </div>
