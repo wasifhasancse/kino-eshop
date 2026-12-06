@@ -1,8 +1,11 @@
+"use client";
+
 import Link from "next/link";
-import { STORE_INFO } from "../lib/catalog";
 import { IconClock, IconMail, IconMapPin, IconPhone } from "./icons";
+import { useStore } from "./storefront-context";
 
 export function Footer() {
+  const { storeSettings, currentUser, isAdmin } = useStore();
   return (
     <footer className="site-footer">
       <div className="container">
@@ -11,9 +14,9 @@ export function Footer() {
             <Link href="/" className="brand-mark">
               <span className="brand-tile">K</span>
               <span className="brand-text">
-                <span className="brand-name">{STORE_INFO.name}</span>
+                <span className="brand-name">{storeSettings.name}</span>
                 <span className="brand-sub" style={{ color: "#8f98a6" }}>
-                  {STORE_INFO.tagline}
+                  {storeSettings.tagline}
                 </span>
               </span>
             </Link>
@@ -24,7 +27,7 @@ export function Footer() {
           </div>
 
           <div className="footer-col">
-            <h4>Explore KINO</h4>
+            <h4>Explore {storeSettings.name}</h4>
             <div className="footer-links">
               <Link href="/shop">All Products</Link>
               <Link href="/collections">Collections &amp; Sets</Link>
