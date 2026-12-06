@@ -21,6 +21,7 @@ import {
   IconShield,
   IconTruck,
 } from "./icons";
+import { JournalReaderModal } from "./modals";
 import { ProductCard } from "./product-card";
 import { useStore } from "./storefront-context";
 import { RatingStars } from "./ui";
@@ -53,7 +54,16 @@ function formatCountdown(secondsLeft) {
 }
 
 export function HomeView() {
-  const { addToCart, addBundleToCart, money, pushToast } = useStore();
+  const {
+    activeProducts: liveProducts,
+    categories: liveCategories,
+    brands: liveBrands,
+    findProduct,
+    addToCart,
+    addBundleToCart,
+    money,
+    pushToast,
+  } = useStore();
   const [slide, setSlide] = useState(0);
   const [paused, setPaused] = useState(false);
   const [trendingTab, setTrendingTab] = useState("all");
@@ -62,9 +72,11 @@ export function HomeView() {
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
-  const dealProduct = getProductById(5) || PRODUCTS[0];
-  const dealSavings = dealProduct.compareAt - dealProduct.price;
+  const dealProduct = findProduct(5) || liveProducts[0];
+  const dealSavings = dealProduct ? Math.max(0, (dealProduct.compareAt || 0) - dealProduct.price) : 0;
   const countdown = formatCountdown(secondsLeft);
+  const visibleCategories = liveCategories.filter((c) => c.status !== "Hidden");
+  const visibleBrands = liveBrands.filter((b) => b.status !== "Hidden");
 
   useEffect(() => {
     if (paused) return undefined;
