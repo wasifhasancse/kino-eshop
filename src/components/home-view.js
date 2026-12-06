@@ -4,14 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   BRAND_METRICS,
-  CATEGORIES,
   CURATED_BUNDLES,
   HERO_SLIDES,
   JOURNAL_ARTICLES,
-  PRODUCTS,
   PROMO_OFFERS,
   TESTIMONIALS,
-  getProductById,
 } from "../lib/catalog";
 import {
   IconArrowRight,
@@ -23,7 +20,6 @@ import {
   IconRotate,
   IconShield,
   IconTruck,
-  IconX,
 } from "./icons";
 import { ProductCard } from "./product-card";
 import { useStore } from "./storefront-context";
