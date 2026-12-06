@@ -102,7 +102,7 @@ export function HomeView() {
     return () => window.removeEventListener("keydown", onKey);
   }, [activeArticle]);
 
-  const rankedProducts = [...PRODUCTS]
+  const rankedProducts = [...liveProducts]
     .filter((item) => trendingTab === "all" || item.category === trendingTab)
     .sort((a, b) => b.reviewCount - a.reviewCount)
     .slice(0, 4);
@@ -239,7 +239,7 @@ export function HomeView() {
             </Link>
           </div>
           <div className="category-grid">
-            {CATEGORIES.map((category) => (
+            {visibleCategories.map((category) => (
               <Link
                 key={category.slug}
                 href={`/shop?category=${category.slug}`}
@@ -272,7 +272,7 @@ export function HomeView() {
             </Link>
           </div>
           <div className="product-grid">
-            {PRODUCTS.slice(0, 8).map((product) => (
+            {liveProducts.slice(0, 8).map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
@@ -357,7 +357,7 @@ export function HomeView() {
           </div>
           <div className="bundle-grid">
             {CURATED_BUNDLES.map((bundle) => {
-              const items = bundle.productIds.map((id) => getProductById(id)).filter(Boolean);
+              const items = bundle.productIds.map((id) => findProduct(id)).filter(Boolean);
               const originalSum = items.reduce((sum, item) => sum + item.price, 0);
               const bundlePrice = Math.max(0, originalSum - bundle.discount);
 
