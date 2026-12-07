@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FAQS, STORE_INFO } from "../lib/catalog";
+import { FAQS } from "../lib/catalog";
 import {
   IconCheck,
   IconChevronDown,
@@ -14,7 +14,7 @@ import { useStore } from "./storefront-context";
 import { Breadcrumb } from "./ui";
 
 export function ContactView() {
-  const { pushToast } = useStore();
+  const { storeSettings, pushToast } = useStore();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
@@ -118,7 +118,7 @@ export function ContactView() {
                   </span>
                   <div>
                     <h4>Flagship Studio</h4>
-                    <p>{STORE_INFO.address}</p>
+                    <p>{storeSettings.address}</p>
                   </div>
                 </div>
                 <div className="contact-info-item">
@@ -127,7 +127,7 @@ export function ContactView() {
                   </span>
                   <div>
                     <h4>Email</h4>
-                    <p>{STORE_INFO.email}</p>
+                    <p>{storeSettings.email}</p>
                   </div>
                 </div>
                 <div className="contact-info-item">
@@ -136,7 +136,7 @@ export function ContactView() {
                   </span>
                   <div>
                     <h4>Phone</h4>
-                    <p>{STORE_INFO.phone}</p>
+                    <p>{storeSettings.phone}</p>
                   </div>
                 </div>
                 <div className="contact-info-item">
@@ -145,7 +145,7 @@ export function ContactView() {
                   </span>
                   <div>
                     <h4>Hours</h4>
-                    <p>{STORE_INFO.hours}</p>
+                    <p>{storeSettings.hours}</p>
                   </div>
                 </div>
               </div>
