@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { CATEGORIES, CURATED_BUNDLES, PRODUCTS, getProductById } from "../lib/catalog";
+import { CURATED_BUNDLES } from "../lib/catalog";
 import { IconArrowRight, IconCart, IconSparkles } from "./icons";
 import { ProductCard } from "./product-card";
 import { useStore } from "./storefront-context";
 import { Breadcrumb } from "./ui";
 
 export function CollectionsView() {
-  const { addBundleToCart, money } = useStore();
+  const { activeProducts, categories, findProduct, addBundleToCart, money } = useStore();
+  const visibleCategories = categories.filter((c) => c.status !== "Hidden");
 
   return (
     <>
@@ -37,8 +38,8 @@ export function CollectionsView() {
             </Link>
           </div>
           <div className="collection-grid">
-            {CATEGORIES.map((category) => {
-              const count = PRODUCTS.filter((p) => p.category === category.slug).length;
+            {visibleCategories.map((category) => {
+              const count = activeProducts.filter((p) => p.category === category.slug).length;
               return (
                 <Link
                   key={category.slug}
