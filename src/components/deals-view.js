@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { COUPONS, PRODUCTS, getProductById } from "../lib/catalog";
 import { IconArrowRight, IconCart, IconCheck, IconTag } from "./icons";
 import { ProductCard } from "./product-card";
 import { useStore } from "./storefront-context";
@@ -18,7 +17,7 @@ function formatTimer(secondsLeft) {
 }
 
 export function DealsView() {
-  const { addToCart, applyCoupon, couponCode, money, pushToast } = useStore();
+  const { activeProducts, coupons, findProduct, addToCart, applyCoupon, couponCode, money, pushToast } = useStore();
   const [secondsLeft, setSecondsLeft] = useState(11 * 3600 + 24 * 60 + 50);
   const [copiedCode, setCopiedCode] = useState("");
 
@@ -30,9 +29,11 @@ export function DealsView() {
   }, []);
 
   const timer = formatTimer(secondsLeft);
-  const spotlight = getProductById(5) || PRODUCTS[0];
-  const saleProducts = [...PRODUCTS].sort(
-    (a, b) => (b.compareAt - b.price) / b.compareAt - (a.compareAt - a.price) / a.compareAt
+  const spotlight = findProduct(5) || activeProducts[0];
+  const saleProducts = [...activeProducts].sort(
+    (a, b) =>
+      ((b.compareAt || b.price) - b.price) / (b.compareAt || b.price) -
+      ((a.compareAt || a.price) - a.price) / (a.compareAt || a.price)
   );
 
   function handleCopy(code) {
