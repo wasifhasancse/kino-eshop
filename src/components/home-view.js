@@ -584,10 +584,10 @@ export function HomeView() {
           <div className="vendor-marquee">
             <div className="vendor-track">
               {[...Array(2)].flatMap((_, group) =>
-                [1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
-                  <div key={`${group}-${num}`} className="vendor-logo">
+                visibleBrands.map((brand) => (
+                  <div key={`${group}-${brand.id}`} className="vendor-logo" title={brand.name}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/img/vendor-${num}.jpg`} alt={`Partner brand ${num}`} loading="lazy" />
+                    <img src={`/img/${brand.logo}`} alt={brand.name} loading="lazy" />
                   </div>
                 ))
               )}
@@ -629,57 +629,12 @@ export function HomeView() {
       </section>
 
       {/* Journal Reader Modal */}
-      {activeArticle && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="journal-modal-title"
-          onClick={() => setActiveArticle(null)}
-        >
-          <div className="modal-card" onClick={(event) => event.stopPropagation()}>
-            <div className="modal-head">
-              <div>
-                <div className="journal-meta" style={{ marginBottom: 8 }}>
-                  <span className="badge badge-accent">{activeArticle.category}</span>
-                  <span>{activeArticle.date}</span>
-                  <span>· {activeArticle.readTime}</span>
-                </div>
-                <h2 id="journal-modal-title">{activeArticle.title}</h2>
-              </div>
-              <button
-                type="button"
-                className="icon-btn"
-                aria-label="Close article"
-                onClick={() => setActiveArticle(null)}
-              >
-                <IconX size={18} />
-              </button>
-            </div>
-            <div className="tab-prose" style={{ marginBottom: 22 }}>
-              {activeArticle.body.map((paragraph, idx) => (
-                <p key={idx}>{paragraph}</p>
-              ))}
-            </div>
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <Link
-                href={`/detail/${activeArticle.relatedProductId}`}
-                className="btn btn-primary"
-                onClick={() => setActiveArticle(null)}
-              >
-                Shop Featured Piece
-              </Link>
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => setActiveArticle(null)}
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <JournalReaderModal
+        article={activeArticle}
+        product={activeArticle ? findProduct(activeArticle.relatedProductId) : null}
+        money={money}
+        onClose={() => setActiveArticle(null)}
+      />
     </>
   );
 }
