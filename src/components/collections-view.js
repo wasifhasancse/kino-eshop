@@ -76,7 +76,7 @@ export function CollectionsView() {
           </div>
           <div className="bundle-grid">
             {CURATED_BUNDLES.map((bundle) => {
-              const items = bundle.productIds.map((id) => getProductById(id)).filter(Boolean);
+              const items = bundle.productIds.map((id) => findProduct(id)).filter(Boolean);
               const originalSum = items.reduce((sum, item) => sum + item.price, 0);
               const bundlePrice = Math.max(0, originalSum - bundle.discount);
 
@@ -136,7 +136,7 @@ export function CollectionsView() {
             </div>
           </div>
           <div className="product-grid">
-            {[PRODUCTS[0], PRODUCTS[2], PRODUCTS[5], PRODUCTS[8]].map((product) => (
+            {activeProducts.slice(0, 4).map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
