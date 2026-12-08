@@ -33,6 +33,8 @@ export function ShopView({ initialQuery = "", initialCategory = "", initialView 
   const router = useRouter();
   const catalogTopRef = useRef(null);
   const {
+    activeProducts: PRODUCTS,
+    categories: rawCategories,
     favorites,
     compared,
     addToCart,
@@ -42,6 +44,7 @@ export function ShopView({ initialQuery = "", initialCategory = "", initialView 
     clearCompare,
     money,
   } = useStore();
+  const CATEGORIES = rawCategories.filter((c) => c.status !== "Hidden");
 
   const [price, setPrice] = useState("all");
   const [color, setColor] = useState("all");
@@ -50,6 +53,7 @@ export function ShopView({ initialQuery = "", initialCategory = "", initialView 
   const [layout, setLayout] = useState("grid");
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [confirmState, setConfirmState] = useState(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const timerRef = useRef(null);
 
