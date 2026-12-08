@@ -35,6 +35,7 @@ export function DealsView() {
       ((b.compareAt || b.price) - b.price) / (b.compareAt || b.price) -
       ((a.compareAt || a.price) - a.price) / (a.compareAt || a.price)
   );
+  const activeCoupons = coupons.filter((c) => c.active);
 
   function handleCopy(code) {
     if (typeof window !== "undefined" && navigator.clipboard) {
@@ -115,7 +116,7 @@ export function DealsView() {
             </div>
           </div>
           <div className="promo-code-grid">
-            {Object.values(COUPONS).map((coupon) => {
+            {activeCoupons.map((coupon) => {
               const applied = couponCode === coupon.code;
               return (
                 <article key={coupon.code} className={`promo-ticket ${applied ? "is-applied" : ""}`}>
