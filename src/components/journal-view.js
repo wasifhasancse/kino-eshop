@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { JOURNAL_ARTICLES, getProductById } from "../lib/catalog";
-import { IconArrowRight, IconX } from "./icons";
+import { JOURNAL_ARTICLES } from "../lib/catalog";
+import { IconArrowRight } from "./icons";
+import { JournalReaderModal } from "./modals";
+import { useStore } from "./storefront-context";
 import { Breadcrumb } from "./ui";
 
 const TOPICS = ["All", ...new Set(JOURNAL_ARTICLES.map((article) => article.category))];
 
 export function JournalView() {
+  const { findProduct, money } = useStore();
   const [topic, setTopic] = useState("All");
   const [activeArticle, setActiveArticle] = useState(null);
 
