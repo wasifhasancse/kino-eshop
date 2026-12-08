@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CATEGORIES, PRODUCTS } from "../lib/catalog";
 import {
   IconCart,
   IconCompare,
@@ -14,10 +13,11 @@ import {
   IconTrash,
   IconX,
 } from "./icons";
+import { ConfirmDeleteModal } from "./modals";
 import { ProductCard } from "./product-card";
 import { ProductCardSkeleton } from "./skeletons";
 import { useStore } from "./storefront-context";
-import { Breadcrumb, EmptyState, RatingStars } from "./ui";
+import { Breadcrumb, EmptyState, Pagination, RatingStars } from "./ui";
 
 const PAGE_SIZE = 6;
 const PRICE_RANGES = [
