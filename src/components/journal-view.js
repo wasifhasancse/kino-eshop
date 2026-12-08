@@ -15,15 +15,6 @@ export function JournalView() {
   const [topic, setTopic] = useState("All");
   const [activeArticle, setActiveArticle] = useState(null);
 
-  useEffect(() => {
-    if (!activeArticle) return undefined;
-    function onKey(event) {
-      if (event.key === "Escape") setActiveArticle(null);
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [activeArticle]);
-
   const visibleArticles = JOURNAL_ARTICLES.filter(
     (article) => topic === "All" || article.category === topic
   );
@@ -59,7 +50,7 @@ export function JournalView() {
 
         <div className="journal-grid" style={{ paddingBottom: 48 }}>
           {visibleArticles.map((article) => {
-            const product = getProductById(article.relatedProductId);
+            const product = findProduct(article.relatedProductId);
             return (
               <article key={article.id} className="journal-card">
                 <div className="journal-media">
@@ -95,57 +86,12 @@ export function JournalView() {
         </div>
       </section>
 
-      {activeArticle && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="journal-page-modal-title"
-          onClick={() => setActiveArticle(null)}
-        >
-          <div className="modal-card" onClick={(event) => event.stopPropagation()}>
-            <div className="modal-head">
-              <div>
-                <div className="journal-meta" style={{ marginBottom: 8 }}>
-                  <span className="badge badge-accent">{activeArticle.category}</span>
-                  <span>{activeArticle.date}</span>
-                  <span>· {activeArticle.readTime}</span>
-                </div>
-                <h2 id="journal-page-modal-title">{activeArticle.title}</h2>
-              </div>
-              <button
-                type="button"
-                className="icon-btn"
-                aria-label="Close article"
-                onClick={() => setActiveArticle(null)}
-              >
-                <IconX size={18} />
-              </button>
-            </div>
-            <div className="tab-prose" style={{ marginBottom: 22 }}>
-              {activeArticle.body.map((paragraph, idx) => (
-                <p key={idx}>{paragraph}</p>
-              ))}
-            </div>
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <Link
-                href={`/detail/${activeArticle.relatedProductId}`}
-                className="btn btn-primary"
-                onClick={() => setActiveArticle(null)}
-              >
-                Shop Featured Piece
-              </Link>
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => setActiveArticle(null)}
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <JournalReaderModal
+        article={activeArticle}
+        product={activeArticle ? findProduct(activeArticle.relatedProductId) : null}
+        money={money}
+        onClose={() => setActiveArticle(null)}
+      />
     </>
   );
 }
