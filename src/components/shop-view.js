@@ -99,7 +99,7 @@ export function ShopView({ initialQuery = "", initialCategory = "", initialView 
       if (sort === "name") return a.name.localeCompare(b.name);
       return a.id - b.id;
     });
-  }, [normalizedView, favorites, compared, initialCategory, price, color, sizes, initialQuery, sort]);
+  }, [PRODUCTS, normalizedView, favorites, compared, initialCategory, price, color, sizes, initialQuery, sort]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -232,7 +232,15 @@ export function ShopView({ initialQuery = "", initialCategory = "", initialView 
               <button
                 type="button"
                 className="btn btn-outline btn-sm"
-                onClick={clearFavorites}
+                onClick={() =>
+                  setConfirmState({
+                    title: "Clear Entire Wishlist?",
+                    itemName: `${favorites.length} saved item(s)`,
+                    description: "This will remove every product currently saved in your wishlist.",
+                    confirmLabel: "Clear Wishlist",
+                    onConfirm: () => clearFavorites(),
+                  })
+                }
               >
                 <IconTrash size={14} />
                 <span>Clear Wishlist</span>
@@ -266,7 +274,19 @@ export function ShopView({ initialQuery = "", initialCategory = "", initialView 
                   <p className="results-label">
                     Comparing <strong>{comparedItems.length}</strong> of 4 items
                   </p>
-                  <button type="button" className="btn btn-outline btn-sm" onClick={clearCompare}>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() =>
+                      setConfirmState({
+                        title: "Clear Comparison List?",
+                        itemName: `${comparedItems.length} compared item(s)`,
+                        description: "This clears all products from your side-by-side comparison table.",
+                        confirmLabel: "Clear Compare",
+                        onConfirm: () => clearCompare(),
+                      })
+                    }
+                  >
                     <IconTrash size={14} />
                     <span>Clear Compare</span>
                   </button>
