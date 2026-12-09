@@ -45,10 +45,10 @@ export function CartView() {
 
   const [promoInput, setPromoInput] = useState("");
   const [promoFeedback, setPromoFeedback] = useState(null);
-  const [confirmClear, setConfirmClear] = useState(false);
+  const [confirmState, setConfirmState] = useState(null);
 
   const items = cart
-    .map((entry) => ({ ...entry, product: getProductById(entry.id) }))
+    .map((entry) => ({ ...entry, product: findProduct(entry.id) }))
     .filter((entry) => entry.product);
 
   const totalItemSavings = items.reduce((sum, item) => {
@@ -57,7 +57,7 @@ export function CartView() {
   }, 0);
 
   const wishlistSuggestions = favorites
-    .map((id) => getProductById(id))
+    .map((id) => findProduct(id))
     .filter(Boolean)
     .slice(0, 4);
 
