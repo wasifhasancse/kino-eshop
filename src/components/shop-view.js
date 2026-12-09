@@ -296,9 +296,10 @@ export function ShopView({ initialQuery = "", initialCategory = "", initialView 
                     <tbody>
                       <tr>
                         <th>Product</th>
-                        {comparedItems.map((item) => (
+                        {comparedItems.map((item, idx) => (
                           <td key={item.id}>
                             <div className="compare-product-head">
+                              <span className="index-pill">#{String(idx + 1).padStart(2, "0")}</span>
                               <Link href={`/detail/${item.id}`}>
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img src={`/img/${item.image}`} alt={item.name} />
