@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { COUPONS, DELIVERY_METHODS, STORE_INFO, getProductById } from "../lib/catalog";
+import { DELIVERY_METHODS } from "../lib/catalog";
 import {
   IconArrowRight,
   IconCart,
@@ -15,12 +15,16 @@ import {
   IconTrash,
   IconX,
 } from "./icons";
+import { ConfirmDeleteModal } from "./modals";
 import { ProductCard } from "./product-card";
 import { useStore } from "./storefront-context";
 import { Breadcrumb, EmptyState } from "./ui";
 
 export function CartView() {
   const {
+    coupons,
+    storeSettings,
+    findProduct,
     cart,
     favorites,
     recentlyViewed,
