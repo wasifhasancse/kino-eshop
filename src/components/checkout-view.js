@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { DELIVERY_METHODS, getProductById } from "../lib/catalog";
+import { DELIVERY_METHODS } from "../lib/catalog";
 import {
   IconCart,
   IconCheck,
@@ -30,17 +30,17 @@ const PAYMENT_METHODS = [
   { id: "bank", label: "Direct Bank Transfer", desc: "BEFTN / NPSB transfer instructions issued after order" },
 ];
 
-function AddressFields({ prefix }) {
+function AddressFields({ prefix, defaults = {} }) {
   const required = prefix === "billing";
   return (
     <div className="form-grid">
       <div className="form-field">
         <label htmlFor={`${prefix}-first-name`}>First Name</label>
-        <input id={`${prefix}-first-name`} name={`${prefix}-first-name`} className="input" type="text" placeholder="Jordan" required={required} />
+        <input id={`${prefix}-first-name`} name={`${prefix}-first-name`} className="input" type="text" placeholder="Jordan" defaultValue={defaults.firstName || ""} required={required} />
       </div>
       <div className="form-field">
         <label htmlFor={`${prefix}-last-name`}>Last Name</label>
-        <input id={`${prefix}-last-name`} name={`${prefix}-last-name`} className="input" type="text" placeholder="Ellis" required={required} />
+        <input id={`${prefix}-last-name`} name={`${prefix}-last-name`} className="input" type="text" placeholder="Ellis" defaultValue={defaults.lastName || ""} required={required} />
       </div>
       <div className="form-field">
         <label htmlFor={`${prefix}-email`}>Email Address</label>
