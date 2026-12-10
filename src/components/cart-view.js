@@ -62,13 +62,14 @@ export function CartView() {
     .slice(0, 4);
 
   const recentProducts = recentlyViewed
-    .map((id) => getProductById(id))
+    .map((id) => findProduct(id))
     .filter(Boolean)
     .slice(0, 4);
 
+  const freeThreshold = Number(storeSettings.freeShippingThreshold) || 200;
   const shippingPct = Math.min(
     100,
-    Math.round((totals.subtotal / STORE_INFO.freeShippingThreshold) * 100)
+    Math.round((totals.subtotal / freeThreshold) * 100)
   );
 
   function handleApplyCoupon(event) {
