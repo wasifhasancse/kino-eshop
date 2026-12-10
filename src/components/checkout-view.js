@@ -44,19 +44,19 @@ function AddressFields({ prefix, defaults = {} }) {
       </div>
       <div className="form-field">
         <label htmlFor={`${prefix}-email`}>Email Address</label>
-        <input id={`${prefix}-email`} name={`${prefix}-email`} className="input" type="email" placeholder="jordan@example.com" required={required} />
+        <input id={`${prefix}-email`} name={`${prefix}-email`} className="input" type="email" placeholder="nusrat@kino.com.bd" defaultValue={defaults.email || ""} required={required} />
       </div>
       <div className="form-field">
         <label htmlFor={`${prefix}-phone`}>Phone Number</label>
-        <input id={`${prefix}-phone`} name={`${prefix}-phone`} className="input" type="tel" placeholder="+880 1711-555014" required={required} />
+        <input id={`${prefix}-phone`} name={`${prefix}-phone`} className="input" type="tel" placeholder="+880 1711-555014" defaultValue={defaults.phone || ""} required={required} />
       </div>
       <div className="form-field is-full">
         <label htmlFor={`${prefix}-address`}>Street Address</label>
-        <input id={`${prefix}-address`} name={`${prefix}-address`} className="input" type="text" placeholder="House 18, Road 7, Dhanmondi" required={required} />
+        <input id={`${prefix}-address`} name={`${prefix}-address`} className="input" type="text" placeholder="House 18, Road 7, Dhanmondi" defaultValue={defaults.street || ""} required={required} />
       </div>
       <div className="form-field">
         <label htmlFor={`${prefix}-city`}>City</label>
-        <input id={`${prefix}-city`} name={`${prefix}-city`} className="input" type="text" placeholder="Dhaka" required={required} />
+        <input id={`${prefix}-city`} name={`${prefix}-city`} className="input" type="text" placeholder="Dhaka" defaultValue={defaults.city || ""} required={required} />
       </div>
       <div className="form-field">
         <label htmlFor={`${prefix}-state`}>Division / Region</label>
