@@ -376,7 +376,7 @@ export function CartView() {
                     {DELIVERY_METHODS.map((method) => {
                       const free =
                         method.freeEligible &&
-                        (totals.subtotal >= STORE_INFO.freeShippingThreshold ||
+                        (totals.subtotal >= freeThreshold ||
                           couponCode === "FREESHIP");
                       return (
                         <option key={method.id} value={method.id}>
@@ -528,6 +528,16 @@ export function CartView() {
           </section>
         )}
       </div>
+      <ConfirmDeleteModal
+        open={Boolean(confirmState)}
+        onClose={() => setConfirmState(null)}
+        onConfirm={confirmState?.onConfirm}
+        title={confirmState?.title}
+        itemName={confirmState?.itemName}
+        itemMeta={confirmState?.itemMeta}
+        description={confirmState?.description}
+        confirmLabel={confirmState?.confirmLabel}
+      />
     </>
   );
 }
