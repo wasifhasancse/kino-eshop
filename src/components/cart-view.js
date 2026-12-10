@@ -105,39 +105,23 @@ export function CartView() {
             </p>
           </div>
           {items.length > 0 && (
-            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              {confirmClear ? (
-                <>
-                  <button
-                    type="button"
-                    className="btn btn-sm"
-                    style={{ background: "var(--danger)", color: "#ffffff" }}
-                    onClick={() => {
-                      clearCart();
-                      setConfirmClear(false);
-                    }}
-                  >
-                    Confirm Clear
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-outline btn-sm"
-                    onClick={() => setConfirmClear(false)}
-                  >
-                    Cancel
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  className="btn btn-outline btn-sm"
-                  onClick={() => setConfirmClear(true)}
-                >
-                  <IconTrash size={14} />
-                  <span>Clear Bag</span>
-                </button>
-              )}
-            </div>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() =>
+                setConfirmState({
+                  title: "Clear Shopping Bag?",
+                  itemName: `${items.reduce((sum, i) => sum + i.quantity, 0)} item(s) in your bag`,
+                  itemMeta: `Subtotal: ${money(totals.subtotal)}`,
+                  description: "This will remove all items and any applied promo code from your shopping bag.",
+                  confirmLabel: "Clear Bag",
+                  onConfirm: () => clearCart(),
+                })
+              }
+            >
+              <IconTrash size={14} />
+              <span>Clear Bag</span>
+            </button>
           )}
         </div>
 
@@ -269,7 +253,16 @@ export function CartView() {
                             <button
                               type="button"
                               className="cart-remove-pill"
-                              onClick={() => removeFromCart(item.key)}
+                              onClick={() =>
+                                setConfirmState({
+                                  title: "Remove Item from Bag?",
+                                  itemName: item.product.name,
+                                  itemMeta: `Qty ${item.quantity}${item.size ? ` · ${item.size}` : ""}${item.color ? ` · ${item.color}` : ""} · ${money(lineTotal)}`,
+                                  description: "You can also use Save for later to keep it in your wishlist instead.",
+                                  confirmLabel: "Remove Item",
+                                  onConfirm: () => removeFromCart(item.key),
+                                })
+                              }
                               aria-label={`Remove ${item.product.name}`}
                             >
                               <IconTrash size={14} />
@@ -312,7 +305,7 @@ export function CartView() {
                 </form>
 
                 <div className="coupon-hints">
-                  {Object.values(COUPONS).map((coupon) => (
+                  {coupons.filter((c) => c.active).map((coupon) => (
                     <button
                       key={coupon.code}
                       type="button"
