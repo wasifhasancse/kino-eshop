@@ -23,13 +23,14 @@ import {
   IconStar,
   IconTruck,
 } from "./icons";
+import { Modal } from "./modals";
 import { ProductCard } from "./product-card";
 import { useStore } from "./storefront-context";
-import { Breadcrumb, RatingStars } from "./ui";
+import { Breadcrumb, Pagination, RatingStars } from "./ui";
 
 const REVIEWS_PER_PAGE = 3;
 
-export function DetailView({ product }) {
+export function DetailView({ product: initialProduct }) {
   const router = useRouter();
   const {
     addToCart,
