@@ -104,8 +104,26 @@ export function CheckoutView() {
   const [orderSummary, setOrderSummary] = useState(null);
 
   const items = cart
-    .map((entry) => ({ ...entry, product: getProductById(entry.id) }))
+    .map((entry) => ({ ...entry, product: findProduct(entry.id) }))
     .filter((entry) => entry.product);
+
+  const defaultAddr = currentUser
+    ? currentUser.addresses.find((a) => a.isDefault) || currentUser.addresses[0]
+    : null;
+  const nameParts = (currentUser?.name || "").split(" ");
+  const billingDefaults = currentUser
+    ? {
+        firstName: nameParts[0] || "",
+        lastName: nameParts.slice(1).join(" ") || "",
+        email: currentUser.email || "",
+        phone: defaultAddr?.phone || currentUser.phone || "",
+        street: defaultAddr?.street || "",
+        city: defaultAddr?.city || "Dhaka",
+        region: defaultAddr?.region || "Dhaka Division",
+        postalCode: defaultAddr?.postalCode || "",
+        country: defaultAddr?.country || "Bangladesh",
+      }
+    : {};
 
   function formatCardInput(value) {
     const digits = value.replace(/\D/g, "").slice(0, 16);
@@ -158,6 +176,8 @@ export function CheckoutView() {
       total: totals.total,
       itemCount: items.reduce((sum, item) => sum + item.quantity, 0),
       lineItems: items.map((entry) => ({
+        productId: entry.product.id,
+        image: entry.product.image,
         name: entry.product.name,
         quantity: entry.quantity,
         size: entry.size,
@@ -315,7 +335,7 @@ export function CheckoutView() {
               <div>
                 <div className="panel-card">
                   <h2>1. Billing &amp; Contact Information</h2>
-                  <AddressFields prefix="billing" />
+                  <AddressFields key={currentUser?.id || "guest"} prefix="billing" defaults={billingDefaults} />
                   <div style={{ marginTop: 18, display: "grid", gap: 10 }}>
                     <label className="check-row">
                       <input type="checkbox" defaultChecked />
