@@ -60,15 +60,15 @@ function AddressFields({ prefix, defaults = {} }) {
       </div>
       <div className="form-field">
         <label htmlFor={`${prefix}-state`}>Division / Region</label>
-        <input id={`${prefix}-state`} name={`${prefix}-state`} className="input" type="text" placeholder="Dhaka Division" required={required} />
+        <input id={`${prefix}-state`} name={`${prefix}-state`} className="input" type="text" placeholder="Dhaka Division" defaultValue={defaults.region || ""} required={required} />
       </div>
       <div className="form-field">
         <label htmlFor={`${prefix}-zip`}>Postal Code</label>
-        <input id={`${prefix}-zip`} name={`${prefix}-zip`} className="input" type="text" placeholder="1205" required={required} />
+        <input id={`${prefix}-zip`} name={`${prefix}-zip`} className="input" type="text" placeholder="1205" defaultValue={defaults.postalCode || ""} required={required} />
       </div>
       <div className="form-field">
         <label htmlFor={`${prefix}-country`}>Country</label>
-        <select id={`${prefix}-country`} name={`${prefix}-country`} className="select" defaultValue="Bangladesh">
+        <select id={`${prefix}-country`} name={`${prefix}-country`} className="select" defaultValue={defaults.country || "Bangladesh"}>
           <option value="Bangladesh">Bangladesh</option>
           <option value="United States">United States</option>
           <option value="Canada">Canada</option>
@@ -83,6 +83,8 @@ function AddressFields({ prefix, defaults = {} }) {
 
 export function CheckoutView() {
   const {
+    currentUser,
+    findProduct,
     cart,
     totals,
     couponCode,
