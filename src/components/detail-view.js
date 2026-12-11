@@ -5,9 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   SIZE_GUIDE_ROWS,
-  getProductById,
   getProductReviews,
-  getRelatedProducts,
 } from "../lib/catalog";
 import {
   IconArrowRight,
@@ -24,7 +22,6 @@ import {
   IconShield,
   IconStar,
   IconTruck,
-  IconX,
 } from "./icons";
 import { ProductCard } from "./product-card";
 import { useStore } from "./storefront-context";
