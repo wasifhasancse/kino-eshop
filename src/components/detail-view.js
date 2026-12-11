@@ -33,6 +33,11 @@ const REVIEWS_PER_PAGE = 3;
 export function DetailView({ product: initialProduct }) {
   const router = useRouter();
   const {
+    findProduct,
+    getRelated,
+    getApprovedReviews,
+    addReview,
+    currentUser,
     addToCart,
     addBundleToCart,
     favorites,
@@ -45,6 +50,7 @@ export function DetailView({ product: initialProduct }) {
     pushToast,
   } = useStore();
 
+  const product = findProduct(initialProduct.id) || initialProduct;
   const gallery = product.gallery && product.gallery.length > 0 ? product.gallery : [product.image];
   const [imageIndex, setImageIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState(product.sizes[0] || "");
@@ -56,7 +62,7 @@ export function DetailView({ product: initialProduct }) {
   const [zipInput, setZipInput] = useState("");
   const [deliveryEstimate, setDeliveryEstimate] = useState(null);
 
-  const related = getRelatedProducts(product.id, 4);
+  const related = getRelated(product.id, 4);
   const bundleOptions = [product, ...related.slice(0, 2)];
   const [selectedBundleIds, setSelectedBundleIds] = useState(bundleOptions.map((item) => item.id));
 
