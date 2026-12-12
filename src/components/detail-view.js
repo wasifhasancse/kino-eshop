@@ -108,7 +108,7 @@ export function DetailView({ product: initialProduct }) {
 
   const recentProducts = recentlyViewed
     .filter((id) => id !== product.id)
-    .map((id) => getProductById(id))
+    .map((id) => findProduct(id))
     .filter(Boolean)
     .slice(0, 4);
 
@@ -156,18 +156,15 @@ export function DetailView({ product: initialProduct }) {
   function handleReviewSubmit(event) {
     event.preventDefault();
     if (!reviewName.trim() || !reviewText.trim()) return;
-    setCustomReviews((current) => [
-      {
-        author: reviewName.trim(),
-        date: "Just now",
-        rating: reviewRating,
-        text: reviewText.trim(),
-      },
-      ...current,
-    ]);
+    addReview({
+      productId: product.id,
+      author: reviewName.trim(),
+      rating: reviewRating,
+      text: reviewText.trim(),
+    });
     setReviewPage(1);
     setStarFilter(0);
-    setReviewName("");
+    setReviewName(currentUser?.name || "");
     setReviewRating(5);
     setReviewText("");
     setReviewSubmitted(true);
