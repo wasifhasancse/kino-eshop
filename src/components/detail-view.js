@@ -598,8 +598,9 @@ export function DetailView({ product: initialProduct }) {
                 </tr>
               </thead>
               <tbody>
-                {product.specs.map(([label, value]) => (
+                {product.specs.map(([label, value], idx) => (
                   <tr key={label}>
+                    <td className="col-index">{idx + 1}</td>
                     <th>{label}</th>
                     <td>{value}</td>
                   </tr>
