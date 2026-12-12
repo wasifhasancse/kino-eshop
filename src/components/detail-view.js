@@ -66,11 +66,10 @@ export function DetailView({ product: initialProduct }) {
   const bundleOptions = [product, ...related.slice(0, 2)];
   const [selectedBundleIds, setSelectedBundleIds] = useState(bundleOptions.map((item) => item.id));
 
-  const baseReviews = getProductReviews(product);
-  const [customReviews, setCustomReviews] = useState([]);
+  const liveReviews = getApprovedReviews(product.id);
   const [reviewPage, setReviewPage] = useState(1);
   const [starFilter, setStarFilter] = useState(0);
-  const [reviewName, setReviewName] = useState("");
+  const [reviewName, setReviewName] = useState(currentUser?.name || "");
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewText, setReviewText] = useState("");
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
@@ -90,7 +89,7 @@ export function DetailView({ product: initialProduct }) {
 
   const isFavorite = favorites.includes(product.id);
   const isCompared = compared.includes(product.id);
-  const allReviews = [...customReviews, ...baseReviews];
+  const allReviews = liveReviews.length > 0 ? liveReviews : getProductReviews(product);
   const filteredReviews =
     starFilter === 0 ? allReviews : allReviews.filter((r) => r.rating === starFilter);
   const reviewTotalPages = Math.max(1, Math.ceil(filteredReviews.length / REVIEWS_PER_PAGE));
