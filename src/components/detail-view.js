@@ -168,7 +168,6 @@ export function DetailView({ product: initialProduct }) {
     setReviewRating(5);
     setReviewText("");
     setReviewSubmitted(true);
-    pushToast("Thanks for your review!", "success");
   }
 
   const showSizeGuide =
@@ -258,7 +257,7 @@ export function DetailView({ product: initialProduct }) {
             <div className="detail-rating-row">
               <RatingStars
                 rating={product.rating}
-                count={product.reviewCount + customReviews.length}
+                count={allReviews.length}
                 showValue
               />
               <span className="badge badge-success">
@@ -591,6 +590,13 @@ export function DetailView({ product: initialProduct }) {
 
           {tab === "specs" && (
             <table className="spec-table">
+              <thead>
+                <tr style={{ borderBottom: "2px solid var(--border)" }}>
+                  <th className="col-index" style={{ width: 44 }}>#</th>
+                  <th style={{ width: 220 }}>Specification</th>
+                  <th style={{ width: "auto" }}>Details</th>
+                </tr>
+              </thead>
               <tbody>
                 {product.specs.map(([label, value]) => (
                   <tr key={label}>
