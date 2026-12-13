@@ -6131,3 +6131,31 @@ body {
   background: var(--surface);
 }
 
+.account-order-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.account-order-items {
+  display: grid;
+  gap: 10px;
+  padding: 14px 0;
+}
+
+.account-line-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.account-order-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
