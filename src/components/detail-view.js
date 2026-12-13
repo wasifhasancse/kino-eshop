@@ -681,36 +681,14 @@ export function DetailView({ product: initialProduct }) {
                   )}
                 </div>
 
-                {reviewTotalPages > 1 && (
-                  <nav className="pagination" aria-label="Reviews pagination" style={{ marginTop: 20 }}>
-                    <button
-                      type="button"
-                      className="page-btn"
-                      disabled={safeReviewPage === 1}
-                      onClick={() => setReviewPage((p) => Math.max(1, p - 1))}
-                    >
-                      Prev
-                    </button>
-                    {Array.from({ length: reviewTotalPages }, (_, idx) => idx + 1).map((num) => (
-                      <button
-                        key={num}
-                        type="button"
-                        className={`page-btn ${safeReviewPage === num ? "is-active" : ""}`}
-                        onClick={() => setReviewPage(num)}
-                      >
-                        {num}
-                      </button>
-                    ))}
-                    <button
-                      type="button"
-                      className="page-btn"
-                      disabled={safeReviewPage === reviewTotalPages}
-                      onClick={() => setReviewPage((p) => Math.min(reviewTotalPages, p + 1))}
-                    >
-                      Next
-                    </button>
-                  </nav>
-                )}
+                <Pagination
+                  page={safeReviewPage}
+                  totalItems={filteredReviews.length}
+                  pageSize={REVIEWS_PER_PAGE}
+                  onPageChange={setReviewPage}
+                  label="Customer reviews pagination"
+                  itemLabel="reviews"
+                />
               </div>
 
               <div className="review-form-card">
@@ -811,54 +789,41 @@ export function DetailView({ product: initialProduct }) {
         </section>
       )}
 
-      {sizeGuideOpen && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="size-guide-title"
-          onClick={() => setSizeGuideOpen(false)}
-        >
-          <div className="modal-card" onClick={(event) => event.stopPropagation()}>
-            <div className="modal-head">
-              <div>
-                <h2 id="size-guide-title">Size &amp; Fit Guide</h2>
-                <p style={{ fontSize: 13.5, color: "var(--ink-muted)", marginTop: 4 }}>
-                  Measurements are in inches. Between sizes? We recommend sizing up for a relaxed fit.
-                </p>
-              </div>
-              <button
-                type="button"
-                className="icon-btn"
-                aria-label="Close size guide"
-                onClick={() => setSizeGuideOpen(false)}
-              >
-                <IconX size={18} />
-              </button>
-            </div>
-            <table className="spec-table">
-              <thead>
-                <tr style={{ borderBottom: "2px solid var(--border)" }}>
-                  <th style={{ width: "auto" }}>Size</th>
-                  <th style={{ width: "auto" }}>Chest</th>
-                  <th style={{ width: "auto" }}>Waist</th>
-                  <th style={{ width: "auto" }}>US Shoe</th>
-                </tr>
-              </thead>
-              <tbody>
-                {SIZE_GUIDE_ROWS.map((row) => (
-                  <tr key={row.size}>
-                    <td><strong>{row.size}</strong></td>
-                    <td>{row.chest}</td>
-                    <td>{row.waist}</td>
-                    <td>{row.shoeUS}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+      <Modal
+        open={sizeGuideOpen}
+        onClose={() => setSizeGuideOpen(false)}
+        badge="Fit Reference"
+        title="Size & Fit Guide"
+        subtitle="Measurements are listed in inches. Between sizes? We recommend sizing up for a relaxed fit."
+        footer={
+          <button type="button" className="btn btn-dark" onClick={() => setSizeGuideOpen(false)}>
+            Got It
+          </button>
+        }
+      >
+        <table className="spec-table">
+          <thead>
+            <tr style={{ borderBottom: "2px solid var(--border)" }}>
+              <th className="col-index" style={{ width: 44 }}>#</th>
+              <th style={{ width: "auto" }}>Size</th>
+              <th style={{ width: "auto" }}>Chest</th>
+              <th style={{ width: "auto" }}>Waist</th>
+              <th style={{ width: "auto" }}>US Shoe</th>
+            </tr>
+          </thead>
+          <tbody>
+            {SIZE_GUIDE_ROWS.map((row, idx) => (
+              <tr key={row.size}>
+                <td className="col-index">{idx + 1}</td>
+                <td><strong>{row.size}</strong></td>
+                <td>{row.chest}</td>
+                <td>{row.waist}</td>
+                <td>{row.shoeUS}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Modal>
     </>
   );
 }
