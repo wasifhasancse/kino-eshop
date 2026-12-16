@@ -6386,3 +6386,59 @@ body {
 }
 
 .modal-shell-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px 16px;
+  background: #faf9f5;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-shell-title-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.modal-icon-tile {
+  flex-shrink: 0;
+}
+
+.confirm-icon-inner {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.confirm-icon-inner.is-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid #fecdd3;
+}
+
+.confirm-icon-inner.is-warning {
+  background: var(--accent-soft);
+  color: var(--ink);
+  border: 1px solid #f0dc92;
+}
+
+.modal-shell-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.modal-shell-subtitle {
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-top: 4px;
+}
+
+.modal-close-btn {
+  width: 34px;
