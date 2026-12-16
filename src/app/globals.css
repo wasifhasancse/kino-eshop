@@ -6272,3 +6272,32 @@ body {
 
 .admin-prod-cell span {
   display: block;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.bar-chart {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  height: 190px;
+  align-items: end;
+  padding-top: 12px;
+}
+
+.bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+}
+
+.bar-track {
+  width: 100%;
+  max-width: 44px;
+  flex: 1;
+  border-radius: 10px;
+  background: var(--surface-muted);
+  display: flex;
+  align-items: flex-end;
