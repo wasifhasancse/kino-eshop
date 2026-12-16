@@ -6329,3 +6329,32 @@ body {
 }
 
 @media (max-width: 960px) {
+  .auth-layout,
+  .dashboard-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-sidebar {
+    position: static;
+  }
+
+  .address-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .kpi-grid,
+  .kpi-grid.is-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-card,
+  .auth-demo-panel {
+    padding: 22px;
+  }
+}
+
+/* ---------- Unified Modal Shell & Confirm Delete Modal ---------- */
+.modal-shell {
+  width: 100%;
