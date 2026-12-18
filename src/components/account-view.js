@@ -803,3 +803,70 @@ export function AccountView({ initialTab = "overview" }) {
         subtitle="Saved addresses prefill automatically during checkout across Bangladesh."
         footer={
           <>
+            <button type="button" className="btn btn-outline" onClick={() => setAddrModalOpen(false)}>Cancel</button>
+            <button type="submit" form="account-address-form" className="btn btn-primary">
+              {editingAddrId ? "Save Address" : "Add Address"}
+            </button>
+          </>
+        }
+      >
+        <form id="account-address-form" onSubmit={handleSaveAddress} className="form-grid">
+          <div className="form-field">
+            <label htmlFor="addr-label">Label</label>
+            <input id="addr-label" className="input" required value={addrForm.label} onChange={(e) => setAddrForm({ ...addrForm, label: e.target.value })} placeholder="Home / Office" />
+          </div>
+          <div className="form-field">
+            <label htmlFor="addr-recipient">Recipient Name</label>
+            <input id="addr-recipient" className="input" required value={addrForm.recipient} onChange={(e) => setAddrForm({ ...addrForm, recipient: e.target.value })} />
+          </div>
+          <div className="form-field">
+            <label htmlFor="addr-phone">Phone Number</label>
+            <input id="addr-phone" className="input" required value={addrForm.phone} onChange={(e) => setAddrForm({ ...addrForm, phone: e.target.value })} />
+          </div>
+          <div className="form-field">
+            <label htmlFor="addr-postal">Postal Code</label>
+            <input id="addr-postal" className="input" required value={addrForm.postalCode} onChange={(e) => setAddrForm({ ...addrForm, postalCode: e.target.value })} />
+          </div>
+          <div className="form-field is-full">
+            <label htmlFor="addr-street">Street Address</label>
+            <input id="addr-street" className="input" required value={addrForm.street} onChange={(e) => setAddrForm({ ...addrForm, street: e.target.value })} />
+          </div>
+          <div className="form-field">
+            <label htmlFor="addr-city">City</label>
+            <input id="addr-city" className="input" required value={addrForm.city} onChange={(e) => setAddrForm({ ...addrForm, city: e.target.value })} />
+          </div>
+          <div className="form-field">
+            <label htmlFor="addr-region">Division / Region</label>
+            <input id="addr-region" className="input" required value={addrForm.region} onChange={(e) => setAddrForm({ ...addrForm, region: e.target.value })} />
+          </div>
+          <div className="form-field is-full">
+            <label htmlFor="addr-country">Country</label>
+            <select id="addr-country" className="select" value={addrForm.country || "Bangladesh"} onChange={(e) => setAddrForm({ ...addrForm, country: e.target.value })}>
+              <option value="Bangladesh">Bangladesh</option>
+              <option value="United States">United States</option>
+              <option value="Canada">Canada</option>
+              <option value="United Kingdom">United Kingdom</option>
+            </select>
+          </div>
+          <div className="form-field is-full">
+            <label className="check-row">
+              <input type="checkbox" checked={addrForm.isDefault} onChange={(e) => setAddrForm({ ...addrForm, isDefault: e.target.checked })} />
+              <span>Set as default delivery address</span>
+            </label>
+          </div>
+        </form>
+      </Modal>
+
+      <ConfirmDeleteModal
+        open={Boolean(confirmState)}
+        onClose={() => setConfirmState(null)}
+        onConfirm={confirmState?.onConfirm}
+        title={confirmState?.title}
+        itemName={confirmState?.itemName}
+        itemMeta={confirmState?.itemMeta}
+        description={confirmState?.description}
+        confirmLabel={confirmState?.confirmLabel}
+      />
+    </>
+  );
+}
