@@ -1413,3 +1413,60 @@ export function AdminView() {
               <table className="admin-table" style={{ minWidth: 460 }}>
                 <thead>
                   <tr>
+                    <th className="col-index">#</th>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Unit</th>
+                    <th style={{ textAlign: "right" }}>Line Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {liveOrderInspect.lineItems.map((line, i) => (
+                    <tr key={i}>
+                      <td className="col-index">{i + 1}</td>
+                      <td>
+                        <strong>{line.name}</strong>
+                        <div style={{ fontSize: 12, color: "var(--ink-muted)" }}>
+                          {line.size}
+                          {line.size && line.color ? " · " : ""}
+                          {line.color}
+                        </div>
+                      </td>
+                      <td>{line.quantity}</td>
+                      <td>{money(line.unitPrice)}</td>
+                      <td style={{ textAlign: "right" }}><strong>{money(line.unitPrice * line.quantity)}</strong></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="receipt-list" style={{ marginTop: 16, marginBottom: 0 }}>
+              <div className="receipt-item"><span>Subtotal</span><strong>{money(liveOrderInspect.subtotal || liveOrderInspect.total)}</strong></div>
+              {liveOrderInspect.discount > 0 && (
+                <div className="receipt-item" style={{ color: "var(--success)" }}><span>Discount ({liveOrderInspect.couponCode})</span><strong>−{money(liveOrderInspect.discount)}</strong></div>
+              )}
+              <div className="receipt-item"><span>Shipping</span><strong>{liveOrderInspect.shipping === 0 ? "Free" : money(liveOrderInspect.shipping || 0)}</strong></div>
+              {liveOrderInspect.tax > 0 && <div className="receipt-item"><span>Tax</span><strong>{money(liveOrderInspect.tax)}</strong></div>}
+              <div className="receipt-item" style={{ fontSize: 16, color: "var(--ink)", paddingTop: 8, borderTop: "1px solid var(--border)" }}>
+                <strong>Total</strong><strong>{money(liveOrderInspect.total)}</strong>
+              </div>
+            </div>
+          </>
+        )}
+      </Modal>
+
+      {/* Centralized Delete Confirmation Modal */}
+      <ConfirmDeleteModal
+        open={Boolean(confirmState)}
+        onClose={() => setConfirmState(null)}
+        onConfirm={confirmState?.onConfirm}
+        title={confirmState?.title}
+        itemName={confirmState?.itemName}
+        itemMeta={confirmState?.itemMeta}
+        description={confirmState?.description}
+        confirmLabel={confirmState?.confirmLabel}
+      />
+    </>
+  );
+}
