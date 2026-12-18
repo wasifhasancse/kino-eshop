@@ -725,7 +725,7 @@ export function Header() {
               <a href={`tel:${String(storeSettings.phone || "").replace(/[^+\d]/g, "")}`} className="nav-support">
                 <IconPhone size={15} />
                 <span>
-                  Support: <strong>{STORE_INFO.phone}</strong>
+                  Support: <strong>{storeSettings.phone}</strong>
                 </span>
               </a>
             </div>
@@ -738,7 +738,7 @@ export function Header() {
               <Link href="/" className="brand-mark" onClick={closeAll}>
                 <span className="brand-tile is-sm">K</span>
                 <span className="brand-name" style={{ fontSize: 18 }}>
-                  {STORE_INFO.name}
+                  {storeSettings.name}
                 </span>
               </Link>
 
@@ -803,7 +803,7 @@ export function Header() {
           ))}
         </nav>
         <div className="mobile-drawer-cats">
-          {CATEGORIES.map((category) => (
+          {activeCategories.map((category) => (
             <Link
               key={category.slug}
               href={`/shop?category=${category.slug}`}
@@ -815,6 +815,15 @@ export function Header() {
           ))}
         </div>
       </div>
+      <ConfirmDeleteModal
+        open={confirmClearWish}
+        onClose={() => setConfirmClearWish(false)}
+        onConfirm={clearFavorites}
+        title="Clear Wishlist?"
+        itemName={`${wishlistItems.length} saved wishlist item(s)`}
+        description="This removes every saved item from your wishlist."
+        confirmLabel="Clear All"
+      />
     </header>
   );
 }
