@@ -6612,3 +6612,59 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.index-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  color: var(--ink-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.pagination-meta {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.pagination-meta strong {
+  color: var(--ink);
+}
+
+.page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+@media (max-width: 640px) {
+  .modal-shell-head,
+  .modal-shell-body,
+  .modal-shell-foot {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .pagination-bar {
+    flex-direction: column;
+    align-items: center;
+  }
+}
