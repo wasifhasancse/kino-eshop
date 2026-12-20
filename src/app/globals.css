@@ -4587,10 +4587,10 @@ p {
 
 /* ---------- Compact Single-Bar Navbar (Inner Routes Only) ---------- */
 .site-header.is-compact {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
-  box-shadow: 0 2px 14px rgba(21, 24, 28, 0.04);
+  box-shadow: var(--shadow-xs);
 }
 
 body[data-header="compact"] .filter-panel,
@@ -4729,7 +4729,7 @@ body[data-header="compact"] .summary-sticky {
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: 20px;
-  box-shadow: 0 24px 60px rgba(15, 20, 28, 0.18), 0 4px 14px rgba(15, 20, 28, 0.06);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05);
   z-index: 85;
   overflow: visible;
   animation: pop-in 0.22s var(--ease);
@@ -5289,12 +5289,12 @@ a:focus-visible {
 .route-hero::after {
   content: "";
   position: absolute;
-  right: -90px;
-  top: -90px;
-  width: 300px;
-  height: 300px;
+  right: -70px;
+  top: -70px;
+  width: 280px;
+  height: 280px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 209, 46, 0.22) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(245, 184, 0, 0.16) 0%, rgba(245, 184, 0, 0.04) 45%, transparent 72%);
   pointer-events: none;
 }
 
@@ -5674,31 +5674,31 @@ a:focus-visible {
 /* ---------- Color & Depth Polish (Midnight Slate + Marigold + Emerald) ---------- */
 body {
   background:
-    radial-gradient(circle at 12% 0%, rgba(245, 184, 0, 0.08) 0%, transparent 32%),
-    radial-gradient(circle at 92% 4%, rgba(11, 122, 98, 0.07) 0%, transparent 30%),
+    radial-gradient(ellipse 80% 38% at 10% 0%, rgba(245, 184, 0, 0.055) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 36% at 92% 2%, rgba(11, 122, 98, 0.045) 0%, transparent 58%),
     var(--bg);
 }
 
 .announcement-bar {
-  background: linear-gradient(90deg, #0f172a 0%, #16233a 52%, #0f172a 100%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(90deg, #0f172a 0%, #1c283d 50%, #0f172a 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .brand-tile {
-  background: linear-gradient(135deg, #0f172a 0%, #1e2d45 100%);
+  background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
   color: var(--accent);
 }
 
 .deal-card {
-  background: linear-gradient(135deg, #0f172a 0%, #16263d 60%, #123338 100%);
+  background: linear-gradient(130deg, #0f172a 0%, #182740 55%, #16373f 100%);
 }
 
 .route-hero {
-  background: linear-gradient(135deg, #0f172a 0%, #17253b 58%, #10323a 100%);
+  background: linear-gradient(125deg, #0f172a 0%, #1b2a44 65%, #163740 100%);
 }
 
 .newsletter-band {
-  background: linear-gradient(125deg, #0f172a 0%, #182942 62%, #11353a 100%);
+  background: linear-gradient(120deg, #0f172a 0%, #1a2a42 58%, #14363d 100%);
 }
 
 .bundle-grid {
@@ -5723,12 +5723,12 @@ body {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--ink);
-  box-shadow: 0 6px 16px rgba(245, 184, 0, 0.34);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
 }
 
 .trust-icon {
-  background: linear-gradient(135deg, var(--accent-soft) 0%, #fff9e6 100%);
-  border: 1px solid #f5e29e;
+  background: linear-gradient(145deg, #fff8dc 0%, #fcebb1 100%);
+  border: 1px solid #f0dc92;
   color: var(--ink);
 }
 
@@ -5737,11 +5737,11 @@ body {
 }
 
 .metric-card {
-  background: linear-gradient(180deg, #ffffff 0%, #f7f5ee 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #f6f4ed 100%);
 }
 
 .site-footer {
-  background: linear-gradient(180deg, #0f172a 0%, #0b1220 100%);
+  background: linear-gradient(180deg, #131e33 0%, #0b1120 100%);
 }
 
 .testimonial-card {
@@ -5749,7 +5749,7 @@ body {
 }
 
 .back-to-top {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
   border-color: rgba(255, 255, 255, 0.14);
 }
 
