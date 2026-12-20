@@ -23,9 +23,11 @@ function generateOrderNumber() {
 }
 
 const PAYMENT_METHODS = [
-  { id: "card", label: "Credit or Debit Card", desc: "Visa, Mastercard, American Express, Discover" },
-  { id: "paypal", label: "PayPal Express", desc: "Pay securely using your PayPal account balance" },
-  { id: "bank", label: "Direct Bank Transfer", desc: "ACH / wire transfer instructions provided immediately" },
+  { id: "bkash", label: "bKash Mobile Banking", desc: "Instant payment via bKash app or *247# wallet" },
+  { id: "nagad", label: "Nagad", desc: "Fast mobile checkout across Bangladesh" },
+  { id: "cod", label: "Cash on Delivery", desc: "Pay in cash when your order arrives at your doorstep" },
+  { id: "card", label: "Credit or Debit Card", desc: "Visa, Mastercard, American Express, DBBL Nexus" },
+  { id: "bank", label: "Direct Bank Transfer", desc: "BEFTN / NPSB transfer instructions issued after order" },
 ];
 
 function AddressFields({ prefix }) {
@@ -46,27 +48,28 @@ function AddressFields({ prefix }) {
       </div>
       <div className="form-field">
         <label htmlFor={`${prefix}-phone`}>Phone Number</label>
-        <input id={`${prefix}-phone`} name={`${prefix}-phone`} className="input" type="tel" placeholder="+1 (212) 555-0148" required={required} />
+        <input id={`${prefix}-phone`} name={`${prefix}-phone`} className="input" type="tel" placeholder="+880 1711-555014" required={required} />
       </div>
       <div className="form-field is-full">
         <label htmlFor={`${prefix}-address`}>Street Address</label>
-        <input id={`${prefix}-address`} name={`${prefix}-address`} className="input" type="text" placeholder="420 Mercer Street, Apt 4B" required={required} />
+        <input id={`${prefix}-address`} name={`${prefix}-address`} className="input" type="text" placeholder="House 18, Road 7, Dhanmondi" required={required} />
       </div>
       <div className="form-field">
         <label htmlFor={`${prefix}-city`}>City</label>
-        <input id={`${prefix}-city`} name={`${prefix}-city`} className="input" type="text" placeholder="New York" required={required} />
+        <input id={`${prefix}-city`} name={`${prefix}-city`} className="input" type="text" placeholder="Dhaka" required={required} />
       </div>
       <div className="form-field">
-        <label htmlFor={`${prefix}-state`}>State / Region</label>
-        <input id={`${prefix}-state`} name={`${prefix}-state`} className="input" type="text" placeholder="NY" required={required} />
+        <label htmlFor={`${prefix}-state`}>Division / Region</label>
+        <input id={`${prefix}-state`} name={`${prefix}-state`} className="input" type="text" placeholder="Dhaka Division" required={required} />
       </div>
       <div className="form-field">
-        <label htmlFor={`${prefix}-zip`}>Postal / ZIP Code</label>
-        <input id={`${prefix}-zip`} name={`${prefix}-zip`} className="input" type="text" placeholder="10012" required={required} />
+        <label htmlFor={`${prefix}-zip`}>Postal Code</label>
+        <input id={`${prefix}-zip`} name={`${prefix}-zip`} className="input" type="text" placeholder="1205" required={required} />
       </div>
       <div className="form-field">
         <label htmlFor={`${prefix}-country`}>Country</label>
-        <select id={`${prefix}-country`} name={`${prefix}-country`} className="select" defaultValue="United States">
+        <select id={`${prefix}-country`} name={`${prefix}-country`} className="select" defaultValue="Bangladesh">
+          <option value="Bangladesh">Bangladesh</option>
           <option value="United States">United States</option>
           <option value="Canada">Canada</option>
           <option value="United Kingdom">United Kingdom</option>
@@ -92,7 +95,8 @@ export function CheckoutView() {
   } = useStore();
 
   const [differentShipping, setDifferentShipping] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState("card");
+  const [paymentMethod, setPaymentMethod] = useState("bkash");
+  const [walletNumber, setWalletNumber] = useState("");
   const [cardNumber, setCardNumber] = useState("");
   const [cardExpiry, setCardExpiry] = useState("");
   const [orderSummary, setOrderSummary] = useState(null);
@@ -139,7 +143,7 @@ export function CheckoutView() {
       customerName: fullName || "Valued Customer",
       email,
       addressLine,
-      country: String(formData.get("billing-country") || "United States"),
+      country: String(formData.get("billing-country") || "Bangladesh"),
       orderNote,
       deliveryLabel: totals.delivery.label,
       deliveryEta: totals.delivery.eta,
@@ -408,6 +412,36 @@ export function CheckoutView() {
                     ))}
                   </div>
 
+                  {(paymentMethod === "bkash" || paymentMethod === "nagad") && (
+                    <div className="card-form-panel">
+                      <div className="form-grid">
+                        <div className="form-field is-full">
+                          <label htmlFor="wallet-number">
+                            {paymentMethod === "bkash" ? "bKash" : "Nagad"} Account Number (Demo)
+                          </label>
+                          <input
+                            id="wallet-number"
+                            className="input"
+                            type="tel"
+                            placeholder="01711-XXXXXX"
+                            value={walletNumber}
+                            onChange={(event) => setWalletNumber(event.target.value)}
+                            required
+                          />
+                        </div>
+                      </div>
+                      <p style={{ fontSize: 12.5, color: "var(--ink-muted)", marginTop: 10 }}>
+                        Demo mode — no real wallet debit occurs. Your confirmation receipt will be issued immediately.
+                      </p>
+                    </div>
+                  )}
+
+                  {paymentMethod === "cod" && (
+                    <div className="alert alert-success" style={{ marginBottom: 0 }}>
+                      <span>Cash on Delivery selected — please keep the exact amount ready upon courier arrival across Bangladesh.</span>
+                    </div>
+                  )}
+
                   {paymentMethod === "card" && (
                     <div className="card-form-panel">
                       <div className="form-grid">
@@ -463,18 +497,12 @@ export function CheckoutView() {
                     </div>
                   )}
 
-                  {paymentMethod === "paypal" && (
-                    <div className="alert alert-success" style={{ marginBottom: 0 }}>
-                      <span>After clicking Place Order, your demo PayPal confirmation receipt will be issued immediately.</span>
-                    </div>
-                  )}
-
                   {paymentMethod === "bank" && (
                     <div className="card-form-panel" style={{ fontSize: 13.5, color: "var(--ink-secondary)" }}>
                       <strong style={{ display: "block", color: "var(--ink)", marginBottom: 4 }}>
                         Bank Transfer Instructions
                       </strong>
-                      Reference your generated order number on transfer. Orders dispatch as soon as funds clear (typically 1–2 business days).
+                      Reference your generated order number via BEFTN / NPSB transfer. Orders dispatch from Banani, Dhaka once confirmed.
                     </div>
                   )}
                 </div>

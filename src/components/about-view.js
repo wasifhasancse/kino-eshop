@@ -12,7 +12,7 @@ const PILLARS = [
   {
     icon: IconTruck,
     title: "Thoughtful Fulfillment",
-    body: "Every shipment leaves our New York studio in recyclable kraft packaging with live tracking and carbon-neutral transit.",
+    body: "Every shipment leaves our Dhaka studio in recyclable kraft packaging with live tracking and reliable nationwide delivery.",
   },
   {
     icon: IconRotate,
@@ -71,7 +71,7 @@ export function AboutView() {
           <div className="story-band">
             <div className="story-copy">
               <span className="section-eyebrow">Flagship Studio</span>
-              <h2>Visit Us on Mercer Street</h2>
+              <h2>Visit Us in Banani, Dhaka</h2>
               <p>
                 Experience our cameras, studio seating, lighting, and seasonal apparel in person.
                 Our specialists are available for hands-on demos and sizing consultations.
@@ -91,7 +91,7 @@ export function AboutView() {
                   <IconMapPin size={18} />
                 </span>
                 <div>
-                  <h4 style={{ marginBottom: 6 }}>KINO New York</h4>
+                  <h4 style={{ marginBottom: 6 }}>KINO Dhaka Flagship</h4>
                   <p style={{ color: "var(--ink-secondary)", fontSize: 14 }}>{STORE_INFO.address}</p>
                   <p style={{ color: "var(--ink-muted)", fontSize: 13.5, marginTop: 6 }}>{STORE_INFO.hours}</p>
                   <p style={{ color: "var(--ink-muted)", fontSize: 13.5, marginTop: 4 }}>{STORE_INFO.email}</p>

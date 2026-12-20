@@ -22,7 +22,7 @@ export function StoreProvider({ children }) {
   const [compared, setCompared] = useState([]);
   const [recentlyViewed, setRecentlyViewed] = useState([]);
   const [orders, setOrders] = useState([]);
-  const [currency, setCurrency] = useState("USD");
+  const [currency, setCurrency] = useState("BDT");
   const [couponCode, setCouponCode] = useState("");
   const [deliveryMethod, setDeliveryMethod] = useState("standard");
   const [toasts, setToasts] = useState([]);

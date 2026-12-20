@@ -153,8 +153,8 @@ export function ContactView() {
 
             <div className="map-frame">
               <iframe
-                title="Kino Flagship Studio Map"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3023.702960120753!2d-74.00059268459469!3d40.72455797933058!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c2598c4f41f5fb%3A0x8c1e3e6f1d4567!2sMercer%20St%2C%20New%20York%2C%20NY!5e0!3m2!1sen!2sus!4v1603794290143!5m2!1sen!2sus"
+                title="Kino Dhaka Flagship Studio Map"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14602.700311876228!2d90.3941157!3d23.794582!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755c70c15ea1de1%3A0x97856381e88fb311!2sBanani%2C%20Dhaka%201213%2C%20Bangladesh!5e0!3m2!1sen!2sbd!4v1700000000000!5m2!1sen!2sbd"
                 loading="lazy"
                 allowFullScreen
               />

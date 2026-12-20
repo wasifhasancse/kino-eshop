@@ -139,8 +139,8 @@ export function DetailView({ product }) {
     if (!cleaned) return;
     setDeliveryEstimate({
       zip: cleaned,
-      standard: "3–5 business days (Free over $200)",
-      express: "2 business days ($24.00)",
+      standard: "2–4 business days (Free over ৳24,000)",
+      express: "1–2 business days (Express Air)",
     });
   }
 
@@ -440,7 +440,7 @@ export function DetailView({ product }) {
                   className="input"
                   style={{ padding: "8px 12px" }}
                   type="text"
-                  placeholder="Enter ZIP / postal code"
+                  placeholder="Enter postal code (e.g. 1213)"
                   value={zipInput}
                   onChange={(event) => setZipInput(event.target.value)}
                   aria-label="ZIP or postal code"
@@ -463,7 +463,7 @@ export function DetailView({ product }) {
               <div className="detail-perk">
                 <IconTruck size={18} />
                 <div>
-                  <strong>Free US Shipping</strong>
+                  <strong>Free BD Shipping</strong>
                   <span>On orders over {money(200)}</span>
                 </div>
               </div>
@@ -485,7 +485,7 @@ export function DetailView({ product }) {
                 <IconCheck size={18} />
                 <div>
                   <strong>Same-Day Dispatch</strong>
-                  <span>Order before 2 PM EST</span>
+                  <span>Order before 2 PM BST</span>
                 </div>
               </div>
             </div>

@@ -1,13 +1,17 @@
 export const CURRENCIES = {
+  BDT: { symbol: "৳", rate: 120, label: "BDT" },
   USD: { symbol: "$", rate: 1, label: "USD" },
   EUR: { symbol: "€", rate: 0.92, label: "EUR" },
   GBP: { symbol: "£", rate: 0.79, label: "GBP" },
   CAD: { symbol: "CA$", rate: 1.36, label: "CAD" },
 };
 
-export function formatMoney(usdAmount, currency = "USD") {
-  const meta = CURRENCIES[currency] || CURRENCIES.USD;
+export function formatMoney(usdAmount, currency = "BDT") {
+  const meta = CURRENCIES[currency] || CURRENCIES.BDT;
   const converted = usdAmount * meta.rate;
+  if (currency === "BDT") {
+    return `${meta.symbol}${Math.round(converted).toLocaleString("en-US")}`;
+  }
   return `${meta.symbol}${converted.toFixed(2)}`;
 }
 
@@ -20,10 +24,10 @@ export const COUPONS = {
 export const STORE_INFO = {
   name: "KINO",
   tagline: "Curated Modern Essentials",
-  address: "420 Mercer Street, New York, NY 10012",
-  email: "hello@kinostore.com",
-  phone: "+1 (212) 555-0194",
-  hours: "Mon – Sat: 9:00 AM – 8:00 PM EST",
+  address: "House 24, Road 11, Banani, Dhaka 1213, Bangladesh",
+  email: "hello@kino.com.bd",
+  phone: "+880 1711-000194",
+  hours: "Sat – Thu: 10:00 AM – 8:00 PM BST",
   freeShippingThreshold: 200,
   flatShipping: 12,
   taxRate: 0.0825,
@@ -32,27 +36,27 @@ export const STORE_INFO = {
 export const DELIVERY_METHODS = [
   {
     id: "standard",
-    label: "Standard Ground",
-    eta: "3–5 business days",
+    label: "Standard Nationwide",
+    eta: "2–4 business days",
     cost: 12,
     freeEligible: true,
-    description: "Carbon-neutral tracked delivery via USPS / UPS Ground",
+    description: "Tracked delivery across Bangladesh via Steadfast / RedX Courier",
   },
   {
     id: "express",
     label: "Express Air",
-    eta: "2 business days",
+    eta: "1–2 business days",
     cost: 24,
     freeEligible: false,
-    description: "Priority air transit with signature-optional drop-off",
+    description: "Priority courier dispatch for major divisions across Bangladesh",
   },
   {
     id: "priority",
-    label: "Next-Day Priority",
-    eta: "1 business day",
+    label: "Same-Day Dhaka",
+    eta: "Within 24 hours",
     cost: 38,
     freeEligible: false,
-    description: "Order before 2:00 PM EST for next-business-day arrival",
+    description: "Order before 2:00 PM BST for express delivery inside Dhaka Metro",
   },
 ];
 
@@ -394,6 +398,114 @@ export const PRODUCTS = [
       { author: "Mina O.", date: "Oct 27, 2026", rating: 5, text: "The teal tone is stunning in person and assembly took under 10 minutes." },
     ],
   },
+  {
+    id: 10,
+    slug: "draped-off-shoulder-knit-top",
+    sku: "KN-FSH-10",
+    image: "cat-1.jpg",
+    gallery: ["cat-1.jpg", "product-7.jpg", "product-2.jpg", "product-8.jpg"],
+    name: "Draped Off-Shoulder Knit Top",
+    category: "fashion",
+    categoryLabel: "Fashion",
+    badge: "Trending",
+    price: 62,
+    compareAt: 84,
+    color: "white",
+    colors: ["Cream", "Ivory", "Black"],
+    sizes: ["XS", "S", "M", "L", "XL"],
+    rating: 4.8,
+    reviewCount: 79,
+    stock: 15,
+    shortDescription:
+      "Soft fine-gauge knit pullover with a sculptural fold-over off-shoulder neckline, relaxed batwing sleeves, and breathable year-round drape.",
+    description: [
+      "Spun from a lightweight cotton-modal blend, this knit balances effortless drape with gentle structure at the collar so it stays neatly positioned all evening.",
+      "Pairs seamlessly with tailored trousers for dinner plans or vintage denim for relaxed weekend coffee runs.",
+    ],
+    specs: [
+      ["Fabric", "65% Combed Cotton, 35% Lenzing Modal"],
+      ["Fit", "Relaxed drape, slightly cropped hem"],
+      ["Neckline", "Fold-over asymmetrical off-shoulder"],
+      ["Care", "Cold gentle wash, lay flat to dry"],
+      ["Weight", "220 GSM breathable jersey knit"],
+    ],
+    reviews: [
+      { author: "Farhana K.", date: "Nov 22, 2026", rating: 5, text: "Super soft fabric that breathes comfortably even in humid Dhaka evenings." },
+      { author: "Nadia S.", date: "Nov 03, 2026", rating: 5, text: "Holds its fold neatly without sliding around. Immediately became a wardrobe staple." },
+    ],
+  },
+  {
+    id: 11,
+    slug: "classic-e450-compact-dslr",
+    sku: "KN-CAM-11",
+    image: "cat-2.jpg",
+    gallery: ["cat-2.jpg", "product-1.jpg", "product-5.jpg", "product-6.jpg"],
+    name: "Classic E-450 Compact DSLR",
+    category: "electronics",
+    categoryLabel: "Electronics",
+    badge: "Value Pick",
+    price: 489,
+    compareAt: 599,
+    color: "black",
+    colors: ["Black", "Graphite"],
+    sizes: ["Body + 14-42mm"],
+    rating: 4.7,
+    reviewCount: 102,
+    stock: 11,
+    shortDescription:
+      "Featherweight optical-viewfinder DSLR featuring a pop-up flash, crisp 14–42mm zoom lens, tactile mode dial, and natural skin-tone rendering.",
+    description: [
+      "Built for enthusiasts stepping up from smartphones, the E-450 keeps classic DSLR ergonomics compact enough for daily commutes and family gatherings.",
+      "An intuitive scene selector, bright optical viewfinder, and fast shutter response make capturing candid moments effortless right out of the box.",
+    ],
+    specs: [
+      ["Sensor", "Four Thirds Live MOS Sensor"],
+      ["Included Lens", "14–42mm f/3.5–5.6 Zuiko Digital"],
+      ["Flash", "Built-in pop-up TTL flash"],
+      ["Display", "2.7\" HyperCrystal II LCD"],
+      ["Weight", "380g (Body only)"],
+    ],
+    reviews: [
+      { author: "Tanvir A.", date: "Nov 18, 2026", rating: 5, text: "Incredible color accuracy straight out of camera — perfect starter DSLR kit." },
+      { author: "Arif M.", date: "Oct 31, 2026", rating: 4, text: "Surprisingly light in hand and the pop-up flash is super handy indoors." },
+    ],
+  },
+  {
+    id: 12,
+    slug: "ridge-trail-all-terrain-shoes",
+    sku: "KN-FTW-12",
+    image: "cat-3.jpg",
+    gallery: ["cat-3.jpg", "product-4.jpg", "product-2.jpg", "product-6.jpg"],
+    name: "Ridge Trail All-Terrain Shoes",
+    category: "footwear",
+    categoryLabel: "Footwear",
+    badge: "Durable",
+    price: 112,
+    compareAt: 145,
+    color: "black",
+    colors: ["Olive", "Espresso", "Black"],
+    sizes: ["S", "M", "L", "XL"],
+    rating: 4.9,
+    reviewCount: 134,
+    stock: 13,
+    shortDescription:
+      "Water-friendly trail shoes engineered with high-traction lugged outsoles, quick-pull toggle lacing, and ventilated mesh side panels.",
+    description: [
+      "From rocky hill trails in Bandarban to rainy city streets, the Ridge Trail keeps footing steady with deep multi-directional rubber lugs and a protective toe bumper.",
+      "Quick-drying synthetic webbing drains fast after sudden downpours while a contoured EVA footbed cushions long walks.",
+    ],
+    specs: [
+      ["Outsole", "Vibram-style multi-directional traction lug"],
+      ["Upper", "Quick-dry mesh & abrasion-resistant webbing"],
+      ["Lacing", "Bungee quick-lock toggle system"],
+      ["Protection", "Reinforced rubber toe cap & heel pull"],
+      ["Weight", "295g per shoe"],
+    ],
+    reviews: [
+      { author: "Rafiq I.", date: "Nov 25, 2026", rating: 5, text: "Wore these across a wet weekend hike in Sylhet — zero slips and dried fast." },
+      { author: "Sadia R.", date: "Nov 09, 2026", rating: 5, text: "Grip is remarkable and the cushioning feels great for all-day walking." },
+    ],
+  },
 ];
 
 export const HERO_SLIDES = [
@@ -438,7 +550,7 @@ export const PROMO_OFFERS = [
     image: "offer-2.jpg",
     tag: "Limited Release",
     title: "Signature Drops",
-    subtitle: "Complimentary shipping over $200",
+    subtitle: "Complimentary delivery over ৳24,000",
     href: "/shop",
   },
 ];
@@ -446,7 +558,7 @@ export const PROMO_OFFERS = [
 export const FAQS = [
   {
     q: "How long does standard shipping take?",
-    a: "Orders placed before 2:00 PM EST ship the same business day. Standard delivery takes 3–5 business days across the US, and orders over $200 ship free.",
+    a: "Orders placed before 2:00 PM BST ship the same business day. Standard delivery takes 1–2 days inside Dhaka and 2–4 business days nationwide across Bangladesh. Orders over ৳24,000 ($200) ship free.",
   },
   {
     q: "What is your return & exchange policy?",
@@ -458,7 +570,15 @@ export const FAQS = [
   },
   {
     q: "How do I track my order?",
-    a: "Once your order leaves our Mercer Street fulfillment studio, we email you a live tracking link with estimated delivery updates.",
+    a: "Once your order leaves our Banani, Dhaka fulfillment studio, we email and SMS you a live tracking link with estimated delivery updates.",
+  },
+  {
+    q: "Do you accept bKash, Nagad, or Cash on Delivery?",
+    a: "Yes! We support bKash, Nagad, debit/credit cards, bank transfer, and Cash on Delivery across all 64 districts of Bangladesh.",
+  },
+  {
+    q: "Can I exchange a size if it doesn't fit?",
+    a: "Absolutely. Message our support line on WhatsApp or phone within 30 days and our courier will pick up and deliver the replacement size seamlessly.",
   },
 ];
 
@@ -475,7 +595,7 @@ export const CURATED_BUNDLES = [
     title: "The Weekend Creator Kit",
     subtitle: "Capture sharp street stills and cinematic aerial footage anywhere.",
     image: "carousel-1.jpg",
-    badge: "Bundle & Save $120",
+    badge: "Bundle & Save ৳14,400",
     productIds: [1, 5],
     discount: 120,
   },
@@ -484,7 +604,7 @@ export const CURATED_BUNDLES = [
     title: "Warm Studio Workspace",
     subtitle: "Sculptural leather seating paired with soft pleated ambient lighting.",
     image: "carousel-2.jpg",
-    badge: "Bundle & Save $75",
+    badge: "Bundle & Save ৳9,000",
     productIds: [9, 3],
     discount: 75,
   },
@@ -493,52 +613,61 @@ export const CURATED_BUNDLES = [
     title: "Off-Duty Daily Edit",
     subtitle: "Relaxed layers, breathable sneakers, and a clean skincare ritual.",
     image: "carousel-3.jpg",
-    badge: "Bundle & Save $35",
+    badge: "Bundle & Save ৳4,200",
     productIds: [2, 4, 8],
     discount: 35,
+  },
+  {
+    id: "trail-photo-pack",
+    title: "Weekend Trail & Photo Pack",
+    subtitle: "Compact DSLR clarity paired with all-terrain wet-weather grip.",
+    image: "offer-1.jpg",
+    badge: "Bundle & Save ৳7,200",
+    productIds: [11, 12],
+    discount: 60,
   },
 ];
 
 export const TESTIMONIALS = [
   {
     id: "t1",
-    name: "Maya Robinson",
-    location: "Brooklyn, NY",
+    name: "Nusrat Jahan",
+    location: "Banani, Dhaka",
     rating: 5,
     productId: 1,
     productName: "Apex M4 Mirrorless Camera",
     quote:
-      "Shipping was unbelievably fast and the camera arrived packed like a boutique piece. The manual dials make every walk around the city feel intentional.",
+      "Same-day delivery inside Dhaka blew me away. The camera arrived sealed cleanly and the manual dials make street photography feel so tactile.",
   },
   {
     id: "t2",
-    name: "Julian Ellis",
-    location: "Austin, TX",
+    name: "Tanvir Ahmed",
+    location: "Agrabad, Chattogram",
     rating: 5,
     productId: 9,
     productName: "Atelier Ribbed Executive Chair",
     quote:
-      "The teal leather looks even richer in natural light. Ten-minute assembly and my back feels noticeably better after eight hours at the desk.",
+      "The teal leather looks even richer in person. Ten-minute assembly and my back feels noticeably better after full workdays at the desk.",
   },
   {
     id: "t3",
-    name: "Grace Nguyen",
-    location: "Seattle, WA",
+    name: "Farhana Kabir",
+    location: "Zindabazar, Sylhet",
     rating: 5,
     productId: 8,
     productName: "Daily Barrier Skincare Trio",
     quote:
-      "Zero stinging, zero heavy fragrance — just calm, hydrated skin. Easily my favorite everyday set sitting on the shelf.",
+      "Zero stinging, zero heavy fragrance — just calm, hydrated skin. Easily my favorite everyday set sitting on the bathroom shelf.",
   },
   {
     id: "t4",
-    name: "Ethan Miller",
-    location: "Chicago, IL",
+    name: "Rafiq Islam",
+    location: "Dhanmondi, Dhaka",
     rating: 5,
-    productId: 6,
-    productName: "Tempo Steel Smartwatch",
+    productId: 12,
+    productName: "Ridge Trail All-Terrain Shoes",
     quote:
-      "Finally found a wearable that blends in with tailored coats and gym kits equally well. Battery comfortably goes five full days.",
+      "Took these on a rainy weekend trip — rock-solid grip on slick stone paths and they dried completely overnight.",
   },
 ];
 
@@ -590,6 +719,22 @@ export const JOURNAL_ARTICLES = [
       "Consistency beats complexity every single morning and night — stick with three proven steps for six weeks before evaluating changes.",
     ],
     relatedProductId: 8,
+  },
+  {
+    id: "all-terrain-monsoon-guide",
+    category: "Footwear",
+    date: "Nov 10, 2026",
+    readTime: "4 min read",
+    image: "cat-3.jpg",
+    title: "Picking Everyday Shoes That Handle Rain & Weekend Trails",
+    excerpt:
+      "What to look for in outsole lug geometry, quick-dry mesh uppers, and toggle lacing before your next trip.",
+    body: [
+      "Ordinary foam sneakers turn slick on wet tiles and hold onto moisture for days. Switching to deep multi-directional rubber lugs instantly boosts stability through monsoon commutes and trail inclines.",
+      "Look for synthetic webbing combined with open mesh ports so water drains quickly while still protecting toes from gravel and curbs.",
+      "Quick-lock toggle laces keep fit snug without double-knotting soggy cotton laces halfway through a hike.",
+    ],
+    relatedProductId: 12,
   },
 ];
 

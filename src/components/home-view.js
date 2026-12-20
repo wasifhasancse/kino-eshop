@@ -31,9 +31,9 @@ import { RatingStars } from "./ui";
 
 const TRUST_ITEMS = [
   { icon: IconShield, title: "Curated Quality", desc: "Inspected before every dispatch" },
-  { icon: IconTruck, title: "Free Shipping $200+", desc: "Fast tracked US delivery" },
+  { icon: IconTruck, title: "Free Shipping", desc: "Fast tracked Bangladesh delivery" },
   { icon: IconRotate, title: "30-Day Returns", desc: "Easy exchanges & full refunds" },
-  { icon: IconHeadphones, title: "Dedicated Support", desc: "Mon–Sat, 9 AM–8 PM EST" },
+  { icon: IconHeadphones, title: "Dedicated Support", desc: "Sat–Thu, 10 AM–8 PM BST" },
 ];
 
 const TRENDING_TABS = [
