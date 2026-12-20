@@ -1,31 +1,33 @@
 :root {
-  --bg: #f6f6f3;
+  --bg: #f7f6f2;
   --surface: #ffffff;
-  --surface-muted: #f0efe9;
-  --surface-dark: #15181c;
-  --surface-dark-2: #1f242a;
-  --ink: #15181c;
-  --ink-secondary: #4e5660;
-  --ink-muted: #767f8a;
-  --border: #e6e5de;
-  --border-strong: #d3d1c8;
-  --accent: #ffd12e;
-  --accent-hover: #f2bf0c;
-  --accent-soft: #fff6cf;
-  --accent-ink: #15181c;
-  --danger: #d63c3c;
-  --danger-soft: #fdf0f0;
-  --success: #16794f;
-  --success-soft: #ebf7f1;
+  --surface-muted: #f1efe9;
+  --surface-dark: #0f172a;
+  --surface-dark-2: #1e293b;
+  --ink: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+  --border: #e5e3db;
+  --border-strong: #cfccc1;
+  --accent: #f5b800;
+  --accent-hover: #dfa500;
+  --accent-soft: #fef5d1;
+  --accent-ink: #0f172a;
+  --teal: #0b7a62;
+  --teal-soft: #e6f5f1;
+  --danger: #be123c;
+  --danger-soft: #fff1f2;
+  --success: #0b7a62;
+  --success-soft: #e6f5f1;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 22px;
   --radius-pill: 999px;
-  --shadow-xs: 0 1px 2px rgba(21, 24, 28, 0.04);
-  --shadow-sm: 0 4px 14px rgba(21, 24, 28, 0.06);
-  --shadow-md: 0 12px 30px rgba(21, 24, 28, 0.09);
-  --shadow-lg: 0 22px 50px rgba(21, 24, 28, 0.14);
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 8px 20px rgba(15, 23, 42, 0.1);
   --container: 1280px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -152,12 +154,12 @@ p {
 .btn-primary {
   background: var(--accent);
   color: var(--accent-ink);
-  box-shadow: 0 4px 12px rgba(242, 191, 12, 0.22);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
 }
 
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
-  box-shadow: 0 6px 18px rgba(242, 191, 12, 0.32);
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
   transform: translateY(-1px);
 }
 
@@ -425,7 +427,7 @@ p {
   font-weight: 800;
   font-size: 18px;
   letter-spacing: -0.04em;
-  box-shadow: 0 4px 10px rgba(21, 24, 28, 0.14);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
 }
 
 .brand-text {
@@ -791,7 +793,7 @@ p {
 .hero-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, rgba(16, 19, 24, 0.86) 0%, rgba(16, 19, 24, 0.56) 50%, rgba(16, 19, 24, 0.16) 100%);
+  background: linear-gradient(100deg, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.62) 45%, rgba(15, 23, 42, 0.22) 78%, rgba(15, 23, 42, 0.08) 100%);
 }
 
 .hero-content {
@@ -932,7 +934,7 @@ p {
 .promo-card-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(21, 24, 28, 0.14) 0%, rgba(21, 24, 28, 0.84) 100%);
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.05) 0%, rgba(15, 23, 42, 0.35) 50%, rgba(15, 23, 42, 0.86) 100%);
 }
 
 .promo-card-body {
@@ -4283,13 +4285,13 @@ p {
   border: 1px solid var(--border);
   border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 2px 10px rgba(21, 24, 28, 0.03);
+  box-shadow: var(--shadow-xs);
   transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease), border-color 0.28s var(--ease);
 }
 
 .product-card-v2:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 16px 36px rgba(21, 24, 28, 0.09);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
   border-color: var(--border-strong);
 }
 
@@ -5666,5 +5668,94 @@ a:focus-visible {
   .cart-card-media {
     width: 88px;
     height: 88px;
+  }
+}
+
+/* ---------- Color & Depth Polish (Midnight Slate + Marigold + Emerald) ---------- */
+body {
+  background:
+    radial-gradient(circle at 12% 0%, rgba(245, 184, 0, 0.08) 0%, transparent 32%),
+    radial-gradient(circle at 92% 4%, rgba(11, 122, 98, 0.07) 0%, transparent 30%),
+    var(--bg);
+}
+
+.announcement-bar {
+  background: linear-gradient(90deg, #0f172a 0%, #16233a 52%, #0f172a 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.brand-tile {
+  background: linear-gradient(135deg, #0f172a 0%, #1e2d45 100%);
+  color: var(--accent);
+}
+
+.deal-card {
+  background: linear-gradient(135deg, #0f172a 0%, #16263d 60%, #123338 100%);
+}
+
+.route-hero {
+  background: linear-gradient(135deg, #0f172a 0%, #17253b 58%, #10323a 100%);
+}
+
+.newsletter-band {
+  background: linear-gradient(125deg, #0f172a 0%, #182942 62%, #11353a 100%);
+}
+
+.bundle-grid {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.journal-grid {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.pc-badge-sale {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: #fecdd3;
+}
+
+.pc-stock {
+  color: var(--teal);
+}
+
+.pc-add-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
+  box-shadow: 0 6px 16px rgba(245, 184, 0, 0.34);
+}
+
+.trust-icon {
+  background: linear-gradient(135deg, var(--accent-soft) 0%, #fff9e6 100%);
+  border: 1px solid #f5e29e;
+  color: var(--ink);
+}
+
+.metric-card strong {
+  color: #0f172a;
+}
+
+.metric-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f7f5ee 100%);
+}
+
+.site-footer {
+  background: linear-gradient(180deg, #0f172a 0%, #0b1220 100%);
+}
+
+.testimonial-card {
+  border-top: 3px solid var(--accent);
+}
+
+.back-to-top {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+@media (max-width: 820px) {
+  .bundle-grid,
+  .journal-grid {
+    grid-template-columns: 1fr;
   }
 }
