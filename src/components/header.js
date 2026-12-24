@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { Chip, ProgressBar, ScrollShadow } from "@heroui/react";
 import { CURRENCIES } from "../lib/catalog";
 import {
   IconArrowRight,
@@ -210,6 +211,7 @@ export function Header() {
               <strong>{money(wishlistTotalValue)}</strong>
             </div>
 
+            <ScrollShadow className="kino-popover-scroll" hideScrollBar>
             <div className="pop-list">
               {wishlistItems.map((item) => {
                 const off =
@@ -257,6 +259,7 @@ export function Header() {
                 );
               })}
             </div>
+            </ScrollShadow>
 
             <div className="pop-footer">
               <div className="pop-cta-grid">
@@ -316,9 +319,17 @@ export function Header() {
                 </span>
               )}
             </div>
-            <div className="pop-ship-track">
-              <div style={{ width: `${freeShippingPct}%` }} />
-            </div>
+            <ProgressBar
+              aria-label="Free shipping progress"
+              value={freeShippingPct}
+              size="sm"
+              color={totals.remainingForFreeShipping === 0 ? "success" : "default"}
+              className={`kino-shipping-progress ${totals.remainingForFreeShipping === 0 ? "is-free" : ""}`}
+            >
+              <ProgressBar.Track>
+                <ProgressBar.Fill />
+              </ProgressBar.Track>
+            </ProgressBar>
           </div>
         )}
 
@@ -335,6 +346,7 @@ export function Header() {
           </div>
         ) : (
           <>
+            <ScrollShadow className="kino-popover-scroll" hideScrollBar>
             <div className="pop-list">
               {cartItems.map((item) => (
                 <div className="pop-item" key={item.key}>
@@ -400,6 +412,7 @@ export function Header() {
                 </div>
               ))}
             </div>
+            </ScrollShadow>
 
             <div className="pop-footer">
               <div className="pop-summary">
@@ -489,7 +502,14 @@ export function Header() {
                   <strong style={{ display: "block", fontSize: 13.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {currentUser.name}
                   </strong>
-                  <span style={{ fontSize: 11.5, color: "var(--ink-muted)" }}>{isAdmin ? "Admin" : currentUser.tier}</span>
+                  <Chip
+                    size="sm"
+                    variant="soft"
+                    color={isAdmin ? "warning" : "success"}
+                    style={{ marginTop: 2 }}
+                  >
+                    <Chip.Label>{isAdmin ? "Admin" : currentUser.tier}</Chip.Label>
+                  </Chip>
                 </div>
               </div>
               <button type="button" className="pop-close-btn" onClick={() => setActivePopover("")} aria-label="Close">
@@ -502,6 +522,9 @@ export function Header() {
               </Link>
               <Link href="/account?tab=orders" className="dropdown-item" onClick={closeAll}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><IconPackage size={15} /> Purchased Items</span>
+              </Link>
+              <Link href="/account?tab=tracking" className="dropdown-item" onClick={closeAll}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><IconSearch size={15} /> Track Order</span>
               </Link>
               <Link href="/account?tab=addresses" className="dropdown-item" onClick={closeAll}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><IconMapPin size={15} /> Delivery Addresses</span>
@@ -611,6 +634,10 @@ export function Header() {
         </button>
       </div>
     );
+  }
+
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    return null;
   }
 
   return (
