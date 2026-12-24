@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Chip } from "@heroui/react";
 import { DEMO_CREDENTIALS } from "../lib/seed-data";
 import {
   IconArrowRight,
@@ -80,7 +81,11 @@ export function LoginView({ nextPath = "" }) {
       navigator.clipboard.writeText(text).catch(() => {});
     }
     setCopiedKey(key);
-    pushToast("Copied to clipboard", "success");
+    pushToast("Copied to clipboard", {
+      variant: "success",
+      description: text,
+      timeout: 2800,
+    });
     window.setTimeout(() => setCopiedKey(""), 1400);
   }
 
@@ -94,9 +99,12 @@ export function LoginView({ nextPath = "" }) {
               {currentUser.name.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase()}
             </div>
             <h2>Signed in as {currentUser.name}</h2>
-            <p style={{ color: "var(--ink-muted)", margin: "6px 0 18px" }}>
-              {currentUser.email} · <span className={`badge ${isAdmin ? "badge-accent" : "badge-success"}`}>{isAdmin ? "Admin" : currentUser.tier}</span>
-            </p>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, color: "var(--ink-muted)", margin: "6px 0 18px", flexWrap: "wrap" }}>
+              <span>{currentUser.email}</span>
+              <Chip size="sm" variant="soft" color={isAdmin ? "warning" : "success"}>
+                <Chip.Label>{isAdmin ? "Admin" : currentUser.tier}</Chip.Label>
+              </Chip>
+            </div>
             <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
               <Link href="/account" className="btn btn-primary">
                 <IconUser size={15} /> Go to My Profile
