@@ -1,17 +1,32 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "@heroui/react";
 import { CURRENCIES, DELIVERY_METHODS, formatMoney } from "../lib/catalog";
 import {
+  SEED_ACTIVITY_LOG,
   SEED_BRANDS,
+  SEED_MEMBERSHIP_REQUESTS,
+  SEED_MESSAGES,
   SEED_ORDERS,
   SEED_SETTINGS,
   SEED_USERS,
+  TRACKING_STATUS_PRESETS,
   createSeedCategories,
   createSeedCoupons,
   createSeedProducts,
   createSeedReviews,
+  makeDefaultTrackingCode,
+  normalizeOrderTracking,
 } from "../lib/seed-data";
+
+function formatEventTimestamp() {
+  const now = new Date();
+  const datePart = now.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const timePart = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  return `${datePart} · ${timePart}`;
+}
 
 const StoreContext = createContext(null);
 
@@ -38,6 +53,8 @@ function safeRead(key) {
 }
 
 export function StoreProvider({ children }) {
+  const router = useRouter();
+
   // Live admin-controlled storefront data
   const [products, setProducts] = useState(() => createSeedProducts());
   const [categories, setCategories] = useState(() => createSeedCategories());
@@ -48,6 +65,9 @@ export function StoreProvider({ children }) {
 
   // Users & auth state
   const [users, setUsers] = useState(() => SEED_USERS.map((u) => ({ ...u, addresses: [...u.addresses], preferences: { ...u.preferences } })));
+  const [membershipRequests, setMembershipRequests] = useState(() => SEED_MEMBERSHIP_REQUESTS.map((r) => ({ ...r })));
+  const [messages, setMessages] = useState(() => SEED_MESSAGES.map((m) => ({ ...m })));
+  const [activityLog, setActivityLog] = useState(() => SEED_ACTIVITY_LOG.map((a) => ({ ...a })));
   const [currentUserId, setCurrentUserId] = useState(null);
 
   // Shopping state
@@ -59,16 +79,34 @@ export function StoreProvider({ children }) {
   const [currency, setCurrency] = useState("BDT");
   const [couponCode, setCouponCode] = useState("");
   const [deliveryMethod, setDeliveryMethod] = useState("standard");
-  const [toasts, setToasts] = useState([]);
   const [ready, setReady] = useState(false);
-  const toastIdRef = useRef(0);
 
-  const pushToast = useCallback((message, tone = "default") => {
-    const id = ++toastIdRef.current;
-    setToasts((current) => [...current.slice(-2), { id, message, tone }]);
-    window.setTimeout(() => {
-      setToasts((current) => current.filter((item) => item.id !== id));
-    }, 3200);
+  const money = useCallback((usd) => formatMoney(usd, currency), [currency]);
+
+  const pushToast = useCallback((message, toneOrOptions = "default") => {
+    const opts =
+      typeof toneOrOptions === "string"
+        ? { variant: toneOrOptions }
+        : toneOrOptions && typeof toneOrOptions === "object"
+          ? toneOrOptions
+          : {};
+
+    const rawVariant = opts.variant || opts.tone || "default";
+    const toastOptions = {
+      description: opts.description,
+      indicator: opts.indicator,
+      isLoading: opts.isLoading,
+      timeout: opts.timeout ?? 4200,
+      actionProps: opts.actionProps,
+      onClose: opts.onClose,
+    };
+
+    if (rawVariant === "success") return toast.success(message, toastOptions);
+    if (rawVariant === "error" || rawVariant === "danger") return toast.danger(message, toastOptions);
+    if (rawVariant === "warning") return toast.warning(message, toastOptions);
+    if (rawVariant === "info") return toast.info(message, toastOptions);
+    if (rawVariant === "accent") return toast(message, { ...toastOptions, variant: "accent" });
+    return toast(message, toastOptions);
   }, []);
 
   // Hydrate persisted state cleanly on client
@@ -81,6 +119,9 @@ export function StoreProvider({ children }) {
       const savedReviews = safeRead("kino-reviews-v2");
       const savedSettings = safeRead("kino-settings-v2");
       const savedUsers = safeRead("kino-users-v2");
+      const savedMembershipRequests = safeRead("kino-membership-requests-v1");
+      const savedMessages = safeRead("kino-messages-v1");
+      const savedActivity = safeRead("kino-activity-v1");
       const savedOrders = safeRead("kino-orders-v2");
       const savedSession = window.localStorage.getItem("kino-session-user");
       const savedCart = safeRead("kino-cart");
@@ -98,7 +139,12 @@ export function StoreProvider({ children }) {
       if (Array.isArray(savedReviews)) setReviews(savedReviews);
       if (savedSettings && typeof savedSettings === "object") setStoreSettings((prev) => ({ ...prev, ...savedSettings }));
       if (Array.isArray(savedUsers) && savedUsers.length > 0) setUsers(savedUsers);
-      if (Array.isArray(savedOrders)) setOrders(savedOrders);
+      if (Array.isArray(savedMembershipRequests)) setMembershipRequests(savedMembershipRequests);
+      if (Array.isArray(savedMessages)) {
+        setMessages(savedMessages.map((m) => ({ ...m, replies: Array.isArray(m.replies) ? m.replies : [] })));
+      }
+      if (Array.isArray(savedActivity)) setActivityLog(savedActivity);
+      if (Array.isArray(savedOrders)) setOrders(savedOrders.map(normalizeOrderTracking));
 
       if (savedSession) {
         const userPool = Array.isArray(savedUsers) && savedUsers.length > 0 ? savedUsers : SEED_USERS;
@@ -151,6 +197,9 @@ export function StoreProvider({ children }) {
   useEffect(() => { if (ready) window.localStorage.setItem("kino-reviews-v2", JSON.stringify(reviews)); }, [reviews, ready]);
   useEffect(() => { if (ready) window.localStorage.setItem("kino-settings-v2", JSON.stringify(storeSettings)); }, [storeSettings, ready]);
   useEffect(() => { if (ready) window.localStorage.setItem("kino-users-v2", JSON.stringify(users)); }, [users, ready]);
+  useEffect(() => { if (ready) window.localStorage.setItem("kino-membership-requests-v1", JSON.stringify(membershipRequests)); }, [membershipRequests, ready]);
+  useEffect(() => { if (ready) window.localStorage.setItem("kino-messages-v1", JSON.stringify(messages)); }, [messages, ready]);
+  useEffect(() => { if (ready) window.localStorage.setItem("kino-activity-v1", JSON.stringify(activityLog)); }, [activityLog, ready]);
   useEffect(() => { if (ready) window.localStorage.setItem("kino-orders-v2", JSON.stringify(orders)); }, [orders, ready]);
   useEffect(() => {
     if (!ready) return;
@@ -211,10 +260,17 @@ export function StoreProvider({ children }) {
       if (match.password !== password) return { ok: false, message: "Incorrect password. Please try again." };
       if (match.status === "Suspended") return { ok: false, message: "This account is currently suspended." };
       setCurrentUserId(match.id);
-      pushToast(`Welcome back, ${match.name.split(" ")[0]}!`, "success");
+      pushToast(`Welcome back, ${match.name.split(" ")[0]}!`, {
+        variant: "success",
+        description: `Signed in as ${match.email} (${match.role === "admin" ? "Administrator" : match.tier}).`,
+        actionProps: {
+          children: match.role === "admin" ? "Admin" : "Profile",
+          onPress: () => router.push(match.role === "admin" ? "/admin" : "/account"),
+        },
+      });
       return { ok: true, user: match };
     },
-    [users, pushToast]
+    [users, pushToast, router]
   );
 
   const register = useCallback(
@@ -243,15 +299,25 @@ export function StoreProvider({ children }) {
       };
       setUsers((curr) => [...curr, newUser]);
       setCurrentUserId(newUser.id);
-      pushToast(`Account created! Welcome, ${newUser.name.split(" ")[0]}.`, "success");
+      pushToast(`Welcome to KINO, ${newUser.name.split(" ")[0]}!`, {
+        variant: "success",
+        description: `Account created for ${newUser.email}.`,
+        actionProps: {
+          children: "My Profile",
+          onPress: () => router.push("/account"),
+        },
+      });
       return { ok: true, user: newUser };
     },
-    [users, pushToast]
+    [users, pushToast, router]
   );
 
   const logout = useCallback(() => {
     setCurrentUserId(null);
-    pushToast("Signed out successfully");
+    pushToast("Signed out", {
+      variant: "info",
+      description: "You have been securely signed out of your session.",
+    });
   }, [pushToast]);
 
   const updateProfile = useCallback(
@@ -270,7 +336,10 @@ export function StoreProvider({ children }) {
             : u
         )
       );
-      pushToast("Profile updated", "success");
+      pushToast("Profile updated", {
+        variant: "success",
+        description: "Your personal information and preferences have been saved.",
+      });
     },
     [currentUserId, pushToast]
   );
@@ -281,7 +350,10 @@ export function StoreProvider({ children }) {
       if (currentUser.password !== currentPwd) return { ok: false, message: "Current password is incorrect." };
       if (String(nextPwd || "").length < 6) return { ok: false, message: "New password must be at least 6 characters." };
       setUsers((curr) => curr.map((u) => (u.id === currentUser.id ? { ...u, password: nextPwd } : u)));
-      pushToast("Password updated successfully", "success");
+      pushToast("Password updated", {
+        variant: "success",
+        description: "Use your new password the next time you sign in.",
+      });
       return { ok: true, message: "Password changed successfully." };
     },
     [currentUser, pushToast]
@@ -299,7 +371,10 @@ export function StoreProvider({ children }) {
           return { ...u, addresses: [...existing, { ...newAddr, isDefault: makeDefault }] };
         })
       );
-      pushToast("Delivery address saved", "success");
+      pushToast("Delivery address saved", {
+        variant: "success",
+        description: [newAddr.label, newAddr.city].filter(Boolean).join(" · ") || "Ready for checkout.",
+      });
     },
     [currentUserId, pushToast]
   );
@@ -319,7 +394,10 @@ export function StoreProvider({ children }) {
           };
         })
       );
-      pushToast("Address updated", "success");
+      pushToast("Address updated", {
+        variant: "success",
+        description: [patch.label, patch.city].filter(Boolean).join(" · ") || "Saved to your address book.",
+      });
     },
     [currentUserId, pushToast]
   );
@@ -337,7 +415,10 @@ export function StoreProvider({ children }) {
           return { ...u, addresses: remaining };
         })
       );
-      pushToast("Address removed");
+      pushToast("Address removed", {
+        variant: "warning",
+        description: "The delivery address has been removed from your profile.",
+      });
     },
     [currentUserId, pushToast]
   );
@@ -352,7 +433,10 @@ export function StoreProvider({ children }) {
             : u
         )
       );
-      pushToast("Default delivery address updated", "success");
+      pushToast("Default address updated", {
+        variant: "success",
+        description: "This address will be pre-filled at checkout.",
+      });
     },
     [currentUserId, pushToast]
   );
@@ -373,7 +457,10 @@ export function StoreProvider({ children }) {
         status: "Approved",
       };
       setReviews((curr) => [entry, ...curr]);
-      pushToast("Thanks for your review!", "success");
+      pushToast("Review published", {
+        variant: "success",
+        description: `Thanks for rating ${prod?.name || "this product"} ${entry.rating}/5.`,
+      });
       return entry;
     },
     [findProduct, currentUser, pushToast]
@@ -382,7 +469,10 @@ export function StoreProvider({ children }) {
   const updateReview = useCallback(
     (reviewId, patch) => {
       setReviews((curr) => curr.map((r) => (r.id === reviewId ? { ...r, ...patch } : r)));
-      pushToast("Review updated", "success");
+      pushToast("Review updated", {
+        variant: "success",
+        description: "Your updated rating and comment are now live.",
+      });
     },
     [pushToast]
   );
@@ -390,7 +480,10 @@ export function StoreProvider({ children }) {
   const deleteReview = useCallback(
     (reviewId) => {
       setReviews((curr) => curr.filter((r) => r.id !== reviewId));
-      pushToast("Review deleted");
+      pushToast("Review deleted", {
+        variant: "warning",
+        description: "The review has been removed permanently.",
+      });
     },
     [pushToast]
   );
@@ -398,7 +491,10 @@ export function StoreProvider({ children }) {
   const setReviewStatus = useCallback(
     (reviewId, status) => {
       setReviews((curr) => curr.map((r) => (r.id === reviewId ? { ...r, status } : r)));
-      pushToast(`Review marked ${status}`, "success");
+      pushToast(`Review marked ${status}`, {
+        variant: status === "Approved" ? "success" : "warning",
+        description: "Storefront visibility updated immediately.",
+      });
     },
     [pushToast]
   );
@@ -427,25 +523,51 @@ export function StoreProvider({ children }) {
       });
 
       if (!options.silent) {
-        if (capped) pushToast(`Only ${product.stock} in stock for ${product.name}`, "error");
-        else pushToast(`Added ${product.name} to cart`, "success");
+        if (capped) {
+          pushToast("Stock limit reached", {
+            variant: "danger",
+            description: `Only ${product.stock} left in stock for ${product.name}.`,
+          });
+        } else {
+          const variantMeta = [size, color].filter(Boolean).join(" · ");
+          pushToast("Added to shopping bag", {
+            variant: "success",
+            description: `${qty} × ${product.name}${variantMeta ? ` (${variantMeta})` : ""} · ${money(product.price * qty)}`,
+            actionProps: {
+              children: "View Bag",
+              onPress: () => router.push("/cart"),
+            },
+          });
+        }
       }
     },
-    [findProduct, pushToast]
+    [findProduct, pushToast, money, router]
   );
 
   const addBundleToCart = useCallback(
     (productIds, label = "bundle") => {
       let added = 0;
+      let bundleTotal = 0;
       productIds.forEach((id) => {
-        if (findProduct(id)) {
+        const prod = findProduct(id);
+        if (prod) {
           addToCart(id, 1, { silent: true });
           added += 1;
+          bundleTotal += prod.price;
         }
       });
-      if (added > 0) pushToast(`Added ${label} (${added} items) to cart`, "success");
+      if (added > 0) {
+        pushToast(`Added ${label}`, {
+          variant: "success",
+          description: `${added} curated item(s) added to your bag · ${money(bundleTotal)}`,
+          actionProps: {
+            children: "View Bag",
+            onPress: () => router.push("/cart"),
+          },
+        });
+      }
     },
-    [findProduct, addToCart, pushToast]
+    [findProduct, addToCart, pushToast, money, router]
   );
 
   const setQuantity = useCallback(
@@ -456,7 +578,12 @@ export function StoreProvider({ children }) {
           const product = findProduct(item.id);
           const maxStock = product ? product.stock : 99;
           const clamped = Math.min(maxStock, Math.max(1, Number(quantity) || 1));
-          if (quantity > maxStock) pushToast(`Maximum stock reached (${maxStock} available)`, "error");
+          if (quantity > maxStock) {
+            pushToast("Maximum stock reached", {
+              variant: "warning",
+              description: `${product?.name || "This item"} only has ${maxStock} unit(s) available.`,
+            });
+          }
           return { ...item, quantity: clamped };
         })
       );
@@ -466,10 +593,15 @@ export function StoreProvider({ children }) {
 
   const removeFromCart = useCallback(
     (key) => {
+      const target = cart.find((item) => item.key === key);
+      const product = target ? findProduct(target.id) : null;
       setCart((current) => current.filter((item) => item.key !== key));
-      pushToast("Removed item from cart");
+      pushToast("Removed from bag", {
+        variant: "default",
+        description: product ? `${product.name} was removed from your shopping bag.` : "Item removed from your shopping bag.",
+      });
     },
-    [pushToast]
+    [cart, findProduct, pushToast]
   );
 
   const saveForLater = useCallback(
@@ -479,16 +611,28 @@ export function StoreProvider({ children }) {
       const product = findProduct(target.id);
       setCart((current) => current.filter((item) => item.key !== key));
       setFavorites((current) => (current.includes(target.id) ? current : [...current, target.id]));
-      pushToast(`Saved ${product?.name || "item"} to wishlist`, "success");
+      pushToast("Saved for later", {
+        variant: "success",
+        description: `${product?.name || "Item"} moved to your wishlist.`,
+        actionProps: {
+          children: "Wishlist",
+          onPress: () => router.push("/shop?view=favorites"),
+        },
+      });
     },
-    [cart, findProduct, pushToast]
+    [cart, findProduct, pushToast, router]
   );
 
   const clearCart = useCallback(
     (silent = false) => {
       setCart([]);
       setCouponCode("");
-      if (!silent) pushToast("Shopping bag cleared");
+      if (!silent) {
+        pushToast("Shopping bag cleared", {
+          variant: "warning",
+          description: "All items and applied promo codes have been cleared.",
+        });
+      }
     },
     [pushToast]
   );
@@ -499,14 +643,25 @@ export function StoreProvider({ children }) {
       const product = findProduct(numericId);
       setFavorites((current) => {
         const exists = current.includes(numericId);
-        pushToast(
-          exists ? `Removed ${product?.name || "item"} from wishlist` : `Saved ${product?.name || "item"} to wishlist`,
-          exists ? "default" : "success"
-        );
+        if (exists) {
+          pushToast("Removed from wishlist", {
+            variant: "default",
+            description: product ? `${product.name} removed from saved items.` : "Item removed from saved items.",
+          });
+        } else {
+          pushToast("Saved to wishlist", {
+            variant: "success",
+            description: product ? `${product.name} · ${money(product.price)}` : "Added to your saved items.",
+            actionProps: {
+              children: "View",
+              onPress: () => router.push("/shop?view=favorites"),
+            },
+          });
+        }
         return exists ? current.filter((entry) => entry !== numericId) : [...current, numericId];
       });
     },
-    [findProduct, pushToast]
+    [findProduct, pushToast, money, router]
   );
 
   const moveFavoriteToCart = useCallback(
@@ -516,20 +671,38 @@ export function StoreProvider({ children }) {
       if (!product) return;
       addToCart(numericId, 1, { silent: true });
       setFavorites((current) => current.filter((entry) => entry !== numericId));
-      pushToast(`Moved ${product.name} to cart`, "success");
+      pushToast("Moved to shopping bag", {
+        variant: "success",
+        description: `${product.name} · ${money(product.price)}`,
+        actionProps: {
+          children: "View Bag",
+          onPress: () => router.push("/cart"),
+        },
+      });
     },
-    [findProduct, addToCart, pushToast]
+    [findProduct, addToCart, pushToast, money, router]
   );
 
   const addAllFavoritesToCart = useCallback(() => {
     if (favorites.length === 0) return;
+    const count = favorites.length;
     favorites.forEach((id) => addToCart(id, 1, { silent: true }));
-    pushToast(`Added ${favorites.length} wishlist item(s) to cart`, "success");
-  }, [favorites, addToCart, pushToast]);
+    pushToast("Wishlist added to bag", {
+      variant: "success",
+      description: `Added ${count} saved item(s) to your shopping bag.`,
+      actionProps: {
+        children: "View Bag",
+        onPress: () => router.push("/cart"),
+      },
+    });
+  }, [favorites, addToCart, pushToast, router]);
 
   const clearFavorites = useCallback(() => {
     setFavorites([]);
-    pushToast("Wishlist cleared");
+    pushToast("Wishlist cleared", {
+      variant: "warning",
+      description: "All saved wishlist items have been removed.",
+    });
   }, [pushToast]);
 
   const toggleCompare = useCallback(
@@ -539,23 +712,43 @@ export function StoreProvider({ children }) {
       setCompared((current) => {
         const exists = current.includes(numericId);
         if (exists) {
-          pushToast(`Removed ${product?.name || "item"} from compare`);
+          pushToast("Removed from compare", {
+            variant: "default",
+            description: product ? `${product.name} removed from side-by-side compare.` : "Removed from comparison list.",
+          });
           return current.filter((entry) => entry !== numericId);
         }
         if (current.length >= 4) {
-          pushToast("You can compare up to 4 items at once", "error");
+          pushToast("Compare list is full", {
+            variant: "warning",
+            description: "You can compare up to 4 products at once.",
+            actionProps: {
+              children: "Compare",
+              onPress: () => router.push("/shop?view=compare"),
+            },
+          });
           return current;
         }
-        pushToast(`Added ${product?.name || "item"} to compare`, "success");
+        pushToast("Added to compare", {
+          variant: "info",
+          description: `${product?.name || "Item"} (${current.length + 1}/4 selected)`,
+          actionProps: {
+            children: "Compare",
+            onPress: () => router.push("/shop?view=compare"),
+          },
+        });
         return [...current, numericId];
       });
     },
-    [findProduct, pushToast]
+    [findProduct, pushToast, router]
   );
 
   const clearCompare = useCallback(() => {
     setCompared([]);
-    pushToast("Cleared comparison list");
+    pushToast("Comparison cleared", {
+      variant: "default",
+      description: "Your side-by-side compare list is now empty.",
+    });
   }, [pushToast]);
 
   const trackViewed = useCallback(
@@ -572,16 +765,27 @@ export function StoreProvider({ children }) {
 
   const recordOrder = useCallback(
     (order) => {
-      const enriched = {
+      const normalized = normalizeOrderTracking({
         ...order,
         userId: currentUser?.id || order.userId || "guest",
         status: order.status || "Pending",
-      };
-      setOrders((current) => [enriched, ...current].slice(0, 50));
-      if (enriched.couponCode) {
+        trackingCode: order.trackingCode || makeDefaultTrackingCode(order.orderNumber),
+        trackingEvents: [
+          {
+            id: makeId("evt"),
+            status: order.status || "Pending",
+            title: "Order Placed & Received",
+            location: "Online Storefront",
+            note: `Confirmed via ${order.payment || "checkout"}. Preparing dispatch from Banani hub.`,
+            time: formatEventTimestamp(),
+          },
+        ],
+      });
+      setOrders((current) => [normalized, ...current].slice(0, 50));
+      if (normalized.couponCode) {
         setCoupons((curr) =>
           curr.map((c) =>
-            c.code === enriched.couponCode ? { ...c, usageCount: (c.usageCount || 0) + 1 } : c
+            c.code === normalized.couponCode ? { ...c, usageCount: (c.usageCount || 0) + 1 } : c
           )
         );
       }
@@ -601,9 +805,18 @@ export function StoreProvider({ children }) {
           added += 1;
         }
       });
-      if (added > 0) pushToast(`Added ${added} item(s) from ${order.orderNumber} to bag`, "success");
+      if (added > 0) {
+        pushToast(`Reordered ${order.orderNumber}`, {
+          variant: "success",
+          description: `Added ${added} item(s) back to your shopping bag.`,
+          actionProps: {
+            children: "View Bag",
+            onPress: () => router.push("/cart"),
+          },
+        });
+      }
     },
-    [findProduct, products, addToCart, pushToast]
+    [findProduct, products, addToCart, pushToast, router]
   );
 
   // ---------- Coupons ----------
@@ -614,15 +827,25 @@ export function StoreProvider({ children }) {
       const match = coupons.find((c) => c.code.toUpperCase() === normalized && c.active);
       if (!match) return { ok: false, message: `"${normalized}" is not an active promo code.` };
       setCouponCode(match.code);
-      pushToast(`Applied ${match.code}: ${match.label}`, "success");
+      pushToast(`Promo ${match.code} applied`, {
+        variant: "success",
+        description: match.label,
+        actionProps: {
+          children: "View Bag",
+          onPress: () => router.push("/cart"),
+        },
+      });
       return { ok: true, message: `${match.code} applied — ${match.label}.` };
     },
-    [coupons, pushToast]
+    [coupons, pushToast, router]
   );
 
   const removeCoupon = useCallback(() => {
     setCouponCode("");
-    pushToast("Promo code removed");
+    pushToast("Promo code removed", {
+      variant: "default",
+      description: "Discounts have been recalculated for your bag.",
+    });
   }, [pushToast]);
 
   // ---------- Admin CRUD ----------
@@ -660,10 +883,17 @@ export function StoreProvider({ children }) {
         reviews: [],
       };
       setProducts((curr) => [newProd, ...curr]);
-      pushToast(`Added product "${newProd.name}"`, "success");
+      pushToast("Product created", {
+        variant: "success",
+        description: `${newProd.name} · ${money(newProd.price)} (${newProd.stock} in stock)`,
+        actionProps: {
+          children: "View",
+          onPress: () => router.push(`/detail/${newProd.id}`),
+        },
+      });
       return newProd;
     },
-    [products, categories, brands, pushToast]
+    [products, categories, brands, pushToast, money, router]
   );
 
   const updateProduct = useCallback(
@@ -682,7 +912,10 @@ export function StoreProvider({ children }) {
           };
         })
       );
-      pushToast("Product updated", "success");
+      pushToast("Product updated", {
+        variant: "success",
+        description: patch.name ? `Saved changes to ${patch.name}.` : "Catalog record updated successfully.",
+      });
     },
     [categories, pushToast]
   );
@@ -690,13 +923,17 @@ export function StoreProvider({ children }) {
   const deleteProduct = useCallback(
     (id) => {
       const numId = Number(id);
+      const target = products.find((p) => p.id === numId);
       setProducts((curr) => curr.filter((p) => p.id !== numId));
       setCart((curr) => curr.filter((item) => item.id !== numId));
       setFavorites((curr) => curr.filter((entry) => entry !== numId));
       setCompared((curr) => curr.filter((entry) => entry !== numId));
-      pushToast("Product deleted");
+      pushToast("Product deleted", {
+        variant: "warning",
+        description: target ? `${target.name} removed from catalog and active bags.` : "Product removed from catalog.",
+      });
     },
-    [pushToast]
+    [products, pushToast]
   );
 
   const addCategory = useCallback(
@@ -714,7 +951,10 @@ export function StoreProvider({ children }) {
         status: payload.status || "Active",
       };
       setCategories((curr) => [...curr, next]);
-      pushToast(`Added category "${next.name}"`, "success");
+      pushToast("Category added", {
+        variant: "success",
+        description: `${next.name} (/${next.slug}) is now available.`,
+      });
       return { ok: true };
     },
     [categories, pushToast]
@@ -723,7 +963,10 @@ export function StoreProvider({ children }) {
   const updateCategory = useCallback(
     (slug, patch) => {
       setCategories((curr) => curr.map((c) => (c.slug === slug ? { ...c, ...patch } : c)));
-      pushToast("Category updated", "success");
+      pushToast("Category updated", {
+        variant: "success",
+        description: `Saved changes to ${patch.name || slug}.`,
+      });
     },
     [pushToast]
   );
@@ -731,7 +974,10 @@ export function StoreProvider({ children }) {
   const deleteCategory = useCallback(
     (slug) => {
       setCategories((curr) => curr.filter((c) => c.slug !== slug));
-      pushToast("Category removed");
+      pushToast("Category removed", {
+        variant: "warning",
+        description: `Category "${slug}" was removed.`,
+      });
     },
     [pushToast]
   );
@@ -749,7 +995,10 @@ export function StoreProvider({ children }) {
         description: payload.description?.trim() || "Partner brand at KINO.",
       };
       setBrands((curr) => [...curr, next]);
-      pushToast(`Added brand "${next.name}"`, "success");
+      pushToast("Brand added", {
+        variant: "success",
+        description: `${next.name} · ${next.origin}`,
+      });
     },
     [pushToast]
   );
@@ -757,17 +1006,24 @@ export function StoreProvider({ children }) {
   const updateBrand = useCallback(
     (id, patch) => {
       setBrands((curr) => curr.map((b) => (b.id === id ? { ...b, ...patch } : b)));
-      pushToast("Brand updated", "success");
+      pushToast("Brand updated", {
+        variant: "success",
+        description: patch.name ? `Saved changes to ${patch.name}.` : "Partner brand record updated.",
+      });
     },
     [pushToast]
   );
 
   const deleteBrand = useCallback(
     (id) => {
+      const target = brands.find((b) => b.id === id);
       setBrands((curr) => curr.filter((b) => b.id !== id));
-      pushToast("Brand removed");
+      pushToast("Brand removed", {
+        variant: "warning",
+        description: target ? `${target.name} removed from partner brands.` : "Brand removed.",
+      });
     },
-    [pushToast]
+    [brands, pushToast]
   );
 
   const addCoupon = useCallback(
@@ -784,7 +1040,10 @@ export function StoreProvider({ children }) {
         usageCount: 0,
       };
       setCoupons((curr) => [next, ...curr]);
-      pushToast(`Created coupon ${next.code}`, "success");
+      pushToast(`Created coupon ${next.code}`, {
+        variant: "success",
+        description: next.label,
+      });
       return { ok: true };
     },
     [coupons, pushToast]
@@ -793,7 +1052,10 @@ export function StoreProvider({ children }) {
   const toggleCoupon = useCallback(
     (code) => {
       setCoupons((curr) => curr.map((c) => (c.code === code ? { ...c, active: !c.active } : c)));
-      pushToast(`Updated coupon ${code}`, "success");
+      pushToast(`Updated coupon ${code}`, {
+        variant: "info",
+        description: "Promo code availability has been toggled.",
+      });
     },
     [pushToast]
   );
@@ -802,15 +1064,111 @@ export function StoreProvider({ children }) {
     (code) => {
       setCoupons((curr) => curr.filter((c) => c.code !== code));
       if (couponCode === code) setCouponCode("");
-      pushToast(`Deleted coupon ${code}`);
+      pushToast(`Deleted coupon ${code}`, {
+        variant: "warning",
+        description: "The promo code is no longer redeemable.",
+      });
     },
     [couponCode, pushToast]
   );
 
   const updateOrderStatus = useCallback(
     (orderNumber, status) => {
-      setOrders((curr) => curr.map((o) => (o.orderNumber === orderNumber ? { ...o, status } : o)));
-      pushToast(`Order ${orderNumber} → ${status}`, "success");
+      const preset = TRACKING_STATUS_PRESETS[status] || {
+        title: `Status updated to ${status}`,
+        location: "Banani Studio Hub, Dhaka",
+        note: "",
+      };
+      setOrders((curr) =>
+        curr.map((o) => {
+          if (o.orderNumber !== orderNumber) return o;
+          const base = normalizeOrderTracking(o);
+          const nextEvents =
+            base.status === status
+              ? base.trackingEvents
+              : [
+                  {
+                    id: makeId("evt"),
+                    status,
+                    title: preset.title,
+                    location: preset.location,
+                    note: preset.note,
+                    time: formatEventTimestamp(),
+                  },
+                  ...base.trackingEvents,
+                ];
+          return {
+            ...base,
+            status,
+            deliveryEta: status === "Delivered" ? "Delivered" : base.deliveryEta,
+            trackingEvents: nextEvents,
+          };
+        })
+      );
+      pushToast(`Order ${orderNumber} updated`, {
+        variant: status === "Cancelled" ? "warning" : "success",
+        description: `Status changed to ${status} · Timeline checkpoint added.`,
+        actionProps: {
+          children: "Track",
+          onPress: () => router.push(`/track-order?order=${encodeURIComponent(orderNumber)}`),
+        },
+      });
+    },
+    [pushToast, router]
+  );
+
+  const updateOrderTracking = useCallback(
+    (orderNumber, { courier, trackingCode, status, deliveryEta, eventTitle, eventLocation, eventNote } = {}) => {
+      setOrders((curr) =>
+        curr.map((o) => {
+          if (o.orderNumber !== orderNumber) return o;
+          const base = normalizeOrderTracking(o);
+          const nextStatus = status || base.status;
+          const trimmedTitle = String(eventTitle || "").trim();
+          const nextEvents = trimmedTitle
+            ? [
+                {
+                  id: makeId("evt"),
+                  status: nextStatus,
+                  title: trimmedTitle,
+                  location: String(eventLocation || "Dhaka, Bangladesh").trim(),
+                  note: String(eventNote || "").trim(),
+                  time: formatEventTimestamp(),
+                },
+                ...base.trackingEvents,
+              ]
+            : base.status !== nextStatus
+              ? [
+                  {
+                    id: makeId("evt"),
+                    status: nextStatus,
+                    title: TRACKING_STATUS_PRESETS[nextStatus]?.title || `Status: ${nextStatus}`,
+                    location: TRACKING_STATUS_PRESETS[nextStatus]?.location || "Dhaka, Bangladesh",
+                    note: TRACKING_STATUS_PRESETS[nextStatus]?.note || "",
+                    time: formatEventTimestamp(),
+                  },
+                  ...base.trackingEvents,
+                ]
+              : base.trackingEvents;
+
+          return {
+            ...base,
+            courier: courier !== undefined ? courier : base.courier,
+            trackingCode: trackingCode !== undefined && String(trackingCode).trim()
+              ? String(trackingCode).trim().toUpperCase()
+              : base.trackingCode,
+            deliveryEta: deliveryEta !== undefined ? deliveryEta : nextStatus === "Delivered" ? "Delivered" : base.deliveryEta,
+            status: nextStatus,
+            trackingEvents: nextEvents,
+          };
+        })
+      );
+      pushToast(`Tracking updated (${orderNumber})`, {
+        variant: "success",
+        description: eventTitle
+          ? `Added checkpoint: ${eventTitle}`
+          : "Courier & tracking details saved.",
+      });
     },
     [pushToast]
   );
@@ -820,21 +1178,231 @@ export function StoreProvider({ children }) {
       setUsers((curr) =>
         curr.map((u) => (u.id === userId ? { ...u, role, tier: role === "admin" ? "Administrator" : u.tier === "Administrator" ? "Member" : u.tier } : u))
       );
-      pushToast("User role updated", "success");
+      pushToast("User role updated", {
+        variant: "success",
+        description: `Account permissions changed to ${role === "admin" ? "Administrator" : "Customer"}.`,
+      });
     },
     [pushToast]
+  );
+
+  const recordActivity = useCallback(
+    (category, action, detail, actorName) => {
+      const entry = {
+        id: makeId("act"),
+        category,
+        action,
+        detail,
+        actor: actorName || currentUser?.name || "System",
+        time: formatEventTimestamp(),
+      };
+      setActivityLog((curr) => [entry, ...curr].slice(0, 60));
+    },
+    [currentUser]
+  );
+
+  const submitMessage = useCallback(
+    ({ name, email, subject, message }) => {
+      const entry = {
+        id: makeId("msg"),
+        userId: currentUser?.id || null,
+        name: String(name || currentUser?.name || "").trim(),
+        email: String(email || currentUser?.email || "").trim(),
+        subject: String(subject || "General Inquiry").trim(),
+        message: String(message || "").trim(),
+        status: "Unread",
+        createdAt: formatEventTimestamp(),
+        replies: [],
+      };
+      setMessages((curr) => [entry, ...curr]);
+      recordActivity("Support", "New contact inquiry", `${entry.name}: ${entry.subject}`, entry.name);
+      return entry;
+    },
+    [currentUser, recordActivity]
+  );
+
+  const replyToMessage = useCallback(
+    (messageId, body, { senderRole = "admin", nextStatus } = {}) => {
+      const text = String(body || "").trim();
+      if (!text) return false;
+      const target = messages.find((m) => m.id === messageId);
+      if (!target) return false;
+      const reply = {
+        id: makeId("rep"),
+        senderRole,
+        senderName: currentUser?.name || (senderRole === "admin" ? "KINO Admin" : target.name),
+        body: text,
+        time: formatEventTimestamp(),
+      };
+      const resolvedStatus =
+        nextStatus || (senderRole === "admin" ? "Read" : "Unread");
+      setMessages((curr) =>
+        curr.map((m) =>
+          m.id === messageId
+            ? {
+                ...m,
+                status: resolvedStatus,
+                replies: [...(Array.isArray(m.replies) ? m.replies : []), reply],
+              }
+            : m
+        )
+      );
+      recordActivity(
+        "Support",
+        senderRole === "admin" ? "Admin replied to inquiry" : "Customer followed up",
+        `${target.subject} (${target.name})`
+      );
+      pushToast(
+        senderRole === "admin"
+          ? resolvedStatus === "Resolved"
+            ? "Reply sent & resolved"
+            : "Reply sent to customer"
+          : "Follow-up sent",
+        {
+          variant: "success",
+          description: `Added reply on "${target.subject}".`,
+        }
+      );
+      return true;
+    },
+    [messages, currentUser, recordActivity, pushToast]
+  );
+
+  const updateMessageStatus = useCallback(
+    (messageId, status) => {
+      setMessages((curr) => curr.map((m) => (m.id === messageId ? { ...m, status } : m)));
+      recordActivity("Support", `Inquiry marked ${status}`, `Message ID ${messageId}`);
+      pushToast(`Message marked ${status}`, {
+        variant: status === "Resolved" ? "success" : "info",
+        description: "Support inbox updated.",
+      });
+    },
+    [recordActivity, pushToast]
+  );
+
+  const deleteMessage = useCallback(
+    (messageId) => {
+      setMessages((curr) => curr.filter((m) => m.id !== messageId));
+      recordActivity("Support", "Inquiry deleted", `Removed message ID ${messageId}`);
+      pushToast("Message deleted", {
+        variant: "warning",
+        description: "The customer inquiry was removed from the inbox.",
+      });
+    },
+    [recordActivity, pushToast]
+  );
+
+  const restockProduct = useCallback(
+    (id, nextStock) => {
+      const numId = Number(id);
+      const clamped = Math.max(0, Math.round(Number(nextStock) || 0));
+      const target = products.find((p) => p.id === numId);
+      setProducts((curr) => curr.map((p) => (p.id === numId ? { ...p, stock: clamped } : p)));
+      if (target) {
+        recordActivity("Catalog", "Inventory restocked", `${target.name} stock set to ${clamped} units`);
+        pushToast("Stock updated", {
+          variant: "success",
+          description: `${target.name} now has ${clamped} unit(s) in stock.`,
+        });
+      }
+    },
+    [products, recordActivity, pushToast]
+  );
+
+  const updateUserTier = useCallback(
+    (userId, tier) => {
+      const target = users.find((u) => u.id === userId);
+      setUsers((curr) => curr.map((u) => (u.id === userId ? { ...u, tier } : u)));
+      recordActivity("Membership", "Tier updated", `${target?.name || "Customer"} → ${tier}`);
+      pushToast("Membership tier updated", {
+        variant: "success",
+        description: target ? `${target.name} is now ${tier}.` : `Tier updated to ${tier}.`,
+      });
+    },
+    [users, recordActivity, pushToast]
+  );
+
+  const requestMembershipUpgrade = useCallback(
+    ({ requestedTier, method = "Spend Eligibility", reference = "", note = "" }) => {
+      if (!currentUser) return { ok: false, message: "Please sign in first." };
+      if (!requestedTier || requestedTier === currentUser.tier) {
+        return { ok: false, message: "Choose a membership tier different from your current tier." };
+      }
+      const alreadyPending = membershipRequests.some(
+        (r) => r.userId === currentUser.id && r.status === "Pending"
+      );
+      if (alreadyPending) {
+        return { ok: false, message: "You already have a pending upgrade request under review." };
+      }
+      const entry = {
+        id: makeId("mr"),
+        userId: currentUser.id,
+        userName: currentUser.name,
+        userEmail: currentUser.email,
+        currentTier: currentUser.tier || "Member",
+        requestedTier,
+        method,
+        reference: String(reference || "").trim(),
+        note: String(note || "").trim(),
+        status: "Pending",
+        submittedAt: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+        reviewedAt: "",
+        adminNote: "",
+      };
+      setMembershipRequests((curr) => [entry, ...curr]);
+      pushToast("Upgrade request submitted", {
+        variant: "success",
+        description: `Requested ${requestedTier}. An admin will review it shortly.`,
+      });
+      return { ok: true, request: entry };
+    },
+    [currentUser, membershipRequests, pushToast]
+  );
+
+  const reviewMembershipRequest = useCallback(
+    (requestId, decision, adminNote = "") => {
+      const req = membershipRequests.find((r) => r.id === requestId);
+      if (!req) return;
+      const reviewedAt = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      setMembershipRequests((curr) =>
+        curr.map((r) =>
+          r.id === requestId
+            ? { ...r, status: decision, reviewedAt, adminNote: String(adminNote || "").trim() }
+            : r
+        )
+      );
+      if (decision === "Approved") {
+        setUsers((curr) =>
+          curr.map((u) => (u.id === req.userId ? { ...u, tier: req.requestedTier } : u))
+        );
+      }
+      pushToast(
+        decision === "Approved" ? "Membership upgraded!" : "Upgrade request rejected",
+        {
+          variant: decision === "Approved" ? "success" : "warning",
+          description: `${req.userName} → ${decision === "Approved" ? req.requestedTier : "Remains " + req.currentTier}.`,
+        }
+      );
+    },
+    [membershipRequests, pushToast]
   );
 
   const toggleUserStatus = useCallback(
     (userId) => {
       if (userId === currentUserId) {
-        pushToast("You cannot suspend your own active account", "error");
+        pushToast("Action blocked", {
+          variant: "danger",
+          description: "You cannot suspend your own active admin account.",
+        });
         return;
       }
       setUsers((curr) =>
         curr.map((u) => (u.id === userId ? { ...u, status: u.status === "Active" ? "Suspended" : "Active" } : u))
       );
-      pushToast("User status updated", "success");
+      pushToast("User status updated", {
+        variant: "success",
+        description: "Account access state has been saved.",
+      });
     },
     [currentUserId, pushToast]
   );
@@ -842,7 +1410,10 @@ export function StoreProvider({ children }) {
   const updateStoreSettings = useCallback(
     (patch) => {
       setStoreSettings((curr) => ({ ...curr, ...patch }));
-      pushToast("Store settings saved", "success");
+      pushToast("Store settings saved", {
+        variant: "success",
+        description: "Changes are now live across the storefront.",
+      });
     },
     [pushToast]
   );
@@ -855,15 +1426,19 @@ export function StoreProvider({ children }) {
     setReviews(createSeedReviews());
     setStoreSettings({ ...SEED_SETTINGS });
     setUsers(SEED_USERS.map((u) => ({ ...u, addresses: [...u.addresses], preferences: { ...u.preferences } })));
+    setMembershipRequests(SEED_MEMBERSHIP_REQUESTS.map((r) => ({ ...r })));
+    setMessages(SEED_MESSAGES.map((m) => ({ ...m })));
+    setActivityLog(SEED_ACTIVITY_LOG.map((a) => ({ ...a })));
     setOrders(SEED_ORDERS.map((o) => ({ ...o, lineItems: [...o.lineItems] })));
     setCart([]);
     setFavorites([]);
     setCompared([]);
     setCouponCode("");
-    pushToast("All demo data restored to defaults", "success");
+    pushToast("Demo data restored", {
+      variant: "success",
+      description: "Products, categories, orders, users, and settings reset to seed defaults.",
+    });
   }, [pushToast]);
-
-  const money = useCallback((usd) => formatMoney(usd, currency), [currency]);
 
   const totals = useMemo(() => {
     const subtotal = cart.reduce((sum, item) => {
@@ -904,6 +1479,9 @@ export function StoreProvider({ children }) {
       getApprovedReviews,
       // Auth & user profile
       users,
+      membershipRequests,
+      messages,
+      activityLog,
       currentUser,
       isAdmin,
       login,
@@ -931,7 +1509,6 @@ export function StoreProvider({ children }) {
       couponCode,
       deliveryMethod,
       setDeliveryMethod,
-      toasts,
       totals,
       ready,
       itemCount: cart.reduce((sum, item) => sum + item.quantity, 0),
@@ -970,7 +1547,17 @@ export function StoreProvider({ children }) {
       toggleCoupon,
       deleteCoupon,
       updateOrderStatus,
+      updateOrderTracking,
       updateUserRole,
+      updateUserTier,
+      requestMembershipUpgrade,
+      reviewMembershipRequest,
+      submitMessage,
+      replyToMessage,
+      updateMessageStatus,
+      deleteMessage,
+      restockProduct,
+      recordActivity,
       toggleUserStatus,
       updateStoreSettings,
       resetDemoData,
@@ -987,6 +1574,9 @@ export function StoreProvider({ children }) {
       getRelated,
       getApprovedReviews,
       users,
+      membershipRequests,
+      messages,
+      activityLog,
       currentUser,
       isAdmin,
       login,
@@ -1010,7 +1600,6 @@ export function StoreProvider({ children }) {
       currency,
       couponCode,
       deliveryMethod,
-      toasts,
       totals,
       ready,
       money,
@@ -1045,7 +1634,17 @@ export function StoreProvider({ children }) {
       toggleCoupon,
       deleteCoupon,
       updateOrderStatus,
+      updateOrderTracking,
       updateUserRole,
+      updateUserTier,
+      requestMembershipUpgrade,
+      reviewMembershipRequest,
+      submitMessage,
+      replyToMessage,
+      updateMessageStatus,
+      deleteMessage,
+      restockProduct,
+      recordActivity,
       toggleUserStatus,
       updateStoreSettings,
       resetDemoData,
