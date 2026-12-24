@@ -1,11 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Kbd } from "@heroui/react";
 import { IconClock, IconMail, IconMapPin, IconPhone } from "./icons";
 import { useStore } from "./storefront-context";
 
 export function Footer() {
+  const pathname = usePathname();
   const { storeSettings, currentUser, isAdmin } = useStore();
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    return null;
+  }
   return (
     <footer className="site-footer">
       <div className="container">
@@ -44,6 +50,7 @@ export function Footer() {
                 {currentUser ? "My Profile" : "Sign In / Demo"}
               </Link>
               <Link href="/account?tab=orders">Purchased Items</Link>
+              <Link href="/track-order">Track Order</Link>
               <Link href="/shop?view=favorites">Saved Wishlist</Link>
               <Link href="/cart">Shopping Bag</Link>
               <Link href={isAdmin ? "/admin" : "/login?next=/admin"}>Admin Dashboard</Link>
@@ -73,6 +80,12 @@ export function Footer() {
 
         <div className="footer-bottom">
           <span>&copy; {new Date().getFullYear()} {storeSettings.name}. All rights reserved.</span>
+          <span className="kino-kbd-hint">
+            <span>Notifications:</span>
+            <Kbd>
+              <Kbd.Content>Alt + T</Kbd.Content>
+            </Kbd>
+          </span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/img/payments.png" alt="Accepted payment methods" className="footer-payments" />
         </div>
