@@ -21,10 +21,10 @@ import { Breadcrumb, EmptyState, Pagination, RatingStars } from "./ui";
 
 const PAGE_SIZE = 6;
 const PRICE_RANGES = [
-  { id: "all", label: "All Prices", test: () => true },
-  { id: "under-100", label: "Under $100", test: (p) => p < 100 },
-  { id: "100-300", label: "$100 – $300", test: (p) => p >= 100 && p <= 300 },
-  { id: "over-300", label: "Over $300", test: (p) => p > 300 },
+  { id: "all", getLabel: () => "All Prices", test: () => true },
+  { id: "under-100", getLabel: (m) => `Under ${m(100)}`, test: (p) => p < 100 },
+  { id: "100-300", getLabel: (m) => `${m(100)} – ${m(300)}`, test: (p) => p >= 100 && p <= 300 },
+  { id: "over-300", getLabel: (m) => `Over ${m(300)}`, test: (p) => p > 300 },
 ];
 const COLOR_OPTIONS = ["all", "black", "white", "blue"];
 const SIZE_OPTIONS = ["XS", "S", "M", "L", "XL"];
@@ -445,7 +445,7 @@ export function ShopView({ initialQuery = "", initialCategory = "", initialView 
                               triggerShimmer();
                             }}
                           />
-                          <span>{range.label}</span>
+                          <span>{range.getLabel(money)}</span>
                         </span>
                         <span className="filter-count">{count}</span>
                       </label>
