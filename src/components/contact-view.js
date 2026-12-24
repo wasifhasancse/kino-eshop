@@ -14,22 +14,40 @@ import { useStore } from "./storefront-context";
 import { Breadcrumb } from "./ui";
 
 export function ContactView() {
-  const { storeSettings, pushToast } = useStore();
+  const { storeSettings, submitMessage, pushToast } = useStore();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState(false);
+  const [formError, setFormError] = useState("");
   const [openFaq, setOpenFaq] = useState(0);
 
   function handleSubmit(event) {
     event.preventDefault();
+    setFormError("");
+    if (name.trim().length < 2) {
+      setFormError("Please enter your full name (at least 2 characters).");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setFormError("Please enter a valid email address so we can reply.");
+      return;
+    }
+    if (subject.trim().length < 3 || message.trim().length < 10) {
+      setFormError("Please add a brief subject and at least 10 characters in your message.");
+      return;
+    }
+    submitMessage({ name, email, subject, message });
     setSent(true);
     setName("");
     setEmail("");
     setSubject("");
     setMessage("");
-    pushToast("Message sent! We'll reply within 1 business day.", "success");
+    pushToast("Message sent", {
+      variant: "success",
+      description: "Our Dhaka support team will reply within 1 business day.",
+    });
   }
 
   return (
@@ -51,33 +69,45 @@ export function ContactView() {
                 <span>Thank you! Your message has been received and we&apos;ll reply shortly.</span>
               </div>
             )}
-            <form onSubmit={handleSubmit} className="form-grid">
+            {formError && (
+              <div className="alert alert-error" role="alert">
+                <span>{formError}</span>
+              </div>
+            )}
+            <form onSubmit={handleSubmit} noValidate className="form-grid">
               <div className="form-field">
-                <label htmlFor="contact-name">Your Name</label>
+                <label htmlFor="contact-name">Your Name<span className="form-req">*</span></label>
                 <input
                   id="contact-name"
                   className="input"
                   type="text"
                   required
-                  placeholder="Alex Morgan"
+                  placeholder="Nusrat Jahan"
                   value={name}
-                  onChange={(event) => setName(event.target.value)}
+                  onChange={(event) => {
+                    setFormError("");
+                    setName(event.target.value);
+                  }}
                 />
               </div>
               <div className="form-field">
-                <label htmlFor="contact-email">Email Address</label>
+                <label htmlFor="contact-email">Email Address<span className="form-req">*</span></label>
                 <input
                   id="contact-email"
                   className="input"
                   type="email"
                   required
-                  placeholder="alex@example.com"
+                  placeholder="you@example.com"
                   value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  onChange={(event) => {
+                    setFormError("");
+                    setEmail(event.target.value);
+                  }}
                 />
+                <span className="form-hint">We send our response to this email and your profile inbox.</span>
               </div>
               <div className="form-field is-full">
-                <label htmlFor="contact-subject">Subject</label>
+                <label htmlFor="contact-subject">Subject<span className="form-req">*</span></label>
                 <input
                   id="contact-subject"
                   className="input"
