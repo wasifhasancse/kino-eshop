@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { IconArrowUp, IconChevronLeft, IconChevronRight, IconStar } from "./icons";
-import { useStore } from "./storefront-context";
+import { Spinner, Toast, toast } from "@heroui/react";
+import { IconArrowUp, IconChevronLeft, IconChevronRight, IconSearch, IconStar, IconX } from "./icons";
 
 export function RatingStars({ rating = 4.8, count, showValue = false }) {
   const rounded = Math.round(rating);
@@ -53,6 +53,46 @@ export function Breadcrumb({ items }) {
   );
 }
 
+function getPageWindow(current, total) {
+  if (total <= 7) return Array.from({ length: total }, (_, idx) => idx + 1);
+  if (current <= 4) return [1, 2, 3, 4, 5, "…", total];
+  if (current >= total - 3) return [1, "…", total - 4, total - 3, total - 2, total - 1, total];
+  return [1, "…", current - 1, current, current + 1, "…", total];
+}
+
+export function SearchField({
+  value,
+  onChange,
+  placeholder = "Search...",
+  ariaLabel,
+  minWidth = 220,
+}) {
+  return (
+    <div className={`input-with-icon ${value ? "has-clear" : ""}`} style={{ minWidth }}>
+      <IconSearch size={14} />
+      <input
+        type="search"
+        className="input"
+        placeholder={placeholder}
+        aria-label={ariaLabel || placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      {value && (
+        <button
+          type="button"
+          className="search-clear-btn"
+          onClick={() => onChange("")}
+          aria-label="Clear search"
+          title="Clear search"
+        >
+          <IconX size={12} />
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function Pagination({
   page,
   totalItems,
@@ -63,17 +103,35 @@ export function Pagination({
 }) {
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   const safePage = Math.min(Math.max(1, page), totalPages);
-  if (totalItems === 0 || totalPages <= 1) return null;
+  if (totalItems === 0) return null;
 
   const start = (safePage - 1) * pageSize + 1;
   const end = Math.min(totalItems, safePage * pageSize);
+  const pages = getPageWindow(safePage, totalPages);
 
   return (
     <div className="pagination-bar">
-      <span className="pagination-meta">
-        Showing <strong>{start}–{end}</strong> of <strong>{totalItems}</strong> {itemLabel}
-      </span>
+      <div className="pagination-meta">
+        <span>
+          Showing <strong>{start}–{end}</strong> of <strong>{totalItems}</strong> {itemLabel}
+        </span>
+        <span className="pagination-pill">
+          Page {safePage} / {totalPages}
+        </span>
+      </div>
       <nav className="pagination" aria-label={label} style={{ marginTop: 0 }}>
+        {totalPages > 2 && (
+          <button
+            type="button"
+            className="page-btn page-btn-icon"
+            disabled={safePage === 1}
+            onClick={() => onPageChange(1)}
+            aria-label="First page"
+            title="First page"
+          >
+            «
+          </button>
+        )}
         <button
           type="button"
           className="page-btn"
@@ -84,17 +142,23 @@ export function Pagination({
           <IconChevronLeft size={14} />
           <span>Prev</span>
         </button>
-        {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((num) => (
-          <button
-            key={num}
-            type="button"
-            className={`page-btn ${safePage === num ? "is-active" : ""}`}
-            aria-current={safePage === num ? "page" : undefined}
-            onClick={() => onPageChange(num)}
-          >
-            {num}
-          </button>
-        ))}
+        {pages.map((entry, idx) =>
+          entry === "…" ? (
+            <span key={`ellipsis-${idx}`} className="page-ellipsis" aria-hidden="true">
+              …
+            </span>
+          ) : (
+            <button
+              key={entry}
+              type="button"
+              className={`page-btn page-btn-num ${safePage === entry ? "is-active" : ""}`}
+              aria-current={safePage === entry ? "page" : undefined}
+              onClick={() => onPageChange(entry)}
+            >
+              {entry}
+            </button>
+          )
+        )}
         <button
           type="button"
           className="page-btn"
@@ -105,6 +169,18 @@ export function Pagination({
           <span>Next</span>
           <IconChevronRight size={14} />
         </button>
+        {totalPages > 2 && (
+          <button
+            type="button"
+            className="page-btn page-btn-icon"
+            disabled={safePage === totalPages}
+            onClick={() => onPageChange(totalPages)}
+            aria-label="Last page"
+            title="Last page"
+          >
+            »
+          </button>
+        )}
       </nav>
     </div>
   );
@@ -133,35 +209,81 @@ export function BackToTop() {
 }
 
 export function ToastStack() {
-  const { toasts } = useStore();
-  if (toasts.length === 0) return null;
   return (
-    <div className="toast-stack" role="status" aria-live="polite">
-      {toasts.map((toast) => (
-        <div
-          key={toast.id}
-          className={`toast ${toast.tone === "success" ? "is-success" : toast.tone === "error" ? "is-error" : ""}`}
-        >
-          <span className="toast-dot" />
-          <span>{toast.message}</span>
-        </div>
-      ))}
-    </div>
+    <Toast.Provider
+      placement="bottom end"
+      width={380}
+      gap={10}
+      maxVisibleToasts={3}
+      aria-label="Store notifications"
+    >
+      {({ toast: item }) => {
+        const {
+          title,
+          description,
+          indicator,
+          isLoading,
+          variant = "default",
+          actionProps,
+        } = item.content ?? {};
+
+        return (
+          <Toast
+            toast={item}
+            variant={variant}
+            placement="bottom end"
+            className="kino-toast"
+          >
+            {indicator === null ? null : isLoading ? (
+              <Toast.Indicator variant={variant}>
+                <Spinner color="current" size="sm" />
+              </Toast.Indicator>
+            ) : (
+              <Toast.Indicator variant={variant}>{indicator}</Toast.Indicator>
+            )}
+            <Toast.Content>
+              {title ? <Toast.Title>{title}</Toast.Title> : null}
+              {description ? <Toast.Description>{description}</Toast.Description> : null}
+            </Toast.Content>
+            {actionProps?.children ? (
+              <Toast.ActionButton
+                {...actionProps}
+                onPress={(event) => {
+                  actionProps.onPress?.(event);
+                  toast.close(item.key);
+                }}
+              >
+                {actionProps.children}
+              </Toast.ActionButton>
+            ) : null}
+            <Toast.CloseButton />
+          </Toast>
+        );
+      }}
+    </Toast.Provider>
   );
 }
 
-export function EmptyState({ icon, title, description, actionLabel, actionHref, onAction }) {
+export function EmptyState({
+  icon,
+  title,
+  description,
+  actionLabel,
+  actionHref,
+  onAction,
+  compact = false,
+}) {
   return (
-    <div className="empty-state">
+    <div className={`empty-state ${compact ? "is-compact" : ""}`}>
       {icon && <div className="empty-state-icon">{icon}</div>}
       <h3>{title}</h3>
-      <p>{description}</p>
-      {actionHref ? (
-        <Link href={actionHref} className="btn btn-primary">
+      {description && <p>{description}</p>}
+      {actionHref && actionLabel ? (
+        <Link href={actionHref} className={`btn btn-primary ${compact ? "btn-sm" : ""}`}>
           {actionLabel}
         </Link>
-      ) : onAction ? (
-        <button type="button" className="btn btn-primary" onClick={onAction}>
+      ) : onAction && actionLabel ? (
+        <button type="button" className={`btn btn-primary ${compact ? "btn-sm" : ""}`} onClick={onAction}>
           {actionLabel}
         </button>
       ) : null}
