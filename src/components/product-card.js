@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Tooltip } from "@heroui/react";
 import { IconCart, IconCompare, IconEye, IconHeart } from "./icons";
 import { useStore } from "./storefront-context";
 import { RatingStars } from "./ui";
@@ -53,32 +54,50 @@ export function ProductCard({ product, view = "grid", rank = null }) {
         </div>
 
         <div className="pc-actions">
-          <button
-            type="button"
-            className={`pc-action-btn ${isFavorite ? "is-active" : ""}`}
-            onClick={() => toggleFavorite(product.id)}
-            aria-label={isFavorite ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-            title={isFavorite ? "Remove from wishlist" : "Save to wishlist"}
-          >
-            <IconHeart size={15} filled={isFavorite} />
-          </button>
-          <button
-            type="button"
-            className={`pc-action-btn ${isCompared ? "is-active" : ""}`}
-            onClick={() => toggleCompare(product.id)}
-            aria-label={isCompared ? `Remove ${product.name} from compare` : `Compare ${product.name}`}
-            title={isCompared ? "Remove from compare" : "Compare product"}
-          >
-            <IconCompare size={15} />
-          </button>
-          <Link
-            href={detailHref}
-            className="pc-action-btn"
-            aria-label={`View ${product.name} details`}
-            title="Quick view"
-          >
-            <IconEye size={15} />
-          </Link>
+          <Tooltip delay={220}>
+            <Tooltip.Trigger role="presentation" tabIndex={-1}>
+              <button
+                type="button"
+                className={`pc-action-btn ${isFavorite ? "is-active" : ""}`}
+                onClick={() => toggleFavorite(product.id)}
+                aria-label={isFavorite ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+              >
+                <IconHeart size={15} filled={isFavorite} />
+              </button>
+            </Tooltip.Trigger>
+            <Tooltip.Content showArrow placement="left">
+              {isFavorite ? "Remove from wishlist" : "Save to wishlist"}
+            </Tooltip.Content>
+          </Tooltip>
+          <Tooltip delay={220}>
+            <Tooltip.Trigger role="presentation" tabIndex={-1}>
+              <button
+                type="button"
+                className={`pc-action-btn ${isCompared ? "is-active" : ""}`}
+                onClick={() => toggleCompare(product.id)}
+                aria-label={isCompared ? `Remove ${product.name} from compare` : `Compare ${product.name}`}
+              >
+                <IconCompare size={15} />
+              </button>
+            </Tooltip.Trigger>
+            <Tooltip.Content showArrow placement="left">
+              {isCompared ? "Remove from compare" : "Compare product"}
+            </Tooltip.Content>
+          </Tooltip>
+          <Tooltip delay={220}>
+            <Tooltip.Trigger role="presentation" tabIndex={-1}>
+              <Link
+                href={detailHref}
+                className="pc-action-btn"
+                aria-label={`View ${product.name} details`}
+              >
+                <IconEye size={15} />
+              </Link>
+            </Tooltip.Trigger>
+            <Tooltip.Content showArrow placement="left">
+              Quick view
+            </Tooltip.Content>
+          </Tooltip>
         </div>
 
         <Link href={detailHref} className="pc-media-link">
