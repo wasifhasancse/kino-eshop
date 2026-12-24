@@ -189,7 +189,11 @@ export function CheckoutView() {
     recordOrder(snapshot);
     setOrderSummary(snapshot);
     clearCart(true);
-    pushToast(`Order ${orderNumber} confirmed!`, "success");
+    pushToast(`Order ${orderNumber} confirmed!`, {
+      variant: "success",
+      timeout: 6000,
+      description: `${snapshot.itemCount} item(s) · Total ${money(snapshot.total)} via ${snapshot.payment}.`,
+    });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -291,11 +295,14 @@ export function CheckoutView() {
               >
                 Print Receipt
               </button>
-              <Link href="/shop" className="btn btn-primary btn-lg">
-                Continue Shopping
+              <Link
+                href={`/track-order?order=${encodeURIComponent(orderSummary.orderNumber)}`}
+                className="btn btn-primary btn-lg"
+              >
+                Track Order
               </Link>
-              <Link href="/" className="btn btn-outline btn-lg">
-                Back to Home
+              <Link href="/shop" className="btn btn-outline btn-lg">
+                Continue Shopping
               </Link>
             </div>
           </div>
