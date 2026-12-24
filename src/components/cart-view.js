@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ProgressBar } from "@heroui/react";
 import { DELIVERY_METHODS } from "../lib/catalog";
 import {
   IconArrowRight,
@@ -153,9 +154,17 @@ export function CartView() {
                     <strong>free standard shipping</strong>.
                   </span>
                 )}
-                <div className="shipping-progress">
-                  <div style={{ width: `${shippingPct}%` }} />
-                </div>
+                <ProgressBar
+                  aria-label="Free shipping progress"
+                  value={shippingPct}
+                  size="sm"
+                  color={totals.remainingForFreeShipping === 0 ? "success" : "default"}
+                  className={`kino-shipping-progress ${totals.remainingForFreeShipping === 0 ? "is-free" : ""}`}
+                >
+                  <ProgressBar.Track>
+                    <ProgressBar.Fill />
+                  </ProgressBar.Track>
+                </ProgressBar>
               </div>
 
               <div className="cart-list">
@@ -493,21 +502,39 @@ export function CartView() {
               </div>
             </div>
             <div className="order-history-grid">
-              {orders.slice(0, 3).map((order) => (
-                <article key={order.orderNumber} className="panel-card" style={{ padding: 20 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                    <strong>{order.orderNumber}</strong>
-                    <span className="badge badge-success">Confirmed</span>
-                  </div>
-                  <p style={{ fontSize: 13, color: "var(--ink-muted)", marginBottom: 10 }}>
-                    {order.placedAt} · {order.itemCount} items · {order.deliveryLabel}
-                  </p>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span style={{ fontSize: 13, color: "var(--ink-secondary)" }}>{order.payment}</span>
-                    <strong style={{ fontSize: 16 }}>{money(order.total)}</strong>
-                  </div>
-                </article>
-              ))}
+              {orders.slice(0, 3).map((order) => {
+                const statusTone =
+                  order.status === "Delivered"
+                    ? "badge-success"
+                    : order.status === "Cancelled"
+                      ? "badge-discount"
+                      : order.status === "Shipped" || order.status === "Processing"
+                        ? "badge-accent"
+                        : "badge-muted";
+                return (
+                  <article key={order.orderNumber} className="panel-card" style={{ padding: 20 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                      <strong>{order.orderNumber}</strong>
+                      <span className={`badge ${statusTone}`}>{order.status || "Pending"}</span>
+                    </div>
+                    <p style={{ fontSize: 13, color: "var(--ink-muted)", marginBottom: 12 }}>
+                      {order.placedAt} · {order.itemCount} items · {order.deliveryLabel}
+                    </p>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "auto", gap: 8 }}>
+                      <span style={{ fontSize: 13, color: "var(--ink-secondary)" }}>{order.payment}</span>
+                      <div style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+                        <Link
+                          href={`/track-order?order=${encodeURIComponent(order.orderNumber)}`}
+                          style={{ fontSize: 12.5, fontWeight: 700, color: "var(--teal)" }}
+                        >
+                          Track
+                        </Link>
+                        <strong style={{ fontSize: 16 }}>{money(order.total)}</strong>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </section>
         )}
