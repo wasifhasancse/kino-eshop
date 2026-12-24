@@ -119,11 +119,22 @@ export function DetailView({ product: initialProduct }) {
   function handleShare() {
     if (typeof window !== "undefined" && navigator.clipboard) {
       navigator.clipboard.writeText(window.location.href).then(
-        () => pushToast("Product link copied to clipboard", "success"),
-        () => pushToast("Share this URL from your address bar")
+        () =>
+          pushToast("Product link copied", {
+            variant: "success",
+            description: `Ready to share ${product.name}.`,
+          }),
+        () =>
+          pushToast("Copy link manually", {
+            variant: "info",
+            description: "Share this product URL directly from your address bar.",
+          })
       );
     } else {
-      pushToast("Share this URL from your address bar");
+      pushToast("Copy link manually", {
+        variant: "info",
+        description: "Share this product URL directly from your address bar.",
+      });
     }
   }
 
