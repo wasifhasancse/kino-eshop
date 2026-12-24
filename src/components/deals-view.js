@@ -42,7 +42,14 @@ export function DealsView() {
       navigator.clipboard.writeText(code).catch(() => {});
     }
     setCopiedCode(code);
-    pushToast(`Copied promo code ${code}`, "success");
+    pushToast(`Copied ${code}`, {
+      variant: "success",
+      description: "Paste this promo code in your shopping bag to apply.",
+      actionProps: {
+        children: "Apply",
+        onPress: () => applyCoupon(code),
+      },
+    });
     window.setTimeout(() => setCopiedCode(""), 1800);
   }
 

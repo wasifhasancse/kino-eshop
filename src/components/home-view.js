@@ -112,7 +112,11 @@ export function HomeView() {
     if (!newsletterEmail.trim()) return;
     setSubscribed(true);
     setNewsletterEmail("");
-    pushToast("Welcome! Use KINO20 for 20% off your first order.", "success");
+    pushToast("You're on the list!", {
+      variant: "success",
+      timeout: 5500,
+      description: "Use code KINO20 at checkout for 20% off your first order.",
+    });
   }
 
   return (
